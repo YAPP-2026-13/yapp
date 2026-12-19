@@ -70,8 +70,8 @@ function createArtifactStorage(name) {
 }
 const localStorage = createArtifactStorage('localStorage');
 const sessionStorage = createArtifactStorage('sessionStorage');
-// about:srcdoc with an opaque origin may reject the shell's optional #/s01
-// replaceState. Its router already treats an empty hash as s01, so skip only
+// about:srcdoc with an opaque origin may reject the shell's default-route
+// replaceState. Its router already handles an empty hash, so skip only
 // that rejected history rewrite and let rendering continue normally.
 const history = new Proxy(window.history, {
   get(target, key) {
@@ -108,6 +108,10 @@ try {
   const cssFiles = new Map(await Promise.all(cssNames.map(async name => [name, await readFile(path.join(publicDir, 'css', name), 'utf8')])));
   // Build against a fresh snapshot, leaving the other workers' source files untouched.
   await cp(path.join(publicDir, 'js'), path.join(temporaryDir, 'js'), { recursive: true });
+  const screenFiles = (await readdir(path.join(temporaryDir, 'js', 'screens'), { withFileTypes: true }))
+    .filter(entry => entry.isFile() && entry.name.endsWith('.js'))
+    .map(entry => entry.name).sort();
+  if (!screenFiles.length) throw new Error('No screen modules found in public/js/screens.');
   const args = ['--yes', ESBUILD, 'js/app.js', '--bundle', '--format=iife', '--platform=browser', '--target=es2020', '--charset=utf8', '--define:import.meta.url=location.href', '--metafile=meta.json', '--outfile=bundle.js', '--log-level=warning'];
   // Windows executes the fixed npx command through cmd; no project/user text is interpolated.
   const command = process.platform === 'win32' ? (process.env.ComSpec || 'cmd.exe') : 'npx';
@@ -119,7 +123,9 @@ try {
   const bundled = await readFile(path.join(temporaryDir, 'bundle.js'), 'utf8');
   const meta = JSON.parse(await readFile(path.join(temporaryDir, 'meta.json'), 'utf8'));
   const inputs = Object.keys(meta.inputs).map(name => name.replaceAll('\\', '/'));
-  const expected = ['js/app.js', 'js/store.js', 'js/ui.js', ...Array.from({ length: 25 }, (_, i) => `js/screens/s${String(i + 1).padStart(2, '0')}.js`)];
+  // esbuild expands app.js's dynamic screen import to a bundled module map.
+  // Validate every discovered screen, including named routes such as start.js.
+  const expected = ['js/app.js', 'js/store.js', 'js/ui.js', ...screenFiles.map(name => `js/screens/${name}`)];
   const missing = expected.filter(name => !inputs.includes(name));
   if (missing.length) throw new Error(`Missing bundled modules: ${missing.join(', ')}`);
   if (Object.values(meta.outputs).some(output => output.imports.length)) throw new Error('Bundle still has external imports.');
@@ -142,7 +148,7 @@ try {
   html = html.replace(/<\/head>/i, `${extraCss}\n</head>`);
   // A source accidentally added later cannot start making additional network requests.
   const csp = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' ${FONT_ROOT}; font-src ${FONT_ROOT}; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'`;
-  html = html.replace(/<head>/i, `<head>\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <style>body{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif}</style>`);
+  html = html.replace(/<head>/i, `<head>\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <style>body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard',system-ui,sans-serif}</style>`);
 
   let entryCount = 0;
   const script = `(function () {\n'use strict';\n${storageShim}\n${bundled}\n})();`;
@@ -157,7 +163,7 @@ try {
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, html, 'utf8');
   console.log(`Built ${outputPath}`);
-  console.log(`${expected.length} modules (25 screens), ${cssNames.length} stylesheets, ${(Buffer.byteLength(html) / 1024).toFixed(1)} KiB; one classic script; storage fallback enabled.`);
+  console.log(`${expected.length} modules (${screenFiles.length} screens), ${cssNames.length} stylesheets, ${(Buffer.byteLength(html) / 1024).toFixed(1)} KiB; one classic script; storage fallback enabled.`);
   console.log('Only Pretendard may use the network; its stylesheet already has system-font fallbacks.');
 } finally {
   // Only delete the exact temporary child created above, never a project or computed parent.

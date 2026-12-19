@@ -60,7 +60,7 @@ export default function render(root) {
   const categories = ['카페', '음식점', '판매', '행사', '편의점', '기타'];
   let activeDate = '2026-12-25';
   page.innerHTML = `
-    <header class="cx-hero"><div class="cx-eyebrow">MY CHRISTMAS, MY CHOICE</div><h1>비어 있는 시간에<br>새로운 수익을 더해요</h1><p class="cx-muted">가능한 시간과 조건을 등록하고 근무 제안을 받아보세요.</p></header>
+    <header class="cx-hero"><div class="cx-eyebrow">12월 24일 · 25일</div><h1>근무 가능한 시간</h1><p class="cx-muted">가능한 시간과 조건을 등록하고 근무 제안을 받아보세요.</p></header>
     <form class="cx-stack" id="cx-availability">
       <section class="cx-card"><div class="cx-section-head"><h2 class="cx-section-label"><span class="cx-number">01</span>근무 가능한 시간</h2><span class="cx-chip cx-chip--red" id="cx-slot-count" aria-live="polite"></span></div>
         <div class="cx-date-tabs" role="tablist" aria-label="근무 날짜">${['24', '25'].map(day => `<button type="button" class="cx-date-tab" id="cx-tab-${day}" role="tab" aria-selected="${day === '25'}" aria-controls="cx-day-${day}" data-date="2026-12-${day}">12/${day} ${day === '24' ? '목 · 이브' : '금 · 크리스마스'}</button>`).join('')}</div>
@@ -78,7 +78,7 @@ export default function render(root) {
       </section>
       <section class="cx-card"><h2 class="cx-section-label"><span class="cx-number">03</span>희망 근무 조건</h2>
         <label class="cx-field"><span>최소 희망 시급 (원)</span><input name="minHourly" type="number" min="10320" max="10000000" step="1" value="${esc(Math.max(MIN_HOURLY, existing?.minHourly || 12000))}" inputmode="numeric" required aria-describedby="cx-wage-help"><span class="cx-muted cx-small" id="cx-wage-help">최저 시급 ${won(MIN_HOURLY)} 이상으로 입력해 주세요.</span></label>
-        <fieldset><legend>근무 방식</legend><div class="cx-stack">${[['normal', '일반 근무', '정해진 시간에 매장에서 근무해요'], ['standby', '대기 근무', '호출에 대비해 약속한 시간 동안 대기해요'], ['both', '모두 가능', '일반 근무와 대기 제안을 모두 받아요']].map(([value, label, description]) => `<label class="cx-choice"><input type="radio" name="mode" value="${value}" ${(existing?.mode || 'normal') === value ? 'checked' : ''}><span class="cx-choice-body"><strong>${label}</strong><span class="cx-muted cx-small">${description}</span></span></label>`).join('')}</div></fieldset>
+        <fieldset><legend>근무 방식</legend><div class="cx-option-group">${[['normal', '일반 근무', '정해진 시간에 매장에서 근무해요'], ['standby', '대기 근무', '호출에 대비해 약속한 시간 동안 대기해요'], ['both', '모두 가능', '일반 근무와 대기 제안을 모두 받아요']].map(([value, label, description]) => `<label class="cx-choice"><input type="radio" name="mode" value="${value}" ${(existing?.mode || 'normal') === value ? 'checked' : ''}><span class="cx-choice-body"><strong>${label}</strong><span class="cx-muted cx-small">${description}</span></span></label>`).join('')}</div></fieldset>
         <label class="cx-field"><span>긴급 호출 후 도착 가능 시간</span><select name="arriveMin">${[15, 30, 60, 90, 120].map(minutes => `<option value="${minutes}" ${(existing?.arriveMin || 30) === minutes ? 'selected' : ''}>${minutes}분 이내</option>`).join('')}</select></label>
       </section>
       <section class="cx-card cx-card--soft"><label class="cx-check-row"><input type="checkbox" name="public" ${existing?.public === false ? '' : 'checked'}><span><strong>내 근무 조건 공개하기</strong><br><span class="cx-muted cx-small">공개하면 사업주와 대타 요청자가 직접 제안을 보낼 수 있어요.</span></span></label></section>
