@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
 import { SCREENS } from "./screens.ts";
 import Screens from "./pages/Screens.tsx";
+import Confirm from "./pages/Confirm.tsx";
 import { ScreenStub } from "./pages/_stub.tsx";
 import { DemoPanel } from "./DemoPanel.tsx";
 
@@ -44,7 +45,8 @@ const rootRoute = createRootRoute({
   component: () => (
     <>
       <Outlet />
-      <DemoPanel />
+      {/* iframe 안(확인 보드)에서는 데모 패널을 숨긴다 */}
+      {window.self === window.top && <DemoPanel />}
     </>
   ),
 });
@@ -54,6 +56,7 @@ const screenRoutes = SCREENS.map((s) =>
 );
 const extraRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/screens", component: Screens }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/confirm", component: Confirm }),
   // 마이페이지는 아직 디자인이 없어 화면 모음으로 보낸다
   createRoute({ getParentRoute: () => rootRoute, path: "/my", component: Screens }),
 ];

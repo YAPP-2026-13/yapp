@@ -1,0 +1,17 @@
+.cf-board { min-height: 100vh; background: #e5e5e5; padding: 24px 32px 64px; color: var(--text-normal-strong); }
+.cf-top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: -24px -32px 24px; padding: 16px 32px; background: #e5e5e5ee; backdrop-filter: blur(6px); border-bottom: 1px solid #d4d4d4; }
+.cf-top p { color: var(--text-normal-alternative); margin-top: 2px; }
+.cf-tools { display: flex; gap: 6px; }
+.cf-tools button { border: 1px solid var(--line-normal-strong); background: #fff; border-radius: var(--radius-rounded); padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.cf-tools button.on { background: var(--text-normal-strong); color: #fff; border-color: transparent; }
+.cf-section { margin-bottom: 40px; }
+.cf-section h2 { margin-bottom: 12px; }
+.cf-row { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.cf-frame { flex: none; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.cf-frame figcaption { display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
+.cf-frame .id { font-weight: 700; }
+.cf-frame .name { color: var(--text-normal-alternative); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-device { position: relative; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 2px 12px #0000001f; }
+.cf-device iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+.cf-links { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.cf-links a { color: var(--text-normal-alternative); text-decoration: underline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

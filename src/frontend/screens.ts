@@ -38,3 +38,10 @@ export const SCREENS: ScreenMeta[] = [
   { id: "C01", name: "채팅 목록", path: "/chat", figma: "69:1145", group: "채팅" },
   { id: "C02", name: "채팅방", path: "/chat/$roomId", figma: "69:1210", group: "채팅" },
 ];
+
+// 경로의 $파라미터를 예시 값으로 채운다 (화면 모음·확인 보드용)
+export const samplePath = (path: string) =>
+  path.replace("$shiftId", "r1").replace("$applicantId", "a1").replace("$token", "own-r1").replace("$bidId", "b1").replace("$workerId", "w1").replace("$roomId", "c1");
+
+export const figmaUrl = (node: string) =>
+  `https://www.figma.com/design/UEDru8o1rfZg4CkqDewfcj/?node-id=${node.replace(":", "-")}`;

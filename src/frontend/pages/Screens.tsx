@@ -1,10 +1,7 @@
 // 화면 모음 — 개발·시연용. 모든 화면으로 바로 갈 수 있다.
 import { Link } from "@tanstack/react-router";
 import { AppBar, Badge, Screen } from "../ds/index.ts";
-import { SCREENS } from "../screens.ts";
-
-const sample = (path: string) =>
-  path.replace("$shiftId", "r1").replace("$applicantId", "a1").replace("$token", "own-r1").replace("$bidId", "b1").replace("$workerId", "w1").replace("$roomId", "c1");
+import { SCREENS, samplePath as sample } from "../screens.ts";
 
 export default function Screens() {
   const groups = [...new Set(SCREENS.map((s) => s.group))];
