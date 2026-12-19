@@ -3,6 +3,7 @@
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Icon, icons, type IconName } from "./icons.tsx";
+import brandSanta from "../assets/img/brand-santa.png";
 import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
 import { homeOf, useMe } from "../lib/session.ts";
 import { signedWon } from "../lib/format.ts";
@@ -34,13 +35,18 @@ export function SectionDivider() {
 export function AppBar({ title, back = false, brand = false, bell = true, action }: { title: string; back?: boolean; brand?: boolean; bell?: boolean; /** 종 대신 넣을 것 (예: 안 읽은 알림 점이 있는 AlarmLink) */ action?: ReactNode }) {
   const router = useRouter();
   return (
-    <header className="ds-appbar">
+    <header className={cx("ds-appbar", brand && "brand")}>
       {back && (
         <button className="icon-btn" aria-label="뒤로" onClick={() => router.history.back()}>
           <Icon name="arrow-left" />
         </button>
       )}
-      <h1 className={cx("title t-heading-m", brand && "brand")}>{title}</h1>
+      {brand && (
+        <span className="logo" aria-hidden>
+          <span><img src={brandSanta} alt="" /></span>
+        </span>
+      )}
+      <h1 className={cx("title", brand ? "brand t-heading-l" : "t-heading-m")}>{title}</h1>
       {action ?? (bell && (
         <Link to="/notifications" className="icon-btn" aria-label="알림">
           <Icon name="bell" size={26} />

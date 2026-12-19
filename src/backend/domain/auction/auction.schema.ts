@@ -207,6 +207,14 @@ export type SelectInput = z.infer<typeof selectSchema>;
 export const DEAL_STATUSES = ["pending", "confirmed", "canceled", "expired"] as const;
 export type DealStatus = (typeof DEAL_STATUSES)[number];
 
+/** 노쇼 보증금 상태: none(예치 전) → held → refunded | forfeited */
+export type DepositStatus = "none" | "held" | "refunded" | "forfeited";
+/** 확정 거래의 결과 */
+export type DealOutcome = "completed" | "no_show";
+
+/** 노쇼 보증금 = 기본 급여의 절반, 100원 단위 버림 */
+export const noShowDepositOf = (basePay: number): number => Math.floor(basePay / 2 / 100) * 100;
+
 export const listDealsQuery = z.object({ status: z.enum(DEAL_STATUSES).optional() });
 export type ListDealsQuery = z.infer<typeof listDealsQuery>;
 
@@ -228,6 +236,13 @@ export type Deal = {
   requesterAgreedAt: string | null;
   workerAgreedAt: string | null;
   confirmedAt: string | null;
+  /** 노쇼 보증금 (요청자가 확정할 때 예치) */
+  depositAmount: number;
+  depositStatus: DepositStatus;
+  outcome: DealOutcome | null;
+  completedAt: string | null;
+  noShowAt: string | null;
+  canceledAt: string | null;
   createdAt: string;
   updatedAt: string;
 };

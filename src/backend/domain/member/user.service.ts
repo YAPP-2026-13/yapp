@@ -5,6 +5,9 @@ import type { Profile, Role, SignupInput, UpdateMeInput, User } from "./member.s
 import type { ResumeRepository } from "./resume.repository.ts";
 import type { UserRecord, UserRepository } from "./user.repository.ts";
 
+/** 노쇼 한 번에 깎는 신뢰도 (5점 만점) */
+export const NO_SHOW_TRUST_PENALTY = 0.5;
+
 const toUser = ({ passwordHash: _hash, ...u }: UserRecord): User => u;
 
 /** 회원: 가입·비밀번호 확인·프로필 */
@@ -33,6 +36,7 @@ export class UserService {
       role: input.role,
       character: "santa",
       trust: null,
+      noShowCount: 0,
       createdAt: iso(this.now()),
     };
     this.users.insert(user);
@@ -68,6 +72,13 @@ export class UserService {
     return u;
   }
 
+  /** 근무자 노쇼 제재: 노쇼 횟수 +1, 신뢰도(있으면) 0.5 내림 */
+  recordNoShow(id: string): User {
+    this.get(id);
+    this.users.recordNoShow(id, NO_SHOW_TRUST_PENALTY);
+    return this.get(id);
+  }
+
   update(id: string, patch: UpdateMeInput): User {
     this.users.update(id, patch);
     return this.get(id);
@@ -94,6 +105,7 @@ export class UserService {
             role: u.role,
             character: u.character,
             trust: u.trust,
+            noShowCount: u.noShowCount,
             resume: r ? (({ userId: _u, createdAt: _c, updatedAt: _up, ...rest }) => rest)(r) : null,
           },
         ];

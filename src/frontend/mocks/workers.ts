@@ -31,7 +31,7 @@ export const WORKER_DETAIL: WorkerDetail = {
   name: "정우진",
   character: "elf",
   stats: ["신뢰도 4.7", "완료 거래 8건", "취소 0건"],
-  badges: [{ label: "30분 안에 도착 가능", tone: "red" }, { label: "대기 가능" }],
+  badges: [{ label: "노쇼 1회", tone: "red" }, { label: "30분 안에 도착 가능", tone: "red" }, { label: "대기 가능" }],
   dateLabel: "12/25",
   range: [10, 20],
   rangeMeta: ["10:00 – 20:00", "최소 4시간"],

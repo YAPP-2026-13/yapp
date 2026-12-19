@@ -227,7 +227,8 @@ export class ShiftRepository {
   sweep(nowIso: string): SweptShift[] {
     this.db
       .query(
-        `UPDATE deals SET status = 'expired', updated_at = $now
+        `UPDATE deals SET status = 'expired', updated_at = $now,
+           deposit_status = CASE WHEN deposit_status = 'held' THEN 'refunded' ELSE deposit_status END
          WHERE status = 'pending' AND shift_id IN (
            SELECT id FROM shifts WHERE status IN ('open', 'selected') AND confirm_by <= $now)`,
       )

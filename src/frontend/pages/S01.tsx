@@ -1,5 +1,6 @@
 // S01 홈 · 대타 찾기 — Figma 34:40
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useMe } from "../lib/session.ts";
 import { AppBar, Badge, BottomNav, Card, Chip, Empty, ErrorBox, Fab, Icon, icons, Loading, Meta, Screen, SectionTitle, ShiftCard, TrendChip } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { useMyLocation, withDistance } from "../lib/geo.ts";
@@ -11,6 +12,7 @@ import { Tutorial } from "./_tutorial.tsx";
 import "./S01.css";
 
 export default function S01() {
+  const { me } = useMe();
   const navigate = useNavigate();
   const shifts = useQuery(() => api.homeShifts(), []);
   const { here } = useMyLocation();
@@ -18,14 +20,16 @@ export default function S01() {
 
   return (
     <Screen bg="home">
-      <AppBar title="대타 클로스" brand action={<AlarmLink />} />
+      <AppBar title="대타클로스" brand action={<AlarmLink />} />
       <main className="ds-body s01-body">
         <MarketCard />
 
         <Card tone="red" className="s01-emergency">
           <div className="ds-row" style={{ gap: 10 }}>
-            <Icon name="lightning" size={20} />
-            <Badge tone="red">긴급</Badge>
+            <Badge tone="red">
+              <Icon name="lightning" size={20} tint />
+              긴급
+            </Badge>
             <p className="t-body-xs c-normal" style={{ flex: 1 }}>
               지금 2시간 근무할 분을 찾아요
             </p>
@@ -37,10 +41,9 @@ export default function S01() {
           <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
             <Icon name="tune" />
           </button>
-          <Chip label="성수동 외 2" selected />
-          <Chip label="12/25 오후" />
-          <Chip label="카페" />
-          <Chip label="총 보상순" />
+          {["성수동 외 2", "12/25 오후", "카페", "총 보상순"].map((label, i) => (
+            <Chip key={label} label={label} selected={i === 0} onClick={() => navigate({ to: "/filter" })} />
+          ))}
         </div>
 
         <SectionTitle title="곧 마감되는 대타" action="전체보기" onAction={() => navigate({ to: "/shifts" })} />
@@ -54,7 +57,8 @@ export default function S01() {
           shifts.data.map((s) => <ShiftCard key={s.id} shift={withDistance(s, here)} to={`/shifts/${s.id}`} />)
         )}
       </main>
-      <Fab to="/shifts/new" label="대타 구하기" />
+      {/* 대타 등록은 대타 구하는 사람(요청자)만. 근무자 홈에서는 숨긴다 */}
+      {me?.role === "requester" && <Fab to="/shifts/new" label="대타 구하기" />}
       <BottomNav active="home" />
       <Tutorial />
     </Screen>

@@ -85,9 +85,6 @@ export default function L01() {
         </p>
       </form>
 
-      <button type="button" className="l01-peek t-body-xs" onClick={() => navigate({ to: "/" })}>
-        로그인하지 않고 둘러보기 →
-      </button>
     </div>
   );
 }

@@ -11,6 +11,8 @@ export type Applicant = {
   offer: string;
   notes: string[];
   avatar: Character;
+  /** "노쇼 N회" (없으면 null) */
+  noShow?: string | null;
 };
 
 export type ApplicantsView = {
@@ -33,7 +35,7 @@ export const APPLICANTS_VIEW: ApplicantsView = {
   deadlineAt: "마감 12/24 22:00",
   counts: { total: 4, pending: 3, approved: 1 },
   applicants: [
-    { id: "a2", name: "정우진", meta: ["판매 6개월", "신뢰도 4.6"], approved: false, offer: "+22,000원", notes: ["12/19 13:40 지원"], avatar: "elf" },
+    { id: "a2", name: "정우진", meta: ["판매 6개월", "신뢰도 4.6"], approved: false, offer: "+22,000원", notes: ["12/19 13:40 지원"], avatar: "elf", noShow: "노쇼 1회" },
     { id: "a3", name: "박도윤", meta: ["음식점 1년", "신뢰도 4.9"], approved: true, offer: "+25,000원", notes: ["12/19 14:10 지원", "사장님이 승인했어요"], avatar: "snowman" },
     { id: "a1", name: "김하린", meta: ["카페 2년", "바리스타", "신뢰도 4.8"], approved: false, offer: "+28,000원", notes: ["보상 협상 중", "제안 4회", "내 응답을 기다려요"], avatar: "reindeer" },
     { id: "a4", name: "최서연", meta: ["카페 3개월", "신규"], approved: false, offer: "+35,000원", notes: ["12/19 16:05 지원"], avatar: "penguin" },
@@ -50,6 +52,8 @@ export type BidForRequester = {
   character: Character;
   stats: string[];
   badges: string[];
+  /** "노쇼 N회" (없으면 null) */
+  noShow?: string | null;
   approval: string;
   career: [string, string | string[]][];
   basePay: number;

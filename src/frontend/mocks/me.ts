@@ -11,5 +11,6 @@ export const MOCK_ME: User = {
   role: "worker",
   character: "reindeer",
   trust: 4.8,
+  noShowCount: 0,
   createdAt: "2026-12-01T00:00:00.000Z",
 };

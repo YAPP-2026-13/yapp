@@ -38,6 +38,7 @@ import {
   DEAL_CARDS,
   DEAL_SUMMARY,
   DEAL_SUMMARY_BEFORE_AGREE,
+  DEAL_SUMMARY_WON,
   RECENT_NOTIS,
   SELECT_VIEW,
   type DealCardData,
@@ -278,6 +279,7 @@ const toApplicant = (b: BidView): Applicant => ({
   offer: `+${won(b.agreedAmount ?? b.amount)}원`,
   notes: applicantNotes(b),
   avatar: toCharacter(b.worker.character),
+  noShow: noShowLabel(b.worker.noShowCount),
 });
 
 /** 협상 내역: 공고의 첫 추가 보상(요청자) + 실제 제안들. viewer 기준 me/other */
@@ -321,6 +323,7 @@ const toBidForRequester = (d: BidDetailView, worker: WorkerDetailView | null): B
       ...(worker ? [`완료 거래 ${worker.stats.completedDeals}건`, `취소 ${worker.stats.canceledDeals}건`] : []),
     ],
     badges: r?.documents.slice(0, 2) ?? [],
+    noShow: noShowLabel(d.worker.noShowCount),
     approval: d.ownerApproval === "approved" ? "사장님 승인" : d.ownerApproval === "rejected" ? "승인 거절" : "승인 대기",
     career,
     basePay: d.shift.basePay,
@@ -379,8 +382,25 @@ const toDealSummary = (d: DealView, extra: { shift?: ShiftView | null } = {}): D
     requesterAgreedAt: d.requesterAgreedAt ? mdhm(d.requesterAgreedAt) : null,
     confirmBy: s ? mdhm(s.confirmBy) : "",
     chatRoomId: d.chatRoomId,
+    myRole: d.myRole,
+    deposit: d.depositAmount,
+    depositStatus: d.depositStatus,
+    outcome: d.outcome,
+    settledAt: [d.completedAt, d.noShowAt, d.canceledAt].find(Boolean) ? mdhm([d.completedAt, d.noShowAt, d.canceledAt].find(Boolean)!) : null,
   };
 };
+
+/** 노쇼 보증금 상태 한 줄 (S13 카드·A07-a) */
+export const depositLabel = (d: { depositAmount: number; depositStatus: DealView["depositStatus"] }, role?: "requester" | "worker"): string | null => {
+  const amount = `노쇼 보증금 ${won(d.depositAmount)}원`;
+  if (d.depositStatus === "held") return `${amount} 예치 중`;
+  if (d.depositStatus === "refunded") return role === "worker" ? `${amount} 요청자에게 환불` : `${amount} 돌려받음`;
+  if (d.depositStatus === "forfeited") return role === "worker" ? `${amount} 보상으로 받음` : `${amount} 근무자에게 보상`;
+  return null;
+};
+
+/** 근무자 노쇼 배지 글자 (S07·S08·S14). 0이면 null */
+export const noShowLabel = (n: number | undefined): string | null => (n ? `노쇼 ${n}회` : null);
 
 const avatarPos = (c: string): [number, number] => CHAR_CROP[toCharacter(c)];
 const toSelectPerson = (b: BidView): SelectPerson => ({
@@ -395,6 +415,18 @@ const toSelectPerson = (b: BidView): SelectPerson => ({
 const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardData => {
   const time = timeRange(s.date, s.startTime, s.endTime, " – ");
   const base = { id: `s-${s.id}`, tab: "내 대타 요청" as const, store: s.storeName, time };
+  // 확정 뒤 취소: 보증금은 근무자에게 갔다
+  if (s.status === "canceled" && deal?.depositStatus === "forfeited") {
+    return {
+      ...base,
+      badge: "취소됨",
+      cancelled: true,
+      step: 0,
+      progressLabel: "취소",
+      status: { icon: "crossCircle", strong: "확정 후 요청을 취소했어요", text: `노쇼 보증금 ${won(deal.depositAmount)}원은 근무자에게 갔어요` },
+      action: { label: "거래 보기", to: `/result/won?deal=${deal.id}` },
+    };
+  }
   if (s.status === "canceled" || s.status === "unsold" || s.status === "expired") {
     return {
       ...base,
@@ -410,10 +442,12 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
     return {
       ...base,
       badge: "확정",
-      info: { icon: "coin", items: [`총 보상 ${won(deal?.totalPay ?? s.totalPay)}원`] },
+      info: { icon: "coin", items: [`총 보상 ${won(deal?.totalPay ?? s.totalPay)}원`, ...(deal ? [depositLabel(deal, "requester")].filter((x): x is string => !!x) : [])] },
       step: 4,
       progressLabel: "4/4 단계",
-      status: { icon: "moneySafe", strong: `${deal?.worker.name ?? "근무자"} 님과 확정했어요`, text: "채팅으로 근무 정보를 나눠요" },
+      status: deal?.outcome
+        ? { icon: deal.outcome === "completed" ? "moneySafe" : "crossCircle", strong: deal.outcome === "completed" ? "근무를 마쳤어요" : "노쇼를 신고했어요", text: "노쇼 보증금을 돌려드렸어요" }
+        : { icon: "moneySafe", strong: `${deal?.worker.name ?? "근무자"} 님과 확정했어요`, text: "근무를 마치면 완료를 확인해 주세요" },
       action: deal ? { label: "근무 정보 보기", to: `/result/won?deal=${deal.id}` } : undefined,
     };
   }
@@ -458,6 +492,9 @@ const dealCardFromBid = (b: BidDetailView, deal: DealView | undefined): DealCard
       action: b.status === "lost" ? { label: "결과 보기", to: "/result/lost" } : undefined,
     };
   }
+  if (b.status === "won" && b.deal?.status === "canceled") {
+    return { ...base, badge: "취소됨", cancelled: true, info: offer, step: 0, progressLabel: "취소", status: { icon: "crossCircle", strong: "요청자가 확정 거래를 취소했어요", text: "노쇼 보증금을 보상으로 받아요" }, action: { label: "거래 보기", to: `/result/won?deal=${b.deal.id}` } };
+  }
   if (b.status === "won") {
     return { ...base, badge: "확정", info: offer, step: 4, progressLabel: "4/4 단계", status: { icon: "moneySafe", strong: "낙찰됐어요" }, action: b.deal ? { label: "근무 정보 보기", to: `/result/won?deal=${b.deal.id}` } : undefined };
   }
@@ -499,18 +536,22 @@ const dealCardFromOffer = (o: OfferView, meId: string): DealCardData => {
   return { ...base, badge: o.status === "rejected" ? "거절됨" : "취소됨", cancelled: true, step: 0, progressLabel: o.status === "rejected" ? "거절" : "취소", status: { icon: "crossCircle", strong: o.status === "rejected" ? "제안이 거절됐어요" : "제안이 취소됐어요" } };
 };
 
-const dealCardConfirmed = (d: DealView): DealCardData => ({
-  id: `d-${d.id}`,
-  tab: "확정 근무",
-  store: `${d.storeName} (확정 근무)`,
-  badge: "확정",
-  time: timeRange(d.date, d.startTime, d.endTime, " – "),
-  info: { icon: "coin", items: [`총 보상 ${won(d.totalPay)}원`] },
-  step: 4,
-  progressLabel: "4/4 단계",
-  status: { icon: "clockAlarm", strong: `${d.myRole === "worker" ? d.requester.name : d.worker.name} 님과 확정했어요`, text: "1시간 전에 알려드려요" },
-  action: { label: "근무 정보 보기", to: `/result/won?deal=${d.id}` },
-});
+const dealCardConfirmed = (d: DealView): DealCardData => {
+  const partner = d.myRole === "worker" ? d.requester.name : d.worker.name;
+  const deposit = depositLabel(d, d.myRole);
+  const base = {
+    id: `d-${d.id}`,
+    tab: "확정 근무" as const,
+    store: `${d.storeName} (확정 근무)`,
+    time: timeRange(d.date, d.startTime, d.endTime, " – "),
+    info: { icon: "coin" as const, items: [`총 보상 ${won(d.totalPay)}원`, ...(deposit ? [deposit] : [])] },
+    action: { label: "근무 정보 보기", to: `/result/won?deal=${d.id}` },
+  };
+  if (d.status === "canceled") return { ...base, badge: "취소됨", cancelled: true, step: 0, progressLabel: "취소", status: { icon: "crossCircle", strong: "요청자가 확정 거래를 취소했어요" } };
+  if (d.outcome === "no_show") return { ...base, badge: "노쇼", cancelled: true, step: 4, progressLabel: "노쇼 신고", status: { icon: "crossCircle", strong: d.myRole === "worker" ? "요청자가 노쇼를 신고했어요" : "노쇼를 신고했어요" } };
+  if (d.outcome === "completed") return { ...base, badge: "근무 완료", step: 4, progressLabel: "4/4 단계", status: { icon: "moneySafe", strong: "근무를 마쳤어요", text: `${partner} 님과 거래가 끝났어요` } };
+  return { ...base, badge: "확정", step: 4, progressLabel: "4/4 단계", status: { icon: "clockAlarm", strong: `${partner} 님과 확정했어요`, text: "근무를 마치면 완료를 확인해 주세요" } };
+};
 
 // ───────────────────────── 알림 ─────────────────────────
 
@@ -525,6 +566,8 @@ const NOTI_EMOJI: Record<string, string> = {
   "deal.agreed": "✍️",
   "deal.canceled": "❌",
   "deal.won": "🎉",
+  "deal.completed": "✅",
+  "deal.no_show": "🚫",
   "deal.lost": "🍂",
   "offer.received": "📨",
   "shift.closed": "⏰",
@@ -597,6 +640,8 @@ const toWorkerDetail = (w: WorkerDetailView): WorkerDetail => {
   const hours = a.endHour - a.startHour;
   const wantedTotal = a.payType === "hourly" ? a.minPay * Math.min(hours, 8) : a.minPay;
   const badges: WorkerDetail["badges"] = [];
+  const noShow = noShowLabel(w.noShowCount);
+  if (noShow) badges.push({ label: noShow, tone: "red" });
   if (a.arrivalMinutes !== null) badges.push({ label: `${ARRIVAL(a.arrivalMinutes)} 안에 도착 가능`, tone: "red" });
   if (a.workType !== "normal") badges.push({ label: "대기 가능" });
   return {
@@ -765,13 +810,18 @@ export const api = {
     }),
   /** A07-a: 거래 ID(없으면 가장 최근 확정 거래) */
   wonDeal: (dealId: string | undefined) =>
-    mo<DealSummary | null>(DEAL_SUMMARY, async () => {
+    mo<DealSummary | null>(DEAL_SUMMARY_WON, async () => {
       const d = dealId ? await rawDeal(dealId) : (await rawDeals("confirmed"))[0];
       if (!d) return null;
       return toDealSummary(d);
     }),
   confirmDeal: (dealId: string) => act({ status: "confirmed" as DealView["status"], chatRoomId: "c1" as string | null, id: dealId }, () => post<{ deal: DealView }>(`/deals/${dealId}/confirm`).then((r) => r.deal)),
+  /** 확정 대기면 선택 취소(환불), 확정 뒤면 요청자 취소(보증금은 근무자에게) */
   cancelDeal: (dealId: string) => act(null, () => post(`/deals/${dealId}/cancel`)),
+  /** 근무 완료 확인 (양쪽) → 보증금 환불 */
+  completeDeal: (dealId: string) => act(null, () => post(`/deals/${dealId}/complete`)),
+  /** 노쇼 신고 (요청자) → 보증금 환불 + 근무자 제재 */
+  reportNoShow: (dealId: string) => act(null, () => post(`/deals/${dealId}/no-show`)),
   /** S13: 역할에 맞는 목록 + 보낸·받은 제안 전부 */
   myDeals: (role: "requester" | "worker", meId: string) =>
     mo(DEAL_CARDS, async (): Promise<DealCardData[]> => {
@@ -781,12 +831,14 @@ export const api = {
         role === "requester" ? rawShifts({ mine: true }) : Promise.resolve([] as ShiftView[]),
         role === "worker" ? get<{ bids: BidDetailView[] }>("/bids/me").then((r) => r.bids) : Promise.resolve([] as BidDetailView[]),
       ]);
-      const byShift = new Map(deals.filter((d) => d.shiftId && d.status !== "canceled").map((d) => [d.shiftId!, d]));
+      // 공고마다 진행 중 거래, 없으면 확정 뒤 취소된 거래(보증금 몰수)
+      const byShift = new Map(deals.filter((d) => d.shiftId && d.status === "canceled" && d.depositStatus === "forfeited").map((d) => [d.shiftId!, d]));
+      for (const d of deals) if (d.shiftId && d.status !== "canceled") byShift.set(d.shiftId, d);
       return [
         ...shifts.map((s) => dealCardFromShift(s, byShift.get(s.id))),
         ...bids.map((b) => dealCardFromBid(b, deals.find((d) => d.id === b.deal?.id))),
         ...offers.map((o) => dealCardFromOffer(o, meId)),
-        ...deals.filter((d) => d.status === "confirmed").map(dealCardConfirmed),
+        ...deals.filter((d) => d.status === "confirmed" || (d.status === "canceled" && d.depositStatus === "forfeited")).map(dealCardConfirmed),
       ];
     }),
   recentNotis: () =>

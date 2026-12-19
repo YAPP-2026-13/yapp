@@ -17,4 +17,6 @@ export const createDealController = (deals: DealAppService) =>
     )
     .get("/deals/:id", requireAuth, (c) => c.json({ deal: deals.get(currentUser(c), c.req.param("id")) }, 200))
     .post("/deals/:id/confirm", requireAuth, (c) => c.json({ deal: deals.confirm(currentUser(c), c.req.param("id")) }, 200))
-    .post("/deals/:id/cancel", requireAuth, (c) => c.json({ deal: deals.cancel(currentUser(c), c.req.param("id")) }, 200));
+    .post("/deals/:id/cancel", requireAuth, (c) => c.json({ deal: deals.cancel(currentUser(c), c.req.param("id")) }, 200))
+    .post("/deals/:id/complete", requireAuth, (c) => c.json({ deal: deals.complete(currentUser(c), c.req.param("id")) }, 200))
+    .post("/deals/:id/no-show", requireAuth, (c) => c.json({ deal: deals.reportNoShow(currentUser(c), c.req.param("id")) }, 200));

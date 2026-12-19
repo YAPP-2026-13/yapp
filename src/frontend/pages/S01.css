@@ -1,6 +1,7 @@
 .ds-body.s01-body { padding-top: 12px; }
 .s01-market-link { display: block; color: inherit; }
-.s01-filters { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+.s01-filters { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 2px 24px 2px 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.s01-filters::-webkit-scrollbar { display: none; }
 .s01-filters .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex: none; }
 /* 시세 카드와 긴급 배너 사이는 12px (화면 기본 간격 20px) */
 .ds-card.s01-emergency { margin-top: -8px; padding: 12px; cursor: pointer; }

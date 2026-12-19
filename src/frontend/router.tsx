@@ -1,6 +1,8 @@
 // TanStack Router — 코드 기반 라우트, CSR. 경로는 screens.ts에서 가져온다.
 import type { FC } from "react";
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useLocation } from "@tanstack/react-router";
+import { useMe } from "./lib/session.ts";
+import { isMock } from "./lib/mockMode.ts";
 import { SCREENS } from "./screens.ts";
 import Screens from "./pages/Screens.tsx";
 import Confirm from "./pages/Confirm.tsx";
@@ -47,10 +49,22 @@ const PAGES: Record<string, FC> = {
   A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My, RS1, RS1E: RS1, RS2, N01, M01, S01L,
 };
 
+// 로그인 없이 볼 수 있는 화면: 로그인·회원가입, 사장님 승인 링크, 화면 확인 보드·목록. 목 모드(?mock=1)는 전부 열어 둔다.
+const PUBLIC = [/^\/login/, /^\/signup/, /^\/approve\//, /^\/confirm/, /^\/screens/];
+
+function AuthGate() {
+  const { pathname, href } = useLocation();
+  const { me, loaded } = useMe();
+  if (isMock() || PUBLIC.some((r) => r.test(pathname))) return <Outlet />;
+  if (!loaded) return null;
+  if (!me) return <Navigate to="/login" search={{ next: href } as never} replace />;
+  return <Outlet />;
+}
+
 const rootRoute = createRootRoute({
   component: () => (
     <>
-      <Outlet />
+      <AuthGate />
       {/* iframe 안(확인 보드)에서는 데모 패널을 숨긴다 */}
       {window.self === window.top && <DemoPanel />}
     </>

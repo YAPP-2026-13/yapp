@@ -41,6 +41,15 @@ export type DealSummary = {
   requesterAgreedAt: string | null;
   confirmBy: string;
   chatRoomId: string | null;
+  /** 이 거래에서 내 자리 (A07-a 버튼) */
+  myRole: "requester" | "worker";
+  /** 노쇼 보증금: 기본 급여의 절반(100원 단위 버림). 요청자가 확정할 때 추가 보상과 같이 예치 */
+  deposit: number;
+  depositStatus: "none" | "held" | "refunded" | "forfeited";
+  /** 확정 거래의 결과 (근무 완료·노쇼) */
+  outcome: "completed" | "no_show" | null;
+  /** 결과·취소 시각 (예: "12/25 18:10") */
+  settledAt: string | null;
 };
 
 export const DEAL_SUMMARY: DealSummary = {
@@ -65,7 +74,15 @@ export const DEAL_SUMMARY: DealSummary = {
   requesterAgreedAt: null,
   confirmBy: "12/25 08:00",
   chatRoomId: "r1",
+  myRole: "requester",
+  deposit: 37_500,
+  depositStatus: "none",
+  outcome: null,
+  settledAt: null,
 };
+
+/** A07-a: 양쪽이 동의해 확정된 거래 (보증금 예치 중) */
+export const DEAL_SUMMARY_WON: DealSummary = { ...DEAL_SUMMARY, status: "confirmed", requesterAgreedAt: "12/24 16:25", depositStatus: "held", chatRoomId: "c1" };
 
 /** S13 카드 */
 export const DEAL_TABS = ["내 대타 요청", "내 지원 내역", "받은 제안", "확정 근무"] as const;
@@ -123,10 +140,10 @@ export const DEAL_CARDS: DealCardData[] = [
     store: "윈터마켓 팝업스토어 (확정 근무)",
     badge: "확정",
     time: "12/25 12:00 – 20:00",
-    info: { icon: "coin", items: ["총 보상 90,000원"] },
+    info: { icon: "coin", items: ["총 보상 90,000원", "노쇼 보증금 35,000원 예치 중"] },
     step: 4,
     progressLabel: "4/4 단계",
-    status: { icon: "clockAlarm", strong: "근무 시작까지 D-6", text: "1시간 전에 알려드려요" },
+    status: { icon: "clockAlarm", strong: "근무 시작까지 D-6", text: "근무를 마치면 완료를 확인해 주세요" },
     action: { label: "근무 정보 보기", to: "/result/won" },
   },
   {
@@ -138,7 +155,7 @@ export const DEAL_CARDS: DealCardData[] = [
     time: "12/25 08:00 – 12:00",
     step: 0,
     progressLabel: "취소",
-    status: { icon: "crossCircle", strong: "요청자 취소", text: "예치금을 돌려드렸어요" },
+    status: { icon: "crossCircle", strong: "확정 후 요청자 취소", text: "노쇼 보증금 22,500원은 근무자에게 갔어요" },
   },
 ];
 

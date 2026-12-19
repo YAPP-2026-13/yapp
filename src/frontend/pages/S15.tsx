@@ -133,6 +133,9 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
           />
           <Input label="추가 보상 (내가 지급)" placeholder="+20,000" suffix="원" inputMode="numeric" value={extra} onChange={(e) => setExtra(e.target.value)} />
           <InfoRow label="총 보상" value={`${won(total)}원`} />
+          {BASE > 0 && (
+            <InfoRow label="노쇼 보증금" value={<Meta items={[`${won(Math.floor(BASE / 200) * 100)}원`, "근무자가 수락하면 예치돼요"]} className="" />} />
+          )}
           {short > 0 && WANTED !== null && (
             <div className="s15-warning">
               <img src={errorFilled} width={18} height={18} alt="" />

@@ -42,9 +42,14 @@ img { display: block; }
   background: var(--background-normal-normal);
   border-bottom: 1px solid var(--line-normal-neutral);
 }
-.ds-screen.bg-home .ds-appbar { background: transparent; position: static; }
+.ds-screen.bg-home .ds-appbar { background: transparent; border-bottom: 0; position: static; }
 .ds-appbar .title { flex: 1; min-width: 0; color: var(--text-normal-strong); }
-.ds-appbar .title.brand { color: var(--text-primary-normal); }
+/* 홈 헤더: 산타 눈사람 로고 + 서비스 이름. 그림은 가로로 긴 원본에서 얼굴만 잘라 보인다 */
+.ds-appbar.brand { gap: 8px; }
+.ds-appbar .title.brand { color: var(--color-yellow-85); line-height: 1.45; font-weight: 700; letter-spacing: .02em; }
+.ds-appbar .logo { position: relative; width: 40px; height: 40px; flex: none; border-radius: var(--radius-lg); background: var(--color-gold-85); }
+.ds-appbar .logo > span { position: absolute; top: 2px; left: 0; width: 40px; height: 35px; overflow: hidden; }
+.ds-appbar .logo img { position: absolute; top: -14.52%; left: -121.43%; width: 342.86%; height: 129.03%; max-width: none; }
 .ds-appbar .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
 
 /* ── Bottom Nav ────────────────────────────────────── */
@@ -293,3 +298,7 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-offer .text { color: var(--text-normal-normal); overflow-wrap: anywhere; }
 .ds-offer.other.pending .text { color: var(--text-normal-strong); }
 .ds-offer.expired .text { color: var(--text-normal-neutral); }
+
+/* 마우스·터치로 누를 때는 포커스 테두리를 숨기고, 키보드로 이동할 때만 보인다 */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid var(--accent-green-default); outline-offset: 2px; }
