@@ -42,9 +42,9 @@ img { display: block; }
   background: var(--background-normal-normal);
   border-bottom: 1px solid var(--line-normal-neutral);
 }
-.ds-screen.bg-home .ds-appbar { background: transparent; position: static; }
+.ds-screen.bg-home .ds-appbar { background: transparent; border-bottom: 0; position: static; }
 .ds-appbar .title { flex: 1; min-width: 0; color: var(--text-normal-strong); }
-.ds-appbar .title.brand { color: var(--text-primary-normal); }
+.ds-appbar .title.brand { color: var(--text-primary-assistive); font-weight: 700; }
 .ds-appbar .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
 
 /* ── Bottom Nav ────────────────────────────────────── */
