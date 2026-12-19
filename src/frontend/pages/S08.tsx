@@ -4,6 +4,8 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, signedWon, type Offer } from "../ds/index.ts";
 import { CharacterAvatar, CROPS } from "./S07.tsx";
 import auctionVector from "../assets/icons/s08-auction-vector.svg";
+import addSmall from "../assets/icons/add-small.svg";
+import equalIcon from "../assets/icons/equal.svg";
 import moneyUp from "../assets/icons/money-up.svg";
 import infoIcon from "../assets/icons/s08-info.svg";
 import "./S08.css";
@@ -106,15 +108,21 @@ export default function S08() {
           <div className="s08-summary">
             <p className="t-label-xs-md">김하린님 제안을 수락하면</p>
             <div className="s08-metrics">
-              <div>
+              <div className="metric">
                 <span className="t-label-xs-md">기본 급여</span>
                 <span className="t-body-s v">{won(BASE_PAY)}</span>
               </div>
-              <div>
+              <img src={addSmall} width={18} height={18} alt="더하기" />
+              <div className="metric">
                 <span className="t-label-xs-md">추가 보상</span>
                 <span className="t-body-s v">+{won(hope)}</span>
               </div>
-              <div>
+              <div className="s08-equal">
+                <span className="icon">
+                  <img src={equalIcon} width={18} height={18} alt="합계" />
+                </span>
+              </div>
+              <div className="metric">
                 <span className="t-label-xs-md">총 보상</span>
                 <span className="t-body-s v total">{won(BASE_PAY + hope)}원</span>
               </div>

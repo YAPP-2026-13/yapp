@@ -3,10 +3,10 @@
 .s12-steps .step > .a07-stripe, .s12-step-empty { width: 100%; }
 .s12-step-empty { display: block; height: 6px; border-radius: 4px; background: var(--line-normal-neutral); }
 
-.s12-payment { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
-.s12-payment .ds-info-row .k { color: var(--accent-green-neutral); }
-.s12-payment .ds-info-row .v { color: var(--static-white); }
-.s12-payment .lime { color: var(--accent-lime-default); }
+.s12-payment { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--surface-green-subtle); }
+.s12-payment .ds-info-row .k { color: var(--text-normal-neutral); }
+.s12-payment .ds-info-row .v { color: var(--text-normal-strong); }
+.s12-payment .total { color: var(--accent-green-default); }
 
 .s12-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .s12-check input { position: absolute; opacity: 0; pointer-events: none; }

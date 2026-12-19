@@ -6,11 +6,11 @@
 .a06-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); }
 
 /* 합의된 보상 (초록 박스) */
-.a06-pay { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
+.a06-pay { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--surface-green-subtle); }
 .a06-row { display: flex; gap: 12px; align-items: flex-start; }
-.a06-row .k { width: 96px; flex: none; color: var(--accent-green-neutral); }
-.a06-row .v { flex: 1; color: var(--static-white); }
-.a06-row .v.hl { color: var(--accent-lime-default); }
+.a06-row .k { width: 96px; flex: none; color: var(--text-normal-neutral); }
+.a06-row .v { flex: 1; color: var(--text-normal-strong); }
+.a06-row .v.hl { color: var(--accent-green-default); }
 
 /* WF/Check Step */
 .a06-step { display: flex; align-items: center; gap: 12px; }

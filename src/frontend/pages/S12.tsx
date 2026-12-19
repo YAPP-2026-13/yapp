@@ -62,10 +62,10 @@ export default function S12() {
         </section>
 
         <section className="s12-payment">
-          <p className="t-heading-s c-white">보상과 지급 흐름</p>
+          <p className="t-heading-s c-strong">보상과 지급 흐름</p>
           <InfoRow label="기본 급여" value={<Meta items={["75,000원", "사장님 → 근무자"]} className="" />} />
           <InfoRow label="추가 보상" value={<Meta items={["28,000원", "요청자 → 근무자"]} className="" />} />
-          <InfoRow label="총 보상" value={<span className="lime">103,000원</span>} />
+          <InfoRow label="총 보상" value={<span className="total">103,000원</span>} />
         </section>
 
         <SectionDivider />

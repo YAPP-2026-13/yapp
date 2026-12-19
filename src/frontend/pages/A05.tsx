@@ -79,7 +79,7 @@ export default function A05() {
         </section>
 
         <section className="a05-accept">
-          <p className="t-heading-s c-white">+{won(accepted)}원을 수락하면</p>
+          <p className="t-heading-s c-strong">+{won(accepted)}원을 수락하면</p>
           <Row label="기본 급여" value={[`${won(BASE)}원`, "사장님 지급"]} />
           <Row label="추가 보상" value={[`+${won(accepted)}원`, "요청자 지급"]} />
           <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />

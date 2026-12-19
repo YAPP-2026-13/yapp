@@ -73,11 +73,15 @@ export default function S03() {
         </header>
 
         <section className="s03-pay">
-          <p className="t-heading-s c-white">보상</p>
+          <p className="t-heading-s c-strong">보상</p>
           <PayRow label="기본 급여" value={[SHIFT.base, "사장님 확정"]} />
           <PayRow label="첫 추가 보상" value={[SHIFT.extra, "요청자 지급"]} />
           <PayRow label="총 보상" value={[SHIFT.total]} highlight />
-          <p className="t-body-xs note">희망 추가 보상을 제안할 수 있어요. 마감 전까지 다시 제안할 수 있어요.</p>
+          <p className="t-body-xs note">
+            희망 추가 보상을 제안할 수 있어요.
+            <br />
+            마감 전까지 다시 제안할 수 있어요.
+          </p>
         </section>
 
         <SectionDivider />

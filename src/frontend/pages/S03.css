@@ -13,12 +13,12 @@
 .s03-badge-muted { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-md); background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); white-space: nowrap; }
 
 /* 보상 (초록 박스) */
-.s03-pay { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
-.s03-pay .note { color: var(--accent-green-neutral); }
+.s03-pay { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-xl); background: var(--surface-green-subtle); }
+.s03-pay .note { color: var(--text-normal-neutral); }
 .s03-pay-row { display: flex; gap: 12px; align-items: flex-start; }
-.s03-pay-row .k { width: 96px; flex: none; color: var(--accent-green-neutral); }
-.s03-pay-row .v { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--static-white); }
-.s03-pay-row .v.hl { color: var(--accent-lime-default); }
+.s03-pay-row .k { width: 96px; flex: none; color: var(--text-normal-neutral); }
+.s03-pay-row .v { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--text-normal-strong); }
+.s03-pay-row .v.hl { color: var(--accent-green-default); }
 
 /* 경매 현황 */
 .s03-stats { display: flex; gap: 8px; }

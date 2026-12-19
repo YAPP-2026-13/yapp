@@ -51,7 +51,7 @@ export default function A06() {
         </section>
 
         <section className="a06-pay">
-          <p className="t-heading-s c-white">합의된 보상</p>
+          <p className="t-heading-s c-strong">합의된 보상</p>
           <Row label="기본 급여">
             <span className="ds-meta">
               <span>75,000원</span>

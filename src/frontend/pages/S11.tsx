@@ -56,7 +56,7 @@ export default function S11() {
         </section>
 
         <div className="s11-summary">
-          <InfoRow label="총 보상" value={<span className="lime">{won(BASE_PAY + selected.extra)}원</span>} />
+          <InfoRow label="총 보상" value={<span className="total">{won(BASE_PAY + selected.extra)}원</span>} />
           <InfoRow label="내가 지급" value={`추가 보상 ${won(selected.extra)}원 (예치)`} />
           <InfoRow label="사장님 지급" value={`기본 급여 ${won(BASE_PAY)}원`} />
         </div>
