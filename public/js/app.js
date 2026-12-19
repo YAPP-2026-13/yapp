@@ -10,17 +10,34 @@ import { h, nav, toast, groupList } from './ui.js';
   if (q) document.documentElement.dataset.theme = q;
 })();
 
-const SCREEN_IDS = [...Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`), 'start'];
+// a05w(근무자 보상 협상)·a06(최종 낙찰 확인)·a07(경매 결과 ?v=a|b|c|d) = 경매 워커 소유, c01~c02 = 채팅.
+// 파일이 아직 없으면 '준비 중' 스텁을 보여 준다(열 때만 불러오므로 시작은 깨지지 않는다).
+const STUB_IDS = ['a05w', 'a06', 'a07', 'c01', 'c02'];
+const SCREEN_IDS = [...Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`), 'start', ...STUB_IDS];
 const modules = {}; // id → { mod } | { error }
 
 const ROLE_LABEL = { requester: '요청자', worker: '근무자', owner: '사업주' };
+// 피그마 WF/Bottom Nav: 홈 · 채팅 · 내 거래 · 마이 (선 아이콘). 탭 첫 화면에서만 보인다.
+const ICONS = {
+  home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  chat: '<path d="M12 4c4.7 0 8 3 8 7s-3.3 7-8 7c-.9 0-1.8-.1-2.6-.3L5 19.5l1.1-3.6C4.8 14.6 4 13 4 11c0-4 3.3-7 8-7z"/>',
+  deals: '<rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+  my: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.3-2 3.2-3 5.5-3s4.2 1 5.5 3"/>',
+  alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4.5 5.5l3-2.5M19.5 5.5l-3-2.5"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+};
+function icon(name) {
+  const box = h('span', { class: 'svg-icon', 'aria-hidden': 'true' });
+  box.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+  return box;
+}
 const TABS = [
-  { id: 'home', label: '홈', icon: '🎄', screen: 's01', match: ['s01', 's02', 's03', 's14', 's25'] },
-  { id: 'reg', label: '등록', icon: '🎁', screen: 'reg', match: ['reg', 's04', 's05', 's16', 's19'] },
-  { id: 'deals', label: '내 거래', icon: '🔔', screen: 's13', match: ['s13', 's07', 's08', 's09', 's11', 's12', 's18', 's21', 's22'] },
-  { id: 'my', label: '마이', icon: '⭐', screen: 's24', match: ['s24', 's23'] },
+  { id: 'home', label: '홈', icon: 'home', screen: 's01', match: ['s01', 's23', 's25', 'reg'] },
+  { id: 'chat', label: '채팅', icon: 'chat', screen: 'c01', match: ['c01'] },
+  { id: 'deals', label: '내 거래', icon: 'deals', screen: 's13', match: ['s13'] },
+  { id: 'my', label: '마이', icon: 'my', screen: 's24', match: ['s24'] },
 ];
-const TAB_ROOTS = new Set(['s01', 'reg', 's13', 's24', 'start']);
+const TAB_ROOTS = new Set(['s01', 'c01', 's13', 's24', 's23', 's25', 'reg']);
 
 function loadScreen(id) {
   return import(`./screens/${id}.js`).then(
@@ -69,6 +86,9 @@ function render() {
       title = '불러오는 중';
       root.append(h('div', { class: 'empty' }, '화면을 불러오는 중…'));
       loadScreen(name).then(() => render());
+    } else if (entry.error && STUB_IDS.includes(name)) {
+      title = name.startsWith('c') ? '채팅' : '경매';
+      root.append(stubCard(name));
     } else if (entry.error) {
       title = name.toUpperCase();
       root.append(errorCard(`${name}.js 파일을 불러오지 못했어요.`, entry.error));
@@ -92,12 +112,24 @@ function render() {
     }
   }
 
-  document.body.dataset.route = name; // CSS에서 화면별 배경(시작 화면 전구 보케)
+  document.body.dataset.route = name; // CSS에서 화면별 배경
+  document.body.dataset.tabbar = TAB_ROOTS.has(name) ? 'on' : 'off'; // 탭 없는 화면은 --tabbar-h: 0
   renderTopbar(name, title);
   renderPagehead(name);
   renderTabbar(name);
   document.title = `${title ? `${title} · ` : ''}SOLO EXCHANGE`;
   if (isNewRoute) window.scrollTo(0, 0);
+}
+
+// 아직 파일이 없는 경매(a01~a07)·채팅(c01~c02) 화면. 데모가 막히지 않게 내 거래로 보낸다.
+function stubCard(name) {
+  const chat = name.startsWith('c');
+  return h('div', { class: 'stub' },
+    h('div', { class: 'stub-id' }, name.toUpperCase()),
+    h('div', { class: 'stub-title' }, chat ? '채팅' : '경매 화면'),
+    h('p', { class: 'muted' }, chat ? '거래가 성사된 거래자끼리만 채팅할 수 있어요. 준비 중인 화면이에요.' : '준비 중인 화면이에요.'),
+    h('button', { class: 'btn', onclick: () => nav('s13') }, '내 거래로'),
+  );
 }
 
 function errorCard(msg, error) {
@@ -115,79 +147,44 @@ function appendAll(el, ...nodes) {
   el.append(...nodes.filter(Boolean));
 }
 
+// 피그마 WF/App Bar: 탭 첫 화면 = 제목(홈은 SOLO EXCHANGE) + 알림 아이콘, 그 밖 = ← + 제목.
+// 역할 전환·초기화는 시작 화면(#/start, 로고 길게 누르기)으로 옮겼다.
 function renderTopbar(name, title) {
   const bar = document.getElementById('topbar');
-  const role = store.role;
   const st = store.get();
   const unread = st.notifications.filter((n) => n.to === st.me.id && !n.read).length;
   bar.innerHTML = '';
+  bar.style.display = name === 'start' ? 'none' : '';
+  const root = TAB_ROOTS.has(name);
   appendAll(bar,
     h(
       'div',
       { class: 'topbar-row' },
-      TAB_ROOTS.has(name)
-        ? brand()
-        : h('button', { class: 'icon-btn', 'aria-label': '뒤로', onclick: () => (history.length > 1 ? history.back() : nav('s01')) }, '‹'),
-      h('div', { class: 'topbar-title' }, TAB_ROOTS.has(name) ? '' : title),
-      h(
-        'div',
-        { class: 'topbar-actions' },
-        h(
-          'button',
-          {
-            class: 'icon-btn bell',
-            'aria-label': `알림 ${unread}개`,
-            title: '알림 모두 읽음',
-            onclick: () => {
-              if (!unread) return toast('새 알림이 없어요');
-              const latest = st.notifications.find((n) => n.to === st.me.id && !n.read);
-              store.set((s) => s.notifications.forEach((n) => { if (n.to === s.me.id) n.read = true; }));
-              toast(`🔔 ${latest.text}${unread > 1 ? ` 외 ${unread - 1}개` : ''}`);
-            },
+      root ? null : h('button', { class: 'icon-btn back', 'aria-label': '뒤로', onclick: () => (history.length > 1 ? history.back() : nav('s01')) }, icon('back')),
+      name === 's01' ? brand() : h('div', { class: 'topbar-title' }, title),
+      root ? h(
+        'button',
+        {
+          class: 'icon-btn bell',
+          'aria-label': `알림 ${unread}개`,
+          title: '알림 모두 읽음',
+          onclick: () => {
+            if (!unread) return toast('새 알림이 없어요');
+            const latest = st.notifications.find((n) => n.to === st.me.id && !n.read);
+            store.set((s) => s.notifications.forEach((n) => { if (n.to === s.me.id) n.read = true; }));
+            toast(`${latest.text}${unread > 1 ? ` 외 ${unread - 1}개` : ''}`);
           },
-          '🔔',
-          unread ? h('span', { class: 'badge' }, unread) : null,
-        ),
-        h(
-          'button',
-          {
-            class: 'icon-btn',
-            title: '목업 데이터 초기화',
-            'aria-label': '목업 데이터 초기화',
-            onclick: () => {
-              store.reset();
-              toast('목업 데이터를 처음 상태로 되돌렸어요');
-            },
-          },
-          '↺',
-        ),
-      ),
-    ),
-    name === 'start' ? null : h(
-      'div',
-      { class: 'role-switch', role: 'tablist', 'aria-label': '역할 전환' },
-      Object.entries(ROLE_LABEL).map(([key, label]) =>
-        h(
-          'button',
-          {
-            class: `role-btn${role === key ? ' active' : ''}`,
-            role: 'tab',
-            'aria-selected': role === key ? 'true' : 'false',
-            onclick: () => {
-              if (store.role === key) return;
-              store.setRole(key);
-              toast(`${label} 모드로 바꿨어요`);
-            },
-          },
-          label,
-        ),
-      ),
+        },
+        icon('alarm'),
+        unread ? h('span', { class: 'badge' }, unread) : null,
+      ) : null,
     ),
   );
 }
 
 // iOS식 큰 제목: 탭 첫 화면에서만
-const LARGE_TITLES = { s01: '홈', reg: '등록', s13: '내 거래', s24: '마이' };
+// 피그마는 큰 제목 없이 앱 바 제목만 쓴다 (v1·v2 테마도 같은 구조)
+const LARGE_TITLES = {};
 function renderPagehead(name) {
   const el = document.getElementById('pagehead');
   if (!el) return;
@@ -200,28 +197,28 @@ function brand() {
   let timer = null;
   let long = false;
   const el = h('div', {
-    class: 'brand',
+    class: 'brand topbar-title',
     title: '길게 누르면 역할 다시 고르기',
     onpointerdown: () => { long = false; timer = setTimeout(() => { long = true; nav('start'); }, 600); },
     onpointerup: () => clearTimeout(timer),
     onpointerleave: () => clearTimeout(timer),
     oncontextmenu: (e) => e.preventDefault(),
     onclick: () => { if (!long) nav('s01'); },
-  }, h('span', { class: 'brand-dot' }), 'SOLO EXCHANGE');
+  }, 'SOLO EXCHANGE');
   return el;
 }
 
 function renderTabbar(name) {
   const bar = document.getElementById('tabbar');
   bar.innerHTML = '';
-  bar.style.display = name === 'start' ? 'none' : '';
+  bar.style.display = TAB_ROOTS.has(name) ? '' : 'none';
   for (const tab of TABS) {
     const active = tab.match.includes(name);
     bar.append(
       h(
         'button',
         { class: `tab${active ? ' active' : ''}`, onclick: () => nav(tab.screen) },
-        h('span', { class: 'tab-icon' }, tab.icon),
+        icon(tab.icon),
         h('span', { class: 'tab-label' }, tab.label),
       ),
     );
@@ -255,7 +252,8 @@ store.subscribe(render);
 // 디버그용
 window.__solo = { store, nav };
 
-Promise.allSettled(SCREEN_IDS.map(loadScreen)).then(() => {
+// 경매·채팅 스텁 화면은 열 때만 불러온다 (아직 없는 파일을 처음부터 요청하지 않게)
+Promise.allSettled(SCREEN_IDS.filter((id) => !STUB_IDS.includes(id)).map(loadScreen)).then(() => {
   // 해시가 없으면: 역할을 고른 적 있으면 그 역할의 첫 화면, 없으면 시작 화면
   // (샌드박스에서 replaceState가 막혀도 parseHash가 같은 곳을 고른다)
   if (!location.hash || location.hash === '#/' || location.hash === '#') {
