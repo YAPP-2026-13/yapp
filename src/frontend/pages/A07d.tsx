@@ -1,4 +1,4 @@
-// A07d 경매 종료 · 낙찰 실패 (근무자) — Figma 57:1203
+// A07d 협상 종료 · 낙찰 실패 (근무자) — Figma 57:1203
 import { useNavigate } from "@tanstack/react-router";
 import { api } from "../lib/api.ts";
 import { useQuery } from "../lib/query.ts";
@@ -12,7 +12,7 @@ export default function A07d() {
   const navigate = useNavigate();
   // 실제 모드: 가장 최근 미선정된 내 지원 (없으면 목 값으로 안내)
   const q = useQuery(() => api.result("lost"), []);
-  if (q.data === undefined) return <Pending q={q} title="경매 결과" back={false} />;
+  if (q.data === undefined) return <Pending q={q} title="협상 결과" back={false} />;
   const r = q.data ?? RESULT_VIEW;
   return (
     <A07Result

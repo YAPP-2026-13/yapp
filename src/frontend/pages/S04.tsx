@@ -1,4 +1,4 @@
-// S04 대타 등록 · A01 경매 조건 설정 — Figma 35:254
+// S04 대타 등록 · A01 협상 조건 설정 — Figma 35:254
 // POST /shifts → 지원자 목록(S07)으로. 목 모드면 서버 없이 r1 지원자 목록으로.
 import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -267,11 +267,11 @@ export default function S04() {
             <p className="t-body-xs c-alt">지원자에게는 보이지 않아요.</p>
           </div>
           <ToggleRow label="보상 협상 가능" description="지원자가 금액을 다시 제안할 수 있어요" on={negotiable} onChange={setNegotiable} />
-          <Input label="경매 마감 시간" placeholder="12월 24일 (목) 22:00" type={M ? undefined : "datetime-local"} value={f.auctionDeadline} onChange={set("auctionDeadline")} />
+          <Input label="협상 마감 시간" placeholder="12월 24일 (목) 22:00" type={M ? undefined : "datetime-local"} value={f.auctionDeadline} onChange={set("auctionDeadline")} />
           <p className="t-body-xs c-alt">마감하면 새 지원과 보상 변경을 받지 않아요.<br />받은 제안 중에서는 계속 고를 수 있어요.</p>
           <Input label="근무 확정 기한" placeholder="12월 25일 (금) 08:00" type={M ? undefined : "datetime-local"} value={f.confirmBy} onChange={set("confirmBy")} />
           <p className="t-body-xs c-alt">이때까지 승인과 최종 확정이 안 되면 거래가 만료돼요.</p>
-          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양쪽 동의가 끝나면 마감 전에 경매를 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
+          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양쪽 동의가 끝나면 마감 전에 협상을 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
         </section>
 
         <SectionDivider />
@@ -280,7 +280,7 @@ export default function S04() {
       </Body>
       <CtaBar hint={submit.error ?? undefined}>
         <Button disabled={!ready || submit.pending} onClick={() => submit.run()}>
-          {submit.pending ? "등록 중…" : "대타 경매 시작하기"}
+          {submit.pending ? "등록 중…" : "대타 협상 시작하기"}
         </Button>
       </CtaBar>
     </Screen>

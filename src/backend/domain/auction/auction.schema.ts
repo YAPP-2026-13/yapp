@@ -1,4 +1,4 @@
-// auction 도메인: 대타 경매(shift) · 지원과 보상 협상(bid) · 사장님 승인 링크(approval) · 거래(deal) · 직접 제안(offer)
+// auction 도메인: 대타 협상(shift) · 지원과 보상 협상(bid) · 사장님 승인 링크(approval) · 거래(deal) · 직접 제안(offer)
 // 입력 스키마(zod)와 저장 레코드 타입. 응답 모양(DTO)은 app 레이어가 만든다.
 import { z } from "zod";
 import { zCsv, zDate, zDateTime, zTime, zWon } from "../../common/validation.ts";
@@ -73,7 +73,7 @@ export const listShiftsQuery = z.object({
   minExtra: z.coerce.number().int().min(0).optional(),
   /** 내 경력(개월): 필요한 경력이 이 이하(또는 무관)인 공고만 */
   career: z.coerce.number().int().min(0).optional(),
-  /** 긴급: 경매 마감이 N시간 안에 오는 공고 */
+  /** 긴급: 협상 마감이 N시간 안에 오는 공고 */
   urgentHours: z.coerce.number().min(0.5).max(72).optional(),
   /** 내 위치 "lat,lng" — radiusKm 거리 필터와 sort=distance 에 쓴다 */
   near: z

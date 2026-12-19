@@ -84,7 +84,7 @@ export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
             <p className="t-heading-s c-strong">크리스마스 대타 시세</p>
             <Badge tone="green">실시간</Badge>
           </div>
-          <Meta items={[`진행 중 경매 ${MARKET.open}`, "1시간마다 업데이트"]} />
+          <Meta items={[`진행 중 협상 ${MARKET.open}`, "1시간마다 업데이트"]} />
         </div>
       </div>
 

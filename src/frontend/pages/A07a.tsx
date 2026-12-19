@@ -1,4 +1,4 @@
-// A07a 경매 종료 · 낙찰 — Figma 57:1023. 확정 거래의 상세 화면도 겸한다 (S13 "근무 정보 보기", C02 "거래 상세").
+// A07a 협상 종료 · 낙찰 — Figma 57:1023. 확정 거래의 상세 화면도 겸한다 (S13 "근무 정보 보기", C02 "거래 상세").
 // ?deal=<id> (없으면 가장 최근 확정 거래). GET /deals/:id
 // 노쇼 보증금: 예치 중이면 근무 완료 확인(양쪽) · 노쇼 신고(요청자) · 확정 취소(요청자, 보증금은 근무자에게)를 여기서 한다.
 import { useState } from "react";
@@ -28,11 +28,11 @@ export default function A07a() {
   const { me } = useMe();
   // 상대가 완료를 확인하거나 거래가 바뀌면 다시 부른다
   useTopic(me && !isMock() ? `user:${me.id}` : null, (e) => e.event === "notification.created" && String(e.data?.kind ?? "").startsWith("deal.") && q.reload());
-  if (q.data === undefined) return <Pending q={q} title="경매 결과" back={false} />;
+  if (q.data === undefined) return <Pending q={q} title="협상 결과" back={false} />;
   if (q.data === null)
     return (
       <Screen>
-        <AppBar title="경매 결과" back />
+        <AppBar title="협상 결과" back />
         <Body>
           <Empty title="확정된 거래가 없어요" action={<Button onClick={() => navigate({ to: "/deals" })}>내 거래 보기</Button>} />
         </Body>

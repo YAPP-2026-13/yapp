@@ -213,7 +213,7 @@ export class DealAppService {
     return list.map((d) => dealView(d, user.id, profiles, this.chat.roomIdOfDeal(d.id), this.extra(d)));
   }
 
-  /** 공고(경매)·제안(직접 제안)에서 지역·업무·휴게·승인 시각을 붙인다 */
+  /** 공고(협상)·제안(직접 제안)에서 지역·업무·휴게·승인 시각을 붙인다 */
   private extra(d: Deal): DealExtra {
     if (d.shiftId) {
       const s = this.shifts.get(d.shiftId);

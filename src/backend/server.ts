@@ -10,7 +10,7 @@ export type StartOptions = {
   /** 추가 라우트 (예: { "/*": index.html }) */
   routes?: Record<string, unknown>;
   development?: Parameters<typeof Bun.serve>[0]["development"];
-  /** 기한 지난 경매 정리 주기(ms). 0이면 끈다. */
+  /** 기한 지난 협상 정리 주기(ms). 0이면 끈다. */
   sweepEveryMs?: number;
 };
 

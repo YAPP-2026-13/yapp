@@ -1,4 +1,4 @@
-// A07 경매 결과 화면(a·b·c·d) 공통 레이아웃 + S12·S13과 같이 쓰는 작은 조각들.
+// A07 협상 결과 화면(a·b·c·d) 공통 레이아웃 + S12·S13과 같이 쓰는 작은 조각들.
 // StepCard(WF/Check Step 묶음), StripeBar(WF/Stripe Bar), StatusBadge는 ds/로 옮길 후보. StepCard는 A06도 쓴다.
 import type { CSSProperties, ReactNode } from "react";
 import { AppBar, CtaBar, Screen } from "../ds/index.ts";
@@ -9,7 +9,7 @@ import "./_A07Result.css";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
-/** 경매 결과 공통 화면: 히어로 아이콘 · 배지 · 제목 · 설명 → 카드들 → 하단 버튼 */
+/** 협상 결과 공통 화면: 히어로 아이콘 · 배지 · 제목 · 설명 → 카드들 → 하단 버튼 */
 export function A07Result({
   hero,
   badge,
@@ -32,7 +32,7 @@ export function A07Result({
   return (
     <Screen>
       <div className={cx("a07-screen a07-info96", celebrate && "celebrate")}>
-        <AppBar title="경매 결과" />
+        <AppBar title="협상 결과" />
         <main className="ds-body a07-body">
           <section className="a07-hero">
             {celebrate && <img className="a07-glow" src={heroGlow} width={260} height={200} alt="" />}

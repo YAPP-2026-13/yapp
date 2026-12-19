@@ -28,7 +28,7 @@ export type ApplicantsView = {
 
 export const APPLICANTS_VIEW: ApplicantsView = {
   shiftId: "r1",
-  statusBadge: "경매 진행 중",
+  statusBadge: "협상 진행 중",
   deadline: "마감까지 3시간",
   title: ["카페 소복 성수점", "12/25 10:00 – 18:00"],
   terms: ["기본 급여 75,000", "최초 추가 보상 +20,000", "협상 가능"],
@@ -60,7 +60,7 @@ export type BidForRequester = {
   offers: Offer[];
   deadline: string;
   validUntil: string;
-  /** 지원이 진행 중이고 경매가 열려 있으면 */
+  /** 지원이 진행 중이고 협상이 열려 있으면 */
   active: boolean;
   /** 합의 금액 (협상 끝) */
   agreed: number | null;
@@ -122,7 +122,7 @@ export const BID_FOR_WORKER: BidForWorker = {
   workHours: 7,
   auctionEnd: "12/24 22:00",
   deadline: "마감까지 3시간",
-  statusBadge: "경매 진행 중",
+  statusBadge: "협상 진행 중",
   offers: [
     { from: "other", status: "expired", who: "대타 요청자", at: "12/19 14:00", kind: "첫 추가 보상", amount: 20_000 },
     { from: "me", status: "expired", who: "나", at: "14:02", kind: "새 제안", amount: 30_000, delta: "최초 조건과 +10,000원 차이", request: "마감 정리까지 맡을게요." },

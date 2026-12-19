@@ -99,7 +99,7 @@ const notFound = (e: unknown) => e instanceof ApiError && e.status === 404;
 // ───────────────────────── 대타 공고 ─────────────────────────
 
 export const SHIFT_STATUS_LABEL: Record<ShiftView["status"], string> = {
-  open: "경매 진행 중",
+  open: "협상 진행 중",
   selected: "최종 선택됨",
   won: "낙찰",
   unsold: "유찰",
@@ -144,7 +144,7 @@ export type ShiftQuery = {
   minExtra?: number;
   /** 내 경력(개월): 필요한 경력이 이 이하인 공고 */
   career?: number;
-  /** 경매 마감이 N시간 안 */
+  /** 협상 마감이 N시간 안 */
   urgentHours?: number;
   /** 내 위치 "lat,lng" (거리 필터·가까운 순) */
   near?: string;
@@ -328,7 +328,7 @@ const toBidForRequester = (d: BidDetailView, worker: WorkerDetailView | null): B
     career,
     basePay: d.shift.basePay,
     offers: toOffers(d, "requester", d.worker.name),
-    deadline: d.shift.biddingOpen ? `마감 ${remaining(d.shift.auctionDeadline)} 전` : "경매 마감",
+    deadline: d.shift.biddingOpen ? `마감 ${remaining(d.shift.auctionDeadline)} 전` : "협상 마감",
     validUntil: `${mdhm(d.shift.auctionDeadline)}까지 쓸 수 있어요`,
     active,
     agreed: d.agreedAmount,
@@ -344,7 +344,7 @@ const toBidForWorker = (d: BidDetailView): BidForWorker => ({
   base: d.shift.basePay,
   workHours: workHours(d.shift.startTime, d.shift.endTime, d.shift.breakMinutes),
   auctionEnd: mdhm(d.shift.auctionDeadline),
-  deadline: d.shift.biddingOpen ? deadlineLabel(d.shift.auctionDeadline) : "경매 마감",
+  deadline: d.shift.biddingOpen ? deadlineLabel(d.shift.auctionDeadline) : "협상 마감",
   statusBadge: d.status === "withdrawn" ? "지원 취소" : d.status === "lost" ? "미선정" : d.status === "won" ? "낙찰" : SHIFT_STATUS_LABEL[d.shift.status],
   offers: toOffers(d, "worker", "대타 요청자"),
   active: d.status === "active" && d.shift.biddingOpen,

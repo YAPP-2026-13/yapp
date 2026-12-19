@@ -79,7 +79,7 @@ const TABLES = [
   "shifts", "availabilities", "resume_experiences", "resumes", "sessions", "users",
 ];
 
-/** 기존 데이터를 지우고 시연 데이터로 채운다. 경매 마감 시각은 지금 기준(3·5·12시간 뒤). */
+/** 기존 데이터를 지우고 시연 데이터로 채운다. 협상 마감 시각은 지금 기준(3·5·12시간 뒤). */
 export async function seed(db: Database, now: Date = new Date()): Promise<void> {
   const hash = await Bun.password.hash(DEMO_PASSWORD);
   const at = (h: number) => iso(addHours(now, h));
@@ -116,7 +116,7 @@ export async function seed(db: Database, now: Date = new Date()): Promise<void> 
       ).run(a.userId, a.start, a.end, a.minHours, JSON.stringify(a.areas), a.km, JSON.stringify(a.fields), a.payType, a.minPay, a.workType, a.arrival, t0);
     }
 
-    // ── 대타 경매 ──
+    // ── 대타 협상 ──
     const insShift = db.query(
       `INSERT INTO shifts (id, requester_id, store_name, address, region, category, work_date, start_time, end_time,
          break_minutes, tasks, required_experience, required_months, base_pay, extra_pay, max_extra, negotiable, auction_deadline,

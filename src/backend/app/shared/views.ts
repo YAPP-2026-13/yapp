@@ -95,7 +95,7 @@ export type DealExtra = {
   region: string | null;
   tasks: string | null;
   breakMinutes: number;
-  /** 사장님 승인 시각 (경매 거래만, 없으면 null) */
+  /** 사장님 승인 시각 (협상 거래만, 없으면 null) */
   approvedAt: string | null;
 };
 

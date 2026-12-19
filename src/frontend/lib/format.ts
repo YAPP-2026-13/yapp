@@ -56,7 +56,7 @@ export const remaining = (iso: string, now = Date.now()) => {
 /** "마감까지 3시간" (카드 배지) */
 export const deadlineLabel = (iso: string, now = Date.now()) => {
   const ms = new Date(iso).getTime() - now;
-  if (ms <= 0) return "경매 마감";
+  if (ms <= 0) return "협상 마감";
   const h = Math.floor(ms / 3_600_000);
   if (h >= 24) return `마감까지 ${Math.floor(h / 24)}일`;
   return h ? `마감까지 ${h}시간` : `마감까지 ${Math.max(1, Math.floor(ms / 60_000))}분`;

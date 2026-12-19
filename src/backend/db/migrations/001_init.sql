@@ -66,7 +66,7 @@ CREATE TABLE availabilities (
   updated_at      TEXT NOT NULL
 );
 
--- 대타 경매 (S04)
+-- 대타 협상 (S04)
 CREATE TABLE shifts (
   id                  TEXT PRIMARY KEY,
   requester_id        TEXT NOT NULL REFERENCES users(id),
@@ -155,7 +155,7 @@ CREATE TABLE offers (
 CREATE INDEX idx_offers_worker ON offers(worker_id);
 CREATE INDEX idx_offers_requester ON offers(requester_id);
 
--- 거래: 경매 낙찰(source=auction) 또는 직접 제안 수락(source=offer)
+-- 거래: 협상 낙찰(source=auction) 또는 직접 제안 수락(source=offer)
 CREATE TABLE deals (
   id                  TEXT PRIMARY KEY,
   source              TEXT NOT NULL CHECK (source IN ('auction', 'offer')),

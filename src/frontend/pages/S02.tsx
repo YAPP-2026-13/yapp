@@ -30,7 +30,7 @@ const DISTANCES = ["전체", "1km", "3km", "5km"];
 const TIME_RANGE: Record<string, [number, number]> = { 오전: [6, 12], 오후: [12, 20], 저녁: [18, 24], 종일: [6, 24] };
 const CAREER_MONTHS: Record<string, number | undefined> = { 무관: undefined, "6개월 이상": 6, "1년 이상": 12 };
 const SORT_KEY: Record<string, ShiftQuery["sort"]> = { "총 보상 높은 순": "total", 시급순: "hourly", "마감 임박순": "deadline", "가까운 순": "distance" };
-/** 긴급 = 경매 마감이 6시간 안 */
+/** 긴급 = 협상 마감이 6시간 안 */
 export const URGENT_HOURS = 6;
 const PAY_MIN = 30000;
 const PAY_MAX = 150000;
@@ -191,7 +191,7 @@ export default function S02() {
         <ChipGroup options={CAREERS} value={career} onChange={setCareer} />
       </Field>
 
-      <ToggleRow label="긴급 요청만 보기" description={`경매가 ${URGENT_HOURS}시간 안에 마감되는 요청`} on={urgent} onChange={setUrgent} />
+      <ToggleRow label="긴급 요청만 보기" description={`협상이 ${URGENT_HOURS}시간 안에 마감되는 요청`} on={urgent} onChange={setUrgent} />
 
       <Field label="정렬">
         <ChipGroup options={SORTS} value={sort} onChange={setSort} />

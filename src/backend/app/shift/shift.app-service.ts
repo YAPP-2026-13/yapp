@@ -17,7 +17,7 @@ import type { Events } from "../shared/events.ts";
 import type { Sweeper } from "../shared/sweeper.ts";
 import { shiftView, type ShiftView } from "../shared/views.ts";
 
-/** 대타 경매 등록·목록·상세·수정·취소 (S01·S02·S03·S04) */
+/** 대타 협상 등록·목록·상세·수정·취소 (S01·S02·S03·S04) */
 export class ShiftAppService {
   constructor(
     private readonly shifts: ShiftService,

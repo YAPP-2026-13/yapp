@@ -45,7 +45,7 @@ export function assertMinWage(basePay: number, startTime: string, endTime: strin
 }
 
 /**
- * 대타 경매. 상태: open → selected(최종 선택) → won(낙찰)
+ * 대타 협상. 상태: open → selected(최종 선택) → won(낙찰)
  *                  open → unsold(마감까지 지원 없음) / expired(확정 기한 넘김) / canceled
  */
 export class ShiftService {
@@ -54,7 +54,7 @@ export class ShiftService {
     private readonly now: Clock,
   ) {}
 
-  /** 기한이 지난 경매를 정리한다. 앱 서비스가 읽기·쓰기 전에 부른다. */
+  /** 기한이 지난 협상을 정리한다. 앱 서비스가 읽기·쓰기 전에 부른다. */
   sweep(): SweptShift[] {
     return this.repo.sweep(iso(this.now()));
   }
@@ -112,7 +112,7 @@ export class ShiftService {
   /** 근무 조건(날짜·시간·휴게·기본 급여·업무)이 바뀌면 conditionsChanged=true → 사장님 재승인 */
   update(id: string, patch: UpdateShiftInput): { shift: Shift; conditionsChanged: boolean } {
     const prev = this.get(id);
-    if (prev.status !== "open") throw conflict("진행 중인 경매만 고칠 수 있어요.", "SHIFT_NOT_OPEN");
+    if (prev.status !== "open") throw conflict("진행 중인 협상만 고칠 수 있어요.", "SHIFT_NOT_OPEN");
     const at = iso(this.now());
     const pick = <K extends keyof UpdateShiftInput>(k: K, fallback: Shift[K & keyof Shift]) =>
       (patch[k] !== undefined ? (patch[k] ?? null) : fallback) as Shift[K & keyof Shift];
@@ -154,24 +154,24 @@ export class ShiftService {
 
   cancel(id: string): Shift {
     const shift = this.get(id);
-    if (!["open", "selected"].includes(shift.status)) throw conflict("이미 끝난 경매는 취소할 수 없어요.", "SHIFT_CLOSED");
+    if (!["open", "selected"].includes(shift.status)) throw conflict("이미 끝난 협상은 취소할 수 없어요.", "SHIFT_CLOSED");
     this.repo.setStatus(id, "canceled", iso(this.now()));
     return this.get(id);
   }
 
   // ── 상태 전이 (앱 서비스가 거래 흐름에 맞춰 부른다) ──
 
-  /** 지금 새 지원·보상 변경이 되는지 (open 이고 경매 마감 전) */
+  /** 지금 새 지원·보상 변경이 되는지 (open 이고 협상 마감 전) */
   isBiddingOpen(shift: Shift): boolean {
     return shift.status === "open" && iso(this.now()) < shift.auctionDeadline;
   }
 
   assertBiddingOpen(shift: Shift): void {
-    if (!this.isBiddingOpen(shift)) throw conflict("경매가 마감돼서 새 지원과 보상 변경을 받지 않아요.", "BIDDING_CLOSED");
+    if (!this.isBiddingOpen(shift)) throw conflict("협상이 마감돼서 새 지원과 보상 변경을 받지 않아요.", "BIDDING_CLOSED");
   }
 
   assertOpen(shift: Shift): void {
-    if (shift.status !== "open") throw conflict("이미 선택했거나 끝난 경매예요.", "SHIFT_NOT_OPEN");
+    if (shift.status !== "open") throw conflict("이미 선택했거나 끝난 협상이에요.", "SHIFT_NOT_OPEN");
   }
 
   assertActive(shift: Shift): void {
@@ -183,7 +183,7 @@ export class ShiftService {
     this.assertOpen(shift);
     const at = iso(this.now());
     if (at < shift.auctionDeadline && !shift.earlyConfirm) {
-      throw conflict("마감 전 확정을 켜지 않은 경매라 마감 후에 선택할 수 있어요.", "BEFORE_DEADLINE");
+      throw conflict("마감 전 확정을 켜지 않은 협상라 마감 후에 선택할 수 있어요.", "BEFORE_DEADLINE");
     }
     this.repo.setStatus(shift.id, "selected", at);
   }
@@ -207,9 +207,9 @@ export class ShiftService {
     if (s.maxExtra !== null && s.maxExtra < s.extraPay) {
       throw badRequest("최대 추가 보상은 추가 보상보다 크거나 같아야 해요.", "INVALID_MAX_EXTRA");
     }
-    if (s.auctionDeadline <= nowIso) throw badRequest("경매 마감 시간은 지금보다 뒤여야 해요.", "INVALID_DEADLINE");
+    if (s.auctionDeadline <= nowIso) throw badRequest("협상 마감 시간은 지금보다 뒤여야 해요.", "INVALID_DEADLINE");
     if (s.confirmBy < s.auctionDeadline) {
-      throw badRequest("근무 확정 기한은 경매 마감 시간과 같거나 뒤여야 해요.", "INVALID_CONFIRM_BY");
+      throw badRequest("근무 확정 기한은 협상 마감 시간과 같거나 뒤여야 해요.", "INVALID_CONFIRM_BY");
     }
   }
 }

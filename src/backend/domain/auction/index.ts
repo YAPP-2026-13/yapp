@@ -1,4 +1,4 @@
-// auction 도메인: 대타 경매·지원과 협상·사장님 승인 링크·거래·직접 제안
+// auction 도메인: 대타 협상·지원과 협상·사장님 승인 링크·거래·직접 제안
 export * from "./auction.schema.ts";
 export { ApprovalRepository } from "./approval.repository.ts";
 export { ApprovalService } from "./approval.service.ts";

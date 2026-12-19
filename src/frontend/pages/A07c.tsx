@@ -1,4 +1,4 @@
-// A07c 경매 종료 · 거래 만료 — Figma 57:1144
+// A07c 협상 종료 · 거래 만료 — Figma 57:1144
 // ?deal=<id> 또는 GET /deals?status=expired 의 가장 최근 거래로 조건 단계를 채운다.
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { dealsApi, EXPIRED_VIEW } from "../lib/api.deals.ts";
@@ -13,7 +13,7 @@ export default function A07c() {
   // 실제 모드: ?deal=<id> 또는 가장 최근 만료 거래 (없으면 Figma 예시 값)
   const { deal } = useSearch({ strict: false }) as { deal?: string };
   const q = useQuery(() => dealsApi.expired(deal), [deal]);
-  if (q.data === undefined) return <Pending q={q} title="경매 결과" back={false} />;
+  if (q.data === undefined) return <Pending q={q} title="협상 결과" back={false} />;
   const STEPS = (q.data ?? EXPIRED_VIEW).steps;
   const done = STEPS.filter((s) => s.state === "done").length;
   const workerAgreed = STEPS.find((s) => s.label === "지원자 동의")?.state === "done";

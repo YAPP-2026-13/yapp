@@ -1,4 +1,4 @@
-/* A07 경매 결과 공통 + StepCard / StripeBar / StatusBadge (S12·S13도 사용) */
+/* A07 협상 결과 공통 + StepCard / StripeBar / StatusBadge (S12·S13도 사용) */
 .a07-screen { flex: 1; display: flex; flex-direction: column; }
 .a07-screen.celebrate {
   /* Figma Gradient/Celebration — lime-200 → lime-50 → gold-5 → red-50 */

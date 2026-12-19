@@ -221,7 +221,7 @@ export class ShiftRepository {
   }
 
   /**
-   * 시간이 지난 경매를 정리한다 (auction 도메인 안의 shifts·bids·deals만 만진다).
+   * 시간이 지난 협상을 정리한다 (auction 도메인 안의 shifts·bids·deals만 만진다).
    * 확정 기한이 지나면 만료(지원이 있었으면) 또는 유찰, 마감까지 지원이 없으면 유찰. 바뀐 공고를 돌려준다.
    */
   sweep(nowIso: string): SweptShift[] {

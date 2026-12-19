@@ -99,8 +99,8 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
             {v.deal?.status === "pending"
               ? "조건을 확인하고 동의하면 근무가 확정돼요."
               : othersPending
-                ? `대타 요청자가 금액을 다시 제안했어요. 경매 마감(${v.auctionEnd}) 전까지 답할 수 있어요.`
-                : `경매 마감(${v.auctionEnd}) 전까지 다시 제안할 수 있어요.`}
+                ? `대타 요청자가 금액을 다시 제안했어요. 협상 마감(${v.auctionEnd}) 전까지 답할 수 있어요.`
+                : `협상 마감(${v.auctionEnd}) 전까지 다시 제안할 수 있어요.`}
           </p>
         </section>
 

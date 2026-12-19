@@ -1,4 +1,4 @@
-// S03 대타 상세 · A02 경매 상세 — Figma 34:292
+// S03 대타 상세 · A02 협상 상세 — Figma 34:292
 // GET /shifts/:id. shift:<id> 이벤트(지원·마감)가 오면 다시 부른다. "이 조건으로 지원" = POST /shifts/:id/bids {}
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, MapView, Screen, SectionDivider, SectionTitle, SpeechBubble } from "../ds/index.ts";
@@ -93,7 +93,7 @@ export default function S03() {
         <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
-          <SectionTitle title="경매 현황" />
+          <SectionTitle title="협상 현황" />
           <div className="s03-stats">
             <div className="stat">
               <span className="tile">
@@ -107,10 +107,10 @@ export default function S03() {
                 <img src={clock} width={24} height={24} alt="" />
               </span>
               <p className="t-heading-l c-strong">{SHIFT.remaining}</p>
-              <p className="t-label-xs-md c-neutral">경매 마감까지</p>
+              <p className="t-label-xs-md c-neutral">협상 마감까지</p>
             </div>
           </div>
-          <InfoRow label="경매 마감" value={SHIFT.auctionEnd} />
+          <InfoRow label="협상 마감" value={SHIFT.auctionEnd} />
           <InfoRow label="근무 확정 기한" value={SHIFT.confirmBy} />
           <div className="ds-row" style={{ gap: 6, alignItems: "flex-start" }}>
             <Icon name="lock" size={18} />
@@ -137,7 +137,7 @@ export default function S03() {
           <Button onClick={() => navigate({ to: `/bids/${SHIFT.myBidId}/negotiate` })}>내 지원 보기</Button>
         </CtaBar>
       ) : (
-        <CtaBar hint={applyAsIs.error ?? (SHIFT.biddingOpen ? `경매 마감까지 ${SHIFT.remaining} 남았어요` : "경매가 마감됐어요")}>
+        <CtaBar hint={applyAsIs.error ?? (SHIFT.biddingOpen ? `협상 마감까지 ${SHIFT.remaining} 남았어요` : "협상이 마감됐어요")}>
           <Button variant="secondary" disabled={!SHIFT.biddingOpen || applyAsIs.pending} onClick={() => applyAsIs.run()}>
             이 조건으로 지원하기
           </Button>

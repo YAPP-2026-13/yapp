@@ -67,7 +67,7 @@ export class OfferAppService {
     return this.view(offer);
   }
 
-  /** 수락 → 확정 거래 + 채팅방. 내 공고로 제안한 거면 그 경매도 낙찰로 끝난다. */
+  /** 수락 → 확정 거래 + 채팅방. 내 공고로 제안한 거면 그 협상도 낙찰로 끝난다. */
   accept(user: AuthUser, id: string): OfferView {
     this.sweeper.run();
     const out = this.events.batch();

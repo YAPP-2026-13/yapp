@@ -5,7 +5,7 @@ import { noShowDepositOf, type Bid, type Deal, type DealStatus, type Offer, type
 import type { DealRepository } from "./deal.repository.ts";
 
 /**
- * 거래. 경매: 최종 선택 → pending → 양쪽 동의(S12 요청자, A06 근무자) → confirmed (낙찰)
+ * 거래. 협상: 최종 선택 → pending → 양쪽 동의(S12 요청자, A06 근무자) → confirmed (낙찰)
  *                                   └ 취소 → canceled, 확정 기한 넘김 → expired
  * 직접 제안: 근무자가 수락하면 바로 confirmed.
  *
