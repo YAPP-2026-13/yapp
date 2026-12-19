@@ -29,6 +29,6 @@ export const createWorkerController = (workers: WorkerAppService) =>
     })
     // 근무 가능 인력
     .get("/workers", requireAuth, zValidator("query", listWorkersQuery, onInvalid), (c) =>
-      c.json({ workers: workers.list(c.req.valid("query")) }, 200),
+      c.json(workers.list(currentUser(c), c.req.valid("query")), 200),
     )
     .get("/workers/:id", requireAuth, (c) => c.json({ worker: workers.detail(c.req.param("id")) }, 200));

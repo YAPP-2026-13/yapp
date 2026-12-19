@@ -17,6 +17,8 @@ export const SHIFTS: Shift[] = [
     total: "95,000원",
     applicants: "지원자 4명",
     bidInfo: ["비공개 입찰", "협상 가능"],
+    lat: 37.5436,
+    lng: 127.0561,
   },
   {
     id: "r2",
@@ -33,6 +35,8 @@ export const SHIFTS: Shift[] = [
     total: "87,000원",
     applicants: "지원자 2명",
     bidInfo: ["비공개 입찰", "협상 가능"],
+    lat: 37.541,
+    lng: 127.0703,
   },
   {
     id: "r3",
@@ -49,6 +53,8 @@ export const SHIFTS: Shift[] = [
     total: "90,000원",
     applicants: "지원자 7명",
     bidInfo: ["비공개 입찰"],
+    lat: 37.5427,
+    lng: 127.0525,
   },
 ];
 

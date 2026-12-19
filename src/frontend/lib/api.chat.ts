@@ -33,6 +33,16 @@ const toRoomRow = (r: RoomView): RoomRow => ({
 
 const DEAL_BADGE: Record<string, string> = { confirmed: "거래 확정", pending: "확정 대기", canceled: "거래 취소", expired: "거래 만료" };
 
+/**
+ * C02 "거래 상세": 근무자 = 경매 거래면 A06 최종 확인(/bids/:id/final), 아니면 낙찰 결과(/result/won)
+ * 요청자 = 공고가 있으면 S12 거래 확정(/shifts/:id/confirm), 아니면 낙찰 결과
+ */
+export const dealDetailPath = (r: RoomView): string => {
+  const won = `/result/won?deal=${r.deal.id}`;
+  if (r.myRole === "worker") return r.deal.bidId ? `/bids/${r.deal.bidId}/final` : won;
+  return r.deal.shiftId ? `/shifts/${r.deal.shiftId}/confirm` : won;
+};
+
 const toRoomHeader = (r: RoomView): RoomHeader => ({
   id: r.id,
   partnerName: r.partner.name,
@@ -41,8 +51,9 @@ const toRoomHeader = (r: RoomView): RoomHeader => ({
   store: r.deal.storeName,
   time: timeRange(r.deal.date, r.deal.startTime, r.deal.endTime, " – "),
   total: `총 보상 ${won(r.deal.totalPay)}원`,
-  breakdown: "",
+  breakdown: `기본 ${won(r.deal.basePay)} + 추가 ${won(r.deal.extraPay)}${r.deal.status === "confirmed" ? " (예치 완료)" : ""}`,
   openedAt: mdhm(r.createdAt),
+  detailTo: dealDetailPath(r),
 });
 
 const toChatMessage = (m: Message, myId: string | undefined): ChatMessage => ({
@@ -56,15 +67,18 @@ export const chatApi = {
   /** C01: GET /chat/rooms */
   rooms: () => mo<RoomRow[]>(ROOMS, async () => (await get<{ rooms: RoomView[] }>("/chat/rooms")).rooms.map(toRoomRow)),
 
-  /** C02: 방 정보 + 메시지 기록 (메시지를 읽으면 서버가 읽음 처리) */
+  /** C02: 방 정보 + 최신 메시지 PAGE개 (메시지를 읽으면 서버가 읽음 처리). hasMore = 더 앞의 기록이 있음 */
   room: (roomId: string, myId: string | undefined) =>
-    mo({ header: ROOM_HEADER, messages: MESSAGES }, async () => {
-      const [room, msgs] = await Promise.all([
+    mo({ header: ROOM_HEADER, messages: MESSAGES, hasMore: false }, async () => {
+      const [room, page] = await Promise.all([
         get<{ room: RoomView }>(`/chat/rooms/${roomId}`).then((r) => r.room),
-        get<{ messages: Message[] }>(`/chat/rooms/${roomId}/messages${qs({ limit: 200 })}`).then((r) => r.messages),
+        get<MessagePage>(`/chat/rooms/${roomId}/messages${qs({ limit: PAGE })}`),
       ]);
-      return { header: toRoomHeader(room), messages: msgs.map((m) => toChatMessage(m, myId)) };
+      return { header: toRoomHeader(room), messages: page.messages.map((m) => toChatMessage(m, myId)), hasMore: page.hasMore };
     }),
+
+  /** C02 위로 더 보기: beforeId 앞의 PAGE개 */
+  older: (roomId: string, beforeId: number) => get<MessagePage>(`/chat/rooms/${roomId}/messages${qs({ limit: PAGE, before: beforeId })}`),
 
   /** POST 메시지. 목 모드면 서버에 안 보낸다(null). */
   send: (roomId: string, body: string) =>
@@ -74,6 +88,9 @@ export const chatApi = {
   markRead: (roomId: string, messageId: number) =>
     mockOr(null, () => get(`/chat/rooms/${roomId}/messages${qs({ after: messageId - 1, limit: 1 })}`, { quiet: true }).then(() => null)),
 };
+
+const PAGE = 50;
+type MessagePage = { messages: Message[]; hasMore: boolean };
 
 const nowHm = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
@@ -125,5 +142,25 @@ export function useChatRoom(roomId: string, myId: string | undefined) {
     [roomId, myId, upsert, setData],
   );
 
-  return { ...q, send };
+  /** 위로 스크롤: 지금 가장 오래된 메시지 앞의 기록을 붙인다 */
+  const loadingOlder = useRef(false);
+  const loadOlder = useCallback(async () => {
+    const d = q.data;
+    const first = d?.messages.find((m) => m.id > 0);
+    if (isMock() || !d?.hasMore || !first || loadingOlder.current) return;
+    loadingOlder.current = true;
+    try {
+      const page = await chatApi.older(roomId, first.id);
+      setData((cur) => {
+        if (!cur) return cur;
+        const have = new Set(cur.messages.map((m) => m.id));
+        const older = page.messages.filter((m) => !have.has(m.id)).map((m) => toChatMessage(m, myId));
+        return { ...cur, messages: [...older, ...cur.messages], hasMore: page.hasMore };
+      });
+    } finally {
+      loadingOlder.current = false;
+    }
+  }, [q.data, roomId, myId, setData]);
+
+  return { ...q, send, loadOlder };
 }

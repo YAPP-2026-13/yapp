@@ -120,12 +120,39 @@ export const toShiftCard = (s: ShiftView): ShiftCardData => ({
   total: `${won(s.totalPay)}원`,
   applicants: `지원자 ${s.applicantCount}명`,
   bidInfo: s.negotiable ? ["비공개 입찰", "협상 가능"] : ["비공개 입찰"],
+  lat: s.lat,
+  lng: s.lng,
 });
 
-export type ShiftQuery = { region?: string; category?: string; minTotal?: number; negotiable?: boolean; sort?: "latest" | "total" | "deadline" };
+/** GET /shifts 조건 (S02 필터·S01L). 값이 없으면 안 보낸다 */
+export type ShiftQuery = {
+  region?: string;
+  category?: string;
+  minTotal?: number;
+  negotiable?: boolean;
+  sort?: "latest" | "total" | "deadline" | "hourly" | "distance";
+  /** 근무 시간대 [startHour, endHour) 와 겹치는 공고 */
+  startHour?: number;
+  endHour?: number;
+  /** 기본 급여 범위 */
+  minBase?: number;
+  maxBase?: number;
+  /** 추가 보상 있는 대타만 */
+  hasExtra?: boolean;
+  minExtra?: number;
+  /** 내 경력(개월): 필요한 경력이 이 이하인 공고 */
+  career?: number;
+  /** 경매 마감이 N시간 안 */
+  urgentHours?: number;
+  /** 내 위치 "lat,lng" (거리 필터·가까운 순) */
+  near?: string;
+  radiusKm?: number;
+};
 
 const rawShifts = (q: ShiftQuery & { mine?: boolean; status?: string } = {}) =>
-  get<{ shifts: ShiftView[] }>(`/shifts${qs({ ...q, negotiable: q.negotiable ? "true" : undefined, mine: q.mine ? "true" : undefined })}`).then((r) => r.shifts);
+  get<{ shifts: ShiftView[] }>(
+    `/shifts${qs({ ...q, negotiable: q.negotiable ? "true" : undefined, hasExtra: q.hasExtra ? "true" : undefined, mine: q.mine ? "true" : undefined })}`,
+  ).then((r) => r.shifts);
 const rawShift = (id: string) => get<{ shift: ShiftView }>(`/shifts/${id}`).then((r) => r.shift);
 
 export type CreateShiftInput = {
@@ -147,6 +174,9 @@ export type CreateShiftInput = {
   confirmBy: string;
   earlyConfirm: boolean;
   notes?: string | null;
+  /** 가게 좌표 (S04 지도에서 고름) */
+  lat?: number | null;
+  lng?: number | null;
 };
 
 /** 시세 카드: 시간대별 평균 → 캔들 높이 */
@@ -209,6 +239,8 @@ const toShiftDetail = (s: ShiftView): ShiftDetail => ({
   isMine: s.isMine,
   myBidId: s.myBidId,
   biddingOpen: s.biddingOpen,
+  lat: s.lat,
+  lng: s.lng,
 });
 
 const toApplyShift = (s: ShiftView): ApplyShift => ({

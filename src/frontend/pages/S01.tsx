@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Card, Chip, Dot, Empty, ErrorBox, Fab, Icon, Loading, Screen, SectionTitle, Segmented, ShiftCard } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
+import { useMyLocation, withDistance } from "../lib/geo.ts";
 import { useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
 import type { MarketView } from "../mocks/data.ts";
@@ -13,6 +14,7 @@ export default function S01() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("대타 찾기");
   const shifts = useQuery(() => api.homeShifts(), []);
+  const { here } = useMyLocation();
   useTopic("market", () => shifts.reload());
 
   return (
@@ -59,7 +61,7 @@ export default function S01() {
         ) : shifts.data.length === 0 ? (
           <Empty title="지금 열린 대타가 없어요" description="대타를 등록하면 여기에 보여요." />
         ) : (
-          shifts.data.map((s) => <ShiftCard key={s.id} shift={s} to={`/shifts/${s.id}`} />)
+          shifts.data.map((s) => <ShiftCard key={s.id} shift={withDistance(s, here)} to={`/shifts/${s.id}`} />)
         )}
       </main>
       <Fab to="/shifts/new" label="대타 등록" />

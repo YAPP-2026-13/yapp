@@ -22,6 +22,15 @@ export function paidHours(startTime: string, endTime: string, breakMinutes: numb
   return Math.max(0, span - breakMinutes) / 60;
 }
 
+/** "카페 6개월 이상" → 6, "1년 6개월" → 18, "경력 무관"·빈 값 → null */
+export function parseRequiredMonths(text: string | null | undefined): number | null {
+  if (!text) return null;
+  const years = Number(/(\d+(?:\.\d+)?)\s*년/.exec(text)?.[1] ?? 0);
+  const months = Number(/(\d+)\s*개월/.exec(text)?.[1] ?? 0);
+  const total = Math.round(years * 12 + months);
+  return total > 0 ? total : null;
+}
+
 /** 기본 급여 ≥ 최저임금 × 근무 시간 */
 export function assertMinWage(basePay: number, startTime: string, endTime: string, breakMinutes: number): void {
   const hours = paidHours(startTime, endTime, breakMinutes);
@@ -55,7 +64,8 @@ export class ShiftService {
   }
 
   list(q: ListShiftsQuery, requesterId?: string): Shift[] {
-    return this.repo.list(q, requesterId);
+    const urgentBefore = q.urgentHours !== undefined ? iso(new Date(this.now().getTime() + q.urgentHours * 3_600_000)) : undefined;
+    return this.repo.list(q, { requesterId, urgentBefore });
   }
 
   get(id: string): Shift {
@@ -79,6 +89,7 @@ export class ShiftService {
       breakMinutes: input.breakMinutes,
       tasks: input.tasks ?? null,
       requiredExperience: input.requiredExperience ?? null,
+      requiredMonths: input.requiredMonths ?? parseRequiredMonths(input.requiredExperience),
       basePay: input.basePay,
       extraPay: input.extraPay,
       maxExtra: input.maxExtra ?? null,
@@ -87,6 +98,8 @@ export class ShiftService {
       confirmBy: toIso(input.confirmBy),
       earlyConfirm: input.earlyConfirm,
       notes: input.notes ?? null,
+      lat: input.lat ?? null,
+      lng: input.lng ?? null,
       status: "open",
       createdAt: at,
       updatedAt: at,
@@ -119,8 +132,16 @@ export class ShiftService {
       earlyConfirm: patch.earlyConfirm ?? prev.earlyConfirm,
       tasks: pick("tasks", prev.tasks),
       requiredExperience: pick("requiredExperience", prev.requiredExperience),
+      requiredMonths:
+        patch.requiredMonths !== undefined
+          ? (patch.requiredMonths ?? null)
+          : patch.requiredExperience !== undefined
+            ? parseRequiredMonths(patch.requiredExperience)
+            : prev.requiredMonths,
       maxExtra: pick("maxExtra", prev.maxExtra),
       notes: pick("notes", prev.notes),
+      lat: pick("lat", prev.lat),
+      lng: pick("lng", prev.lng),
       auctionDeadline: patch.auctionDeadline ? toIso(patch.auctionDeadline) : prev.auctionDeadline,
       confirmBy: patch.confirmBy ? toIso(patch.confirmBy) : prev.confirmBy,
       updatedAt: at,

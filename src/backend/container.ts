@@ -59,7 +59,7 @@ export function createContainer(db: Database, opts: ContainerOptions = {}) {
     shift: new ShiftAppService(d.shifts, d.bids, d.deals, d.approvals, d.users, events, sweeper, tx),
     bid: new BidAppService(d.shifts, d.bids, d.deals, d.users, events, sweeper, tx),
     approval,
-    deal: new DealAppService(d.shifts, d.bids, d.deals, d.chat, d.users, events, sweeper, tx),
+    deal: new DealAppService(d.shifts, d.bids, d.deals, d.chat, d.users, events, sweeper, tx, d.offers),
     offer: new OfferAppService(d.offers, d.shifts, d.bids, d.deals, d.chat, d.users, d.availability, events, sweeper, tx),
     chat: chatApp,
     market: new MarketAppService(d.market, sweeper),

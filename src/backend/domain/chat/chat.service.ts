@@ -35,12 +35,23 @@ export class ChatService {
     return room;
   }
 
-  /** 메시지를 읽으면 읽음 표시도 같이 한다 */
-  readMessages(room: Room, userId: string, q: ListMessagesQuery): Message[] {
-    const list = this.repo.listMessages(room.id, q.after ?? 0, q.limit);
-    const last = list.at(-1);
+  /**
+   * 메시지를 읽으면 읽음 표시도 같이 한다.
+   * - after 가 있으면: 그 뒤의 메시지 (오래된 순, 폴링)
+   * - 없으면: before 앞(없으면 끝)에서 최신 limit 개 (오래된 순). hasMore = 더 앞의 메시지가 있는지
+   */
+  readMessages(room: Room, userId: string, q: ListMessagesQuery): { messages: Message[]; hasMore: boolean } {
+    let messages: Message[];
+    let hasMore = false;
+    if (q.after !== undefined) messages = this.repo.listMessages(room.id, q.after, q.limit);
+    else {
+      messages = this.repo.listLatest(room.id, q.before ?? null, q.limit + 1);
+      hasMore = messages.length > q.limit;
+      if (hasMore) messages = messages.slice(1);
+    }
+    const last = messages.at(-1);
     if (last) this.repo.markRead(room.id, userId, last.id);
-    return list;
+    return { messages, hasMore };
   }
 
   send(room: Room, senderId: string, input: SendMessageInput): Message {

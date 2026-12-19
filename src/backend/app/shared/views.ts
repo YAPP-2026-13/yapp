@@ -87,10 +87,20 @@ export type DealView = Deal & {
   myRole: "requester" | "worker";
   /** 확정되면 생기는 채팅방 */
   chatRoomId: string | null;
+} & DealExtra;
+
+/** 거래 화면(S12·A06·A07)에 바로 쓰는 공고·제안 정보. 직접 제안이면 region 은 null, 휴게는 0 */
+export type DealExtra = {
+  region: string | null;
+  tasks: string | null;
+  breakMinutes: number;
+  /** 사장님 승인 시각 (경매 거래만, 없으면 null) */
+  approvedAt: string | null;
 };
 
-export const dealView = (d: Deal, viewerId: string, profiles: Map<string, Profile>, chatRoomId: string | null): DealView => ({
+export const dealView = (d: Deal, viewerId: string, profiles: Map<string, Profile>, chatRoomId: string | null, extra: DealExtra): DealView => ({
   ...d,
+  ...extra,
   totalPay: d.basePay + d.extraPay,
   requester: person(profiles.get(d.requesterId), d.requesterId),
   worker: person(profiles.get(d.workerId), d.workerId),

@@ -14,6 +14,7 @@ type ShiftRow = {
   break_minutes: number;
   tasks: string | null;
   required_experience: string | null;
+  required_months: number | null;
   base_pay: number;
   extra_pay: number;
   max_extra: number | null;
@@ -22,6 +23,8 @@ type ShiftRow = {
   confirm_by: string;
   early_confirm: number;
   notes: string | null;
+  lat: number | null;
+  lng: number | null;
   status: ShiftStatus;
   applicant_count: number;
   created_at: string;
@@ -41,6 +44,7 @@ const toShift = (r: ShiftRow): Shift => ({
   breakMinutes: r.break_minutes,
   tasks: r.tasks,
   requiredExperience: r.required_experience,
+  requiredMonths: r.required_months ?? null,
   basePay: r.base_pay,
   extraPay: r.extra_pay,
   maxExtra: r.max_extra,
@@ -49,6 +53,8 @@ const toShift = (r: ShiftRow): Shift => ({
   confirmBy: r.confirm_by,
   earlyConfirm: r.early_confirm === 1,
   notes: r.notes,
+  lat: r.lat ?? null,
+  lng: r.lng ?? null,
   status: r.status,
   applicantCount: r.applicant_count,
   createdAt: r.created_at,
@@ -58,6 +64,23 @@ const toShift = (r: ShiftRow): Shift => ({
 const SELECT = `
   SELECT s.*, (SELECT COUNT(*) FROM bids b WHERE b.shift_id = s.id AND b.status != 'withdrawn') AS applicant_count
   FROM shifts s`;
+
+// 시작·끝(분). 끝이 시작보다 이르거나 같으면 자정을 넘긴 근무 → +24시간
+const START_MIN = "(CAST(substr(s.start_time, 1, 2) AS INTEGER) * 60 + CAST(substr(s.start_time, 4, 2) AS INTEGER))";
+const END_RAW = "(CAST(substr(s.end_time, 1, 2) AS INTEGER) * 60 + CAST(substr(s.end_time, 4, 2) AS INTEGER))";
+const END_MIN = `(CASE WHEN ${END_RAW} <= ${START_MIN} THEN ${END_RAW} + 1440 ELSE ${END_RAW} END)`;
+/** 휴게를 뺀 시급 (총 보상 기준) */
+const HOURLY = `((s.base_pay + s.extra_pay) * 60.0 / MAX(${END_MIN} - ${START_MIN} - s.break_minutes, 1))`;
+
+/** 두 좌표 사이 거리(km), haversine */
+export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/** list 에 앱이 붙이는 값 (지금 시각 기준 긴급 마감선) */
+export type ListExtras = { requesterId?: string; urgentBefore?: string };
 
 type SweptRow = { id: string; status: ShiftStatus; requester_id: string };
 export type SweptShift = { id: string; status: ShiftStatus; requesterId: string };
@@ -78,7 +101,7 @@ export class ShiftRepository {
     return row ? toShift(row) : null;
   }
 
-  list(q: ListShiftsQuery, requesterId?: string): Shift[] {
+  list(q: ListShiftsQuery, { requesterId, urgentBefore }: ListExtras = {}): Shift[] {
     const where: string[] = [];
     const params: Record<string, string | number> = {};
     if (requesterId) {
@@ -114,24 +137,62 @@ export class ShiftRepository {
       where.push("s.negotiable = $negotiable");
       params.negotiable = q.negotiable === "true" ? 1 : 0;
     }
+    // 근무 시간대: [startHour, endHour) 와 겹치면 통과
+    if (q.startHour !== undefined || q.endHour !== undefined) {
+      params.winStart = (q.startHour ?? 0) * 60;
+      params.winEnd = (q.endHour ?? 24) * 60;
+      where.push(`${START_MIN} < $winEnd AND ${END_MIN} > $winStart`);
+    }
+    if (q.minBase !== undefined) {
+      where.push("s.base_pay >= $minBase");
+      params.minBase = q.minBase;
+    }
+    if (q.maxBase !== undefined) {
+      where.push("s.base_pay <= $maxBase");
+      params.maxBase = q.maxBase;
+    }
+    if (q.hasExtra === "true") where.push("s.extra_pay > 0");
+    if (q.minExtra !== undefined) {
+      where.push("s.extra_pay >= $minExtra");
+      params.minExtra = q.minExtra;
+    }
+    if (q.career !== undefined) {
+      where.push("(s.required_months IS NULL OR s.required_months <= $career)");
+      params.career = q.career;
+    }
+    if (urgentBefore) {
+      where.push("s.auction_deadline <= $urgentBefore");
+      params.urgentBefore = urgentBefore;
+    }
     const order = {
       latest: "s.created_at DESC",
       total: "(s.base_pay + s.extra_pay) DESC, s.created_at DESC",
       deadline: "s.auction_deadline ASC",
+      hourly: `${HOURLY} DESC, s.created_at DESC`,
+      distance: "s.auction_deadline ASC", // 아래에서 거리로 다시 정렬
     }[q.sort];
     const sql = `${SELECT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order}`;
-    return this.db.query<ShiftRow, Record<string, string | number>>(sql).all(params).map(toShift);
+    let list = this.db.query<ShiftRow, Record<string, string | number>>(sql).all(params).map(toShift);
+
+    // 거리: SQLite 에 삼각함수가 없을 수 있어 행을 받은 뒤 haversine 으로 거른다 (공고 수가 적음)
+    const near = q.near;
+    if (near) {
+      const km = (s: Shift) => (s.lat !== null && s.lng !== null ? haversineKm(near, { lat: s.lat, lng: s.lng }) : Infinity);
+      if (q.radiusKm !== undefined) list = list.filter((s) => km(s) <= q.radiusKm!);
+      if (q.sort === "distance") list = list.map((s) => [s, km(s)] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s);
+    }
+    return list;
   }
 
   insert(s: ShiftWrite): void {
     this.db
       .query(
         `INSERT INTO shifts (id, requester_id, store_name, address, region, category, work_date, start_time, end_time,
-           break_minutes, tasks, required_experience, base_pay, extra_pay, max_extra, negotiable, auction_deadline,
-           confirm_by, early_confirm, notes, status, created_at, updated_at)
+           break_minutes, tasks, required_experience, required_months, base_pay, extra_pay, max_extra, negotiable, auction_deadline,
+           confirm_by, early_confirm, notes, lat, lng, status, created_at, updated_at)
          VALUES ($id, $requesterId, $storeName, $address, $region, $category, $date, $startTime, $endTime,
-           $breakMinutes, $tasks, $requiredExperience, $basePay, $extraPay, $maxExtra, $negotiable, $auctionDeadline,
-           $confirmBy, $earlyConfirm, $notes, $status, $createdAt, $updatedAt)`,
+           $breakMinutes, $tasks, $requiredExperience, $requiredMonths, $basePay, $extraPay, $maxExtra, $negotiable, $auctionDeadline,
+           $confirmBy, $earlyConfirm, $notes, $lat, $lng, $status, $createdAt, $updatedAt)`,
       )
       .run(toParams(s));
   }
@@ -141,9 +202,9 @@ export class ShiftRepository {
       .query(
         `UPDATE shifts SET store_name = $storeName, address = $address, region = $region, category = $category,
            work_date = $date, start_time = $startTime, end_time = $endTime, break_minutes = $breakMinutes,
-           tasks = $tasks, required_experience = $requiredExperience, base_pay = $basePay, extra_pay = $extraPay,
+           tasks = $tasks, required_experience = $requiredExperience, required_months = $requiredMonths, base_pay = $basePay, extra_pay = $extraPay,
            max_extra = $maxExtra, negotiable = $negotiable, auction_deadline = $auctionDeadline,
-           confirm_by = $confirmBy, early_confirm = $earlyConfirm, notes = $notes, status = $status,
+           confirm_by = $confirmBy, early_confirm = $earlyConfirm, notes = $notes, lat = $lat, lng = $lng, status = $status,
            updated_at = $updatedAt
          WHERE id = $id`,
       )

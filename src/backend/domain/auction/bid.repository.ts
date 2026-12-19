@@ -114,7 +114,14 @@ export class BidRepository {
   }
 
   setApproval(id: string, approval: OwnerApproval, at: string): void {
-    this.db.query("UPDATE bids SET owner_approval = ?, updated_at = ? WHERE id = ?").run(approval, at, id);
+    this.db
+      .query("UPDATE bids SET owner_approval = ?1, updated_at = ?2, approved_at = CASE WHEN ?1 = 'approved' THEN ?2 END WHERE id = ?3")
+      .run(approval, at, id);
+  }
+
+  /** 사장님 승인 시각 (승인 아니면 null) */
+  approvedAt(id: string): string | null {
+    return this.db.query<{ approved_at: string | null }, [string]>("SELECT approved_at FROM bids WHERE id = ?").get(id)?.approved_at ?? null;
   }
 
   /** 낙찰된 지원 말고 같은 공고의 나머지 진행 중 지원은 낙찰 실패 */
@@ -146,7 +153,7 @@ export class BidRepository {
   /** 근무 조건이 바뀌면 사장님 승인을 다시 받는다 */
   resetApprovals(shiftId: string, at: string): void {
     this.db
-      .query("UPDATE bids SET owner_approval = 'pending', updated_at = ? WHERE shift_id = ? AND status = 'active'")
+      .query("UPDATE bids SET owner_approval = 'pending', approved_at = NULL, updated_at = ? WHERE shift_id = ? AND status = 'active'")
       .run(at, shiftId);
   }
 }

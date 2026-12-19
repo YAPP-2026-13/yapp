@@ -21,6 +21,9 @@ export type ShiftDetail = {
   /** 이미 지원했으면 그 지원 ID */
   myBidId: string | null;
   biddingOpen: boolean;
+  /** 가게 좌표 (지도). 없으면 null */
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export const SHIFT_DETAIL: ShiftDetail = {
@@ -50,6 +53,8 @@ export const SHIFT_DETAIL: ShiftDetail = {
   isMine: false,
   myBidId: null,
   biddingOpen: true,
+  lat: 37.5436,
+  lng: 127.0561,
 };
 
 export type ApplyShift = {

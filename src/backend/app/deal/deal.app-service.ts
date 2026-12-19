@@ -1,13 +1,13 @@
 import type { AuthUser } from "../../common/context.ts";
 import { forbidden } from "../../common/errors.ts";
 import type { Tx } from "../../common/transaction.ts";
-import type { BidService, Deal, DealService, ListDealsQuery, SelectInput, ShiftService } from "../../domain/auction/index.ts";
+import type { BidService, Deal, DealService, ListDealsQuery, OfferService, SelectInput, ShiftService } from "../../domain/auction/index.ts";
 import type { ChatService } from "../../domain/chat/index.ts";
 import type { UserService } from "../../domain/member/index.ts";
 import { topics } from "../../realtime/realtime.ts";
 import type { EventBatch, Events } from "../shared/events.ts";
 import type { Sweeper } from "../shared/sweeper.ts";
-import { dealView, type DealView } from "../shared/views.ts";
+import { dealView, type DealExtra, type DealView } from "../shared/views.ts";
 
 /**
  * 최종 선택(S11) → 양쪽 동의(S12 요청자·A06 근무자) → 낙찰(A07-a)
@@ -23,6 +23,7 @@ export class DealAppService {
     private readonly events: Events,
     private readonly sweeper: Sweeper,
     private readonly tx: Tx,
+    private readonly offers: OfferService,
   ) {}
 
   select(user: AuthUser, shiftId: string, input: SelectInput): DealView {
@@ -127,6 +128,16 @@ export class DealAppService {
 
   private views(list: Deal[], user: AuthUser): DealView[] {
     const profiles = this.users.profiles(list.flatMap((d) => [d.requesterId, d.workerId]));
-    return list.map((d) => dealView(d, user.id, profiles, this.chat.roomIdOfDeal(d.id)));
+    return list.map((d) => dealView(d, user.id, profiles, this.chat.roomIdOfDeal(d.id), this.extra(d)));
+  }
+
+  /** 공고(경매)·제안(직접 제안)에서 지역·업무·휴게·승인 시각을 붙인다 */
+  private extra(d: Deal): DealExtra {
+    if (d.shiftId) {
+      const s = this.shifts.get(d.shiftId);
+      return { region: s.region, tasks: s.tasks, breakMinutes: s.breakMinutes, approvedAt: d.bidId ? this.bids.approvedAt(d.bidId) : null };
+    }
+    const o = d.offerId ? this.offers.get(d.offerId) : null;
+    return { region: null, tasks: o?.tasks ?? null, breakMinutes: 0, approvedAt: null };
   }
 }

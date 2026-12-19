@@ -295,6 +295,9 @@ export type Shift = {
   total: string;
   applicants: string;
   bidInfo: string[];
+  /** 가게 좌표 (거리 계산·지도). 없으면 null */
+  lat?: number | null;
+  lng?: number | null;
 };
 export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
   const inner = (

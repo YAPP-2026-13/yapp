@@ -125,6 +125,12 @@ export const listWorkersQuery = z.object({
   field: z.string().trim().optional(),
   startHour: z.coerce.number().int().min(0).max(23).optional(),
   endHour: z.coerce.number().int().min(1).max(24).optional(),
+  /** 긴급 대응 가능(호출 후 도착 시간이 있는 사람)만 */
+  urgent: z.enum(["1", "true", "0", "false"]).optional().transform((v) => v === "1" || v === "true"),
+  /** pay = 희망 시급 낮은 순, rating = 신뢰도·완료 거래 많은 순, recent = 최근 업데이트 순 */
+  sort: z.enum(["pay", "rating", "recent"]).default("recent"),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 export type ListWorkersQuery = z.infer<typeof listWorkersQuery>;
 

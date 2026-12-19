@@ -24,6 +24,8 @@ const shiftFields = {
   breakMinutes: z.number().int().min(0).max(240).default(0),
   tasks: z.string().trim().max(200).nullish(),
   requiredExperience: z.string().trim().max(100).nullish(),
+  /** 필요한 경력(개월). 안 주면 requiredExperience 글("6개월 이상", "1년")에서 뽑는다 */
+  requiredMonths: z.number().int().min(0).max(600).nullish(),
   basePay: zWon,
   extraPay: zWon,
   maxExtra: zWon.nullish(),
@@ -32,12 +34,23 @@ const shiftFields = {
   confirmBy: zDateTime,
   earlyConfirm: z.boolean().default(false),
   notes: z.string().trim().max(500).nullish(),
+  /** 가게 좌표 (지도). 둘 다 주거나 둘 다 비운다 */
+  lat: z.number().min(-90).max(90).nullish(),
+  lng: z.number().min(-180).max(180).nullish(),
 };
 
 export const createShiftSchema = z.object(shiftFields);
 export type CreateShiftInput = z.infer<typeof createShiftSchema>;
 
-export const updateShiftSchema = z.object(shiftFields).partial();
+// 수정은 보낸 값만 바꾼다. zod 4 에서 partial() 은 default 를 그대로 채우므로 default 없는 필드로 바꿔 끼운다.
+export const updateShiftSchema = z
+  .object({
+    ...shiftFields,
+    breakMinutes: z.number().int().min(0).max(240),
+    negotiable: z.boolean(),
+    earlyConfirm: z.boolean(),
+  })
+  .partial();
 export type UpdateShiftInput = z.infer<typeof updateShiftSchema>;
 
 export const listShiftsQuery = z.object({
@@ -48,7 +61,32 @@ export const listShiftsQuery = z.object({
   negotiable: z.enum(["true", "false"]).optional(),
   status: z.enum(SHIFT_STATUSES).optional(), // 기본: open
   mine: z.enum(["true", "false"]).optional(), // 요청자 본인 공고 (모든 상태)
-  sort: z.enum(["latest", "total", "deadline"]).default("latest"),
+  // ── S02 필터 ──
+  /** 근무 시간대: [startHour, endHour) 와 겹치는 공고 (0~24시, 자정 넘김 근무 포함) */
+  startHour: z.coerce.number().int().min(0).max(24).optional(),
+  endHour: z.coerce.number().int().min(0).max(24).optional(),
+  /** 기본 급여 범위 */
+  minBase: z.coerce.number().int().min(0).optional(),
+  maxBase: z.coerce.number().int().min(0).optional(),
+  /** 추가 보상: hasExtra=true 면 0원 초과, minExtra 면 그 이상 */
+  hasExtra: z.enum(["true", "false"]).optional(),
+  minExtra: z.coerce.number().int().min(0).optional(),
+  /** 내 경력(개월): 필요한 경력이 이 이하(또는 무관)인 공고만 */
+  career: z.coerce.number().int().min(0).optional(),
+  /** 긴급: 경매 마감이 N시간 안에 오는 공고 */
+  urgentHours: z.coerce.number().min(0.5).max(72).optional(),
+  /** 내 위치 "lat,lng" — radiusKm 거리 필터와 sort=distance 에 쓴다 */
+  near: z
+    .string()
+    .regex(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/, "near 는 lat,lng 형식이어야 해요")
+    .transform((s) => {
+      const [lat, lng] = s.split(",").map(Number);
+      return { lat: lat!, lng: lng! };
+    })
+    .optional(),
+  radiusKm: z.coerce.number().positive().max(100).optional(),
+  /** latest · total(총 보상) · deadline(마감 임박) · hourly(시급) · distance(가까운 순, near 필요) */
+  sort: z.enum(["latest", "total", "deadline", "hourly", "distance"]).default("latest"),
 });
 export type ListShiftsQuery = z.infer<typeof listShiftsQuery>;
 
@@ -65,6 +103,8 @@ export type Shift = {
   breakMinutes: number;
   tasks: string | null;
   requiredExperience: string | null;
+  /** 필요한 경력(개월), null = 무관 */
+  requiredMonths: number | null;
   basePay: number;
   extraPay: number;
   /** 요청자 비공개 상한 — 응답 전에 app 레이어가 가린다 */
@@ -74,6 +114,9 @@ export type Shift = {
   confirmBy: string;
   earlyConfirm: boolean;
   notes: string | null;
+  /** 가게 좌표 (없으면 null) */
+  lat: number | null;
+  lng: number | null;
   status: ShiftStatus;
   /** 철회 안 한 지원 수 */
   applicantCount: number;

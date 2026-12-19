@@ -1,8 +1,9 @@
 // S03 대타 상세 · A02 경매 상세 — Figma 34:292
 // GET /shifts/:id. shift:<id> 이벤트(지원·마감)가 오면 다시 부른다. "이 조건으로 지원" = POST /shifts/:id/bids {}
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, MapView, Screen, SectionTitle } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
+import { directionsUrl, distanceLabel, hasCoords, useMyLocation } from "../lib/geo.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
@@ -25,14 +26,20 @@ export default function S03() {
     const bid = await api.apply(shiftId, {});
     navigate({ to: `/bids/${bid.id}/negotiate` });
   });
+  const { here } = useMyLocation();
   const SHIFT = q.data;
   if (!SHIFT) return <Pending q={q} title="대타 상세" />;
+  const spot = hasCoords(SHIFT) ? { lat: SHIFT.lat, lng: SHIFT.lng } : null;
+  const away = spot ? distanceLabel(here, spot) : "";
+  // 실제 모드의 distance 는 동네 이름, 목 모드는 "1.2km" — 좌표가 있으면 계산한 거리로 바꾼다
+  const meta = [SHIFT.address, ...(away && /km$|m$/.test(SHIFT.distance) ? [] : [SHIFT.distance]), away].filter(Boolean);
   const apply = () => navigate({ to: "/shifts/$shiftId/apply", params: { shiftId } });
 
   return (
     <Screen>
       <AppBar title="대타 상세" back />
       <main className="ds-body s03-body">
+        {!spot && (
         <div className="s03-map">
           <img src={mapArt} alt="" className="art" />
           <div className="pin">
@@ -49,6 +56,7 @@ export default function S03() {
             <Icon name="chevron-right" size={18} />
           </button>
         </div>
+        )}
 
         <header className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6, flexWrap: "wrap" }}>
@@ -59,10 +67,22 @@ export default function S03() {
           </div>
           <h2 className="t-heading-xl c-strong">{SHIFT.store}</h2>
           <div className="ds-meta t-body-s c-alt">
-            <span>{SHIFT.address}</span>
-            <Dot />
-            <span>{SHIFT.distance}</span>
+            {meta.map((m, i) => (
+              <span key={m} className="ds-row" style={{ gap: 6 }}>
+                {i > 0 && <Dot />}
+                {m}
+              </span>
+            ))}
           </div>
+          {spot && (
+            <div className="s03-live-map">
+              <MapView center={spot} zoom={16} height={168} interactive={false} markers={[{ id: SHIFT.id, lat: spot.lat, lng: spot.lng, label: SHIFT.store }]} />
+              <a className="map-btn t-label-xs-md" href={directionsUrl(spot)} target="_blank" rel="noreferrer">
+                길찾기
+                <Icon name="chevron-right" size={18} />
+              </a>
+            </div>
+          )}
         </header>
 
         <section className="s03-pay">

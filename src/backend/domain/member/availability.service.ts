@@ -46,7 +46,7 @@ export class AvailabilityService {
     this.repo.delete(userId);
   }
 
-  listPublic(q: ListWorkersQuery): Availability[] {
+  listPublic(q: Omit<ListWorkersQuery, "sort" | "page" | "limit">): Availability[] {
     return this.repo.listPublic(q);
   }
 
@@ -55,6 +55,12 @@ export class AvailabilityService {
     const a = this.repo.findByUser(userId);
     if (!a || !a.isPublic) throw notFound("근무자를 찾을 수 없어요.", "WORKER_NOT_FOUND");
     return a;
+  }
+
+  /** 희망 시급 환산 (총 보상이면 최소 시간 또는 가능 시간으로 나눈다) — 희망 시급순 정렬용 */
+  static hourlyOf(a: Availability): number {
+    if (a.payType === "hourly") return a.minPay;
+    return a.minPay / Math.max(1, a.minHours ?? a.endHour - a.startHour);
   }
 
   /** 직접 제안은 근무자가 올린 가능 시간 안에서만 (같은 날짜일 때) */

@@ -77,6 +77,16 @@ export class ChatRepository {
       .map(toMessage);
   }
 
+  /** before 보다 앞(없으면 전체)에서 최신 limit 개를 오래된 순으로 */
+  listLatest(roomId: string, beforeId: number | null, limit: number): Message[] {
+    return this.db
+      .query<MessageRow, [string, number, number]>(
+        "SELECT * FROM (SELECT * FROM chat_messages WHERE room_id = ? AND id < ? ORDER BY id DESC LIMIT ?) ORDER BY id ASC",
+      )
+      .all(roomId, beforeId ?? Number.MAX_SAFE_INTEGER, limit)
+      .map(toMessage);
+  }
+
   insertMessage(m: { roomId: string; senderId: string; body: string; createdAt: string }): Message {
     const row = this.db
       .query<MessageRow, typeof m>(

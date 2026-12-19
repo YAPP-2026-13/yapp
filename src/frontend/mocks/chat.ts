@@ -46,6 +46,8 @@ export type RoomHeader = {
   total: string;
   breakdown: string;
   openedAt: string;
+  /** C02 "거래 상세" 이동 경로 (없으면 /deals) */
+  detailTo?: string;
 };
 
 export const ROOM_HEADER: RoomHeader = {

@@ -17,3 +17,5 @@
 .s01-plot .now .body { box-shadow: 0 0 12px 0 #dfff73b3; }
 .s01-plot .now .lbl { color: var(--accent-lime-default); }
 .s01-plot .now-tag { padding: 1px 5px; border-radius: 4px; background: var(--accent-lime-default); color: var(--text-normal-strong); font-weight: 700; }
+.s01l-map-toggle { margin-left: auto; margin-right: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line-normal-neutral, #e1e2e4); border-radius: 999px; background: var(--background-normal-normal, #fff); cursor: pointer; }
+.s01l-map-toggle[aria-pressed="true"] { background: var(--accent-lime-default, #dfff73); border-color: transparent; }

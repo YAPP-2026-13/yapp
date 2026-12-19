@@ -1,9 +1,10 @@
 // S04 대타 등록 · A01 경매 조건 설정 — Figma 35:254
 // POST /shifts → 지원자 목록(S07)으로. 목 모드면 서버 없이 r1 지원자 목록으로.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, Screen, ToggleRow } from "../ds/index.ts";
+import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, MapView, Screen, ToggleRow } from "../ds/index.ts";
 import { api, type CreateShiftInput } from "../lib/api.ts";
+import { SEONGSU_STATION, searchPlaces, type LatLng, type Place } from "../lib/geo.ts";
 import { digits, fromLocalInput, parseBreak, parseTime, toLocalInput, won } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction } from "../lib/query.ts";
@@ -62,6 +63,40 @@ export default function S04() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const setVal = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
+  // ── 위치: Nominatim 검색(버튼·Enter, 600ms 디바운스) → 결과 고르기 → 지도 탭·핀 끌기로 다듬기
+  const [spot, setSpot] = useState<LatLng | null>(null);
+  const [pickedRegion, setPickedRegion] = useState("");
+  const [places, setPlaces] = useState<Place[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const search = () => {
+    const query = f.address.trim();
+    if (!query) return setSearchError("주소나 가게 이름을 입력해 주세요.");
+    if (debounce.current) clearTimeout(debounce.current);
+    setSearching(true);
+    setSearchError(null);
+    debounce.current = setTimeout(async () => {
+      try {
+        const found = await searchPlaces(query);
+        setPlaces(found);
+        if (!found.length) setSearchError("검색 결과가 없어요. 도로명이나 역 이름으로 찾아 보세요.");
+      } catch (e) {
+        setSearchError(e instanceof Error ? e.message : "주소 검색에 실패했어요.");
+      } finally {
+        setSearching(false);
+      }
+    }, 600);
+  };
+  const pick = (p: Place) => {
+    setSpot({ lat: p.lat, lng: p.lng });
+    setPickedRegion(p.region);
+    setF((prev) => ({ ...prev, address: p.address, storeName: prev.storeName || p.name || "" }));
+    setPlaces(null);
+    setSearchError(null);
+  };
+  const moveSpot = (lat: number, lng: number) => setSpot({ lat, lng });
+
   const submit = useAction(async () => {
     if (isMock()) return navigate({ to: "/shifts/r1/applicants" });
     const startTime = parseTime(f.start);
@@ -73,7 +108,7 @@ export default function S04() {
     const input: CreateShiftInput = {
       storeName: f.storeName.trim(),
       address: f.address.trim(),
-      region: regionOf(f.address),
+      region: pickedRegion || regionOf(f.address),
       category: category[0] as CreateShiftInput["category"],
       date: f.date,
       startTime,
@@ -89,6 +124,8 @@ export default function S04() {
       confirmBy: fromLocalInput(f.confirmBy),
       earlyConfirm,
       notes: f.notes.trim() || null,
+      lat: spot?.lat ?? null,
+      lng: spot?.lng ?? null,
     };
     const shift = await api.createShift(input);
     navigate({ to: `/shifts/${shift.id}/applicants` });
@@ -107,7 +144,47 @@ export default function S04() {
         </div>
 
         <Input label="사업장명" placeholder="예) 카페 소복 성수점" value={f.storeName} onChange={set("storeName")} />
-        <Input label="위치" placeholder="주소 검색" suffix="검색" onSuffixClick={() => {}} value={f.address} onChange={set("address")} />
+        <div className="s04-location">
+          <Input
+            label="위치"
+            placeholder="주소·가게 검색 (예: 성수동 카페)"
+            suffix={searching ? "검색 중" : "검색"}
+            onSuffixClick={search}
+            enterKeyHint="search"
+            value={f.address}
+            onChange={set("address")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                search();
+              }
+            }}
+          />
+          {searchError && <p className="t-body-xs c-primary">{searchError}</p>}
+          {places && places.length > 0 && (
+            <ul className="s04-places">
+              {places.map((p) => (
+                <li key={`${p.lat},${p.lng},${p.label}`}>
+                  <button type="button" onClick={() => pick(p)}>
+                    <Icon name="location-filled" size={18} />
+                    <span className="ds-stack" style={{ gap: 2, minWidth: 0 }}>
+                      <span className="t-body-s c-strong">{p.name ?? p.address}</span>
+                      <span className="t-body-xs c-alt s04-place-sub">{p.label}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <MapView
+            center={spot ?? SEONGSU_STATION}
+            zoom={spot ? 17 : 15}
+            height={200}
+            onMapClick={moveSpot}
+            markers={spot ? [{ id: "spot", lat: spot.lat, lng: spot.lng, label: f.storeName.trim() || "여기", draggable: true, onMove: moveSpot }] : []}
+          />
+          <p className="t-body-xs c-alt">{spot ? "지도를 누르거나 핀을 끌어서 위치를 고칠 수 있어요." : "검색하거나 지도를 눌러 가게 위치를 정해요."}</p>
+        </div>
 
         <Field label="업종">
           <ChipGroup options={CATEGORIES} value={category} onChange={setCategory} />
