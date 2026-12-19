@@ -1,10 +1,8 @@
-.my-avatar { position: relative; display: block; flex: none; }
-.my-avatar .edit { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; background: var(--text-normal-strong); color: #fff; border: 2px solid #fff; }
-.my-stats { display: flex; border-radius: var(--radius-lg); background: var(--surface-green-subtle); padding: 12px 4px; }
-.my-stats > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-normal-alternative); }
-.my-stats > div + div { border-left: 1px solid var(--line-normal-neutral); }
-.my-stats b { color: var(--text-normal-strong); }
-.my-stats b.c-primary { color: var(--text-primary-normal); }
-.ds-card.my-menu { padding: 4px 16px; }
-.my-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
-.my-item + .my-item { border-top: 1px solid var(--line-normal-neutral); }
+.my-body { gap: 24px; }
+.my-profile { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.my-avatar { position: relative; display: block; width: 64px; height: 64px; }
+.my-avatar .edit { position: absolute; left: 42px; top: 42px; width: 24px; height: 24px; border-radius: var(--radius-rounded); background: var(--accent-lime-default); display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 4px #00000026); }
+.my-card { display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-normal); }
+.my-status { padding: 4px 8px; border-radius: var(--radius-md); background: var(--background-normal-alternative); color: var(--text-normal-normal); }
+.my-outline-btn { display: flex; align-items: center; justify-content: center; height: 52px; padding: 0 16px; border: 1px solid var(--line-normal-strong); border-radius: var(--radius-lg); color: var(--text-normal-strong); }
+.my-outline-btn:active { background: var(--fill-normal-interaction-pressed, #1e21241a); }

@@ -1,63 +1,51 @@
-// 마이 — Figma에 아직 디자인 없음. ds 컴포넌트로 만든 임시 화면 (API 연결 전: 목 데이터)
+// MY 마이페이지 · 이력서 등록 완료 — Figma 80:1760
 import { Link } from "@tanstack/react-router";
-import { AppBar, Badge, BottomNav, Card, Icon, Screen } from "../ds/index.ts";
+import { AppBar, BottomNav, Screen } from "../ds/index.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
+import editPencil from "../assets/icons/my-edit-pencil.svg";
 import "./My.css";
 
-const MENU = [
-  { group: "대타 근무", items: [
-    { label: "근무 가능 시간 등록", to: "/availability" },
-    { label: "프로필 이미지 꾸미기", to: "/my/profile-image" },
-  ] },
-  { group: "거래", items: [
-    { label: "내 거래", to: "/deals" },
-    { label: "채팅", to: "/chat" },
-  ] },
-  { group: "계정", items: [
-    { label: "로그아웃", to: "/login" },
-    { label: "전체 화면 모음 (개발용)", to: "/screens" },
-  ] },
-];
+// 목 데이터 (API 연결 전)
+const ME = { name: "김하린", character: "reindeer" as const, resume: { title: "카페 바리스타 2년", detail: "보건증 있음" } };
 
 export default function My() {
   return (
-    <Screen bg="alt">
-      <AppBar title="마이" />
-      <main className="ds-body">
-        <Card gap={16}>
-          <div className="ds-row" style={{ gap: 14 }}>
-            <Link to="/my/profile-image" className="my-avatar" aria-label="프로필 이미지 꾸미기">
-              <CharAvatar character="santa" size={64} />
-              <span className="edit">✎</span>
-            </Link>
-            <div className="ds-stack" style={{ gap: 4, flex: 1 }}>
-              <p className="t-heading-m c-strong">김솔로 님</p>
-              <div className="ds-row" style={{ gap: 6 }}>
-                <Badge tone="lime">대타 근무자</Badge>
-                <span className="t-body-xs c-alt">성수동 · 카페</span>
-              </div>
-            </div>
-          </div>
-          <div className="my-stats">
-            <div><b className="t-heading-m">3</b><span className="t-label-xs-md">완료한 대타</span></div>
-            <div><b className="t-heading-m">1</b><span className="t-label-xs-md">진행 중</span></div>
-            <div><b className="t-heading-m c-primary">285,000</b><span className="t-label-xs-md">받은 보상(원)</span></div>
-          </div>
-        </Card>
+    <Screen>
+      <AppBar title="마이페이지" />
+      <main className="ds-body my-body">
+        <section className="my-profile">
+          <Link to="/my/profile-image" className="my-avatar" aria-label="프로필 이미지 꾸미기">
+            <CharAvatar character={ME.character} size={64} />
+            <span className="edit">
+              <img src={editPencil} width={18} height={18} alt="" />
+            </span>
+          </Link>
+          <p className="t-heading-l c-strong">{ME.name}님</p>
+          <p className="t-body-s c-alt">등록한 이력서와 근무 가능 시간을 확인하세요.</p>
+        </section>
 
-        {MENU.map((m) => (
-          <section key={m.group} className="ds-stack" style={{ gap: 8 }}>
-            <h2 className="t-label-xs-md c-alt" style={{ paddingLeft: 4 }}>{m.group}</h2>
-            <Card gap={0} className="my-menu">
-              {m.items.map((it) => (
-                <Link key={it.to} to={it.to} className="my-item t-body-s c-strong">
-                  {it.label}
-                  <Icon name="chevron-right" size={18} />
-                </Link>
-              ))}
-            </Card>
-          </section>
-        ))}
+        <section className="my-card" style={{ gap: 12 }}>
+          <div className="ds-row" style={{ gap: 8 }}>
+            <p className="t-heading-l c-strong" style={{ flex: 1 }}>내 이력서</p>
+            <span className="my-status t-body-xs">등록 완료</span>
+          </div>
+          <div className="ds-stack" style={{ gap: 4 }}>
+            <p className="t-heading-s c-normal">{ME.resume.title}</p>
+            <p className="t-body-s c-alt">{ME.resume.detail}</p>
+          </div>
+          {/* Figma 링크는 S01B로 되어 있음 → 이력서가 보이는 근무자 상세(S14)로 연결 */}
+          <Link to="/workers/$workerId" params={{ workerId: "w1" }} className="my-outline-btn t-heading-s">
+            내 이력서 보기
+          </Link>
+        </section>
+
+        <section className="my-card" style={{ gap: 8 }}>
+          <p className="t-heading-s c-normal">근무 가능 시간</p>
+          <p className="t-body-s c-alt">일할 수 있는 시간과 희망 근무 조건을 등록하세요.</p>
+          <Link to="/availability" className="my-outline-btn t-heading-s">
+            근무 가능 시간 등록
+          </Link>
+        </section>
       </main>
       <BottomNav active="my" />
     </Screen>

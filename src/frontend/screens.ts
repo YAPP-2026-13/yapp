@@ -23,6 +23,7 @@ export const SCREENS: ScreenMeta[] = [
   { id: "A05", name: "보상 협상 · 근무자", path: "/bids/$bidId/negotiate", figma: "55:911", group: "② 대타 근무자" },
   { id: "A06", name: "최종 낙찰 확인 · 근무자", path: "/bids/$bidId/final", figma: "55:1008", group: "② 대타 근무자" },
   { id: "S05", name: "근무 가능 시간 등록", path: "/availability", figma: "35:353", group: "② 대타 근무자" },
+  { id: "MY", name: "마이페이지 · 이력서 등록 완료", path: "/my", figma: "80:1760", group: "② 대타 근무자" },
   { id: "S16", name: "프로필 이미지 꾸미기", path: "/my/profile-image", figma: "146:2820", group: "② 대타 근무자" },
 
   { id: "S10", name: "사업주 승인", path: "/approve/$token", figma: "37:463", group: "③ 사업주" },

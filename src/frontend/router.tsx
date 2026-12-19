@@ -39,7 +39,7 @@ import C02 from "./pages/C02.tsx";
 
 const PAGES: Record<string, FC> = {
   L01, L02, L03, S01, S01B, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16,
-  A05, A06, A07a, A07b, A07c, A07d, C01, C02,
+  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My,
 };
 
 const rootRoute = createRootRoute({
@@ -58,8 +58,6 @@ const screenRoutes = SCREENS.map((s) =>
 const extraRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/screens", component: Screens }),
   createRoute({ getParentRoute: () => rootRoute, path: "/confirm", component: Confirm }),
-  // 마이: Figma 디자인 전 임시 화면
-  createRoute({ getParentRoute: () => rootRoute, path: "/my", component: My }),
 ];
 
 export const router = createRouter({
