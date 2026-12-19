@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, InfoRow, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
+import calendarGreen from "../assets/icons/calendar-green.svg";
 import calendarRed from "../assets/icons/calendar-red.svg";
 import checkCircle from "../assets/icons/check-circle-green.svg";
 import { StatusBadge, StripeBar } from "./_A07Result.tsx";
@@ -72,7 +73,7 @@ function DealCard({ deal, onAction }: { deal: Deal; onAction: (action: NonNullab
       </div>
 
       <div className="ds-stack" style={{ gap: 4 }}>
-        <MetaLine icon={deal.timeIcon ?? calendarRed}>{deal.time}</MetaLine>
+        <MetaLine icon={deal.cancelled ? calendarRed : calendarGreen}>{deal.time}</MetaLine>
         {deal.info && (
           <MetaLine icon={deal.info.icon}>
             {deal.info.items.map((it, i) => (

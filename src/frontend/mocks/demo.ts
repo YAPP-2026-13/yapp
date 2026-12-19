@@ -1,12 +1,10 @@
 // 시연 중에 한 일(승인·선택·지원·제안)을 기억해 다음 화면에 이어 보여준다.
 // 메모리에만 두므로 새로고침하면 Figma 예시 값으로 돌아간다. API 붙이면 서버 응답으로 교체.
-import calendarGreen from "../assets/icons/calendar-green.svg";
 import groupIcon from "../assets/icons/group.svg";
 import coinIcon from "../assets/icons/coin.svg";
 import handCoin from "../assets/icons/hand-coin.svg";
 import moneySafe from "../assets/icons/money-safe.svg";
 import clockAlarm from "../assets/icons/clock-alarm.svg";
-import calendarIcon from "../assets/icons/calendar.svg";
 import crossCircle from "../assets/icons/cross-circle.svg";
 import { APPLICANTS, BASE_PAY, findApplicant, type Worker } from "./people.ts";
 import { findShift } from "./data.ts";
@@ -44,7 +42,6 @@ export type Deal = {
   badge: string;
   cancelled?: boolean;
   time: string;
-  timeIcon?: string; // 없으면 빨간 달력
   info?: { icon: string; items: string[] };
   step: number; // 0~4
   progressLabel: string;
@@ -75,7 +72,6 @@ const SAMPLE: Deal[] = [
     store: "파스타공방 건대점 (지원)",
     badge: "승인 대기",
     time: "12/25 17:00 – 22:00",
-    timeIcon: calendarGreen,
     info: { icon: handCoin, items: ["내 제안 +40,000"] },
     step: 1,
     progressLabel: "1/4 단계",
@@ -90,7 +86,7 @@ const SAMPLE: Deal[] = [
     info: { icon: coinIcon, items: ["총 보상 90,000원"] },
     step: 4,
     progressLabel: "4/4 단계",
-    status: { icon: calendarIcon, strong: "근무 시작까지 D-6", text: "1시간 전에 알려드려요" },
+    status: { icon: clockAlarm, strong: "근무 시작까지 D-6", text: "1시간 전에 알려드려요" },
     action: { label: "근무 정보 보기", to: "/result/won", search: { work: "r3" } },
   },
   {
@@ -128,7 +124,7 @@ const save = (deal: Deal, text: string) => {
 
 const application = (shiftId: string) => {
   const shift = findShift(shiftId);
-  return { id: `apply-${shift.id}`, tab: "내 지원 내역" as const, store: `${shift.store} (지원)`, time: shift.time, timeIcon: calendarGreen };
+  return { id: `apply-${shift.id}`, tab: "내 지원 내역" as const, store: `${shift.store} (지원)`, time: shift.time };
 };
 
 /** 지원 (S03 · S06) */
@@ -181,7 +177,6 @@ export const endApplication = (shiftId: string, how: "reject" | "withdraw") => {
       ...application(shiftId),
       badge: rejected ? "거절함" : "철회함",
       cancelled: true,
-      timeIcon: undefined,
       step: 0,
       progressLabel: "종료",
       status: { icon: crossCircle, strong: rejected ? "내가 제안을 거절했어요" : "내가 지원을 철회했어요" },
@@ -218,7 +213,7 @@ export const depositForSelected = () => {
       info: { icon: coinIcon, items: [`총 보상 ${won(BASE_PAY + who.extra)}원`] },
       step: 4,
       progressLabel: "4/4 단계",
-      status: { icon: calendarIcon, strong: `${who.name}님 근무 확정`, text: "예치를 마쳤어요" },
+      status: { icon: moneySafe, strong: `${who.name}님 근무 확정`, text: "예치를 마쳤어요" },
       action: { label: "근무 정보 보기", to: "/result/won" },
     },
     "",
