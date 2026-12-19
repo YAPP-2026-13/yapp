@@ -218,7 +218,7 @@ svg text{ font-family:'Pretendard','Malgun Gothic',sans-serif; }
   </div>
   
   <h2 style="margin-top:10px"><span class="no">B</span>우리 서비스의 두 구조</h2>
-  <p class="sub small" style="margin-bottom:2px">본문(0절, 2절 특허 관점 정리, 4(a)·4(c)·4(d)절)에 적힌 단계만 이어 그렸다. 오른쪽 차별점은 모두 "조사 범위에서 미발견" 수준이다.</p>
+  <p class="sub small" style="margin-bottom:2px">본문(0절, 2절 특허 관점 정리, 4(a)·4(c)·4(d)절)에 적힌 단계를 이어 그렸다. 오른쪽 차별점은 모두 "조사 범위에서 미발견" 수준이다.</p>
 
   <h3>B-1. 대타 경매 — 쉬고 싶은 동료가 휴일값을 건다</h3>
   <svg viewBox="0 0 720 190" width="100%" class="avoid" role="img" aria-label="대타 경매 흐름">
@@ -226,56 +226,50 @@ svg text{ font-family:'Pretendard','Malgun Gothic',sans-serif; }
       <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e2124"/></marker>
     </defs>
     <g font-size="10" fill="#1e2124">
-      <rect x="4" y="4" width="128" height="84" rx="6" fill="#1e2124"/>
+      <rect x="4" y="4" width="128" height="84" rx="6" fill="#1e2124" stroke="#1e2124" stroke-width="1.3"/>
       <text x="13" y="24" fill="#fff" font-weight="700" font-size="10.5">① 근무 올리기</text>
       <text x="13" y="42" fill="#fff">추가 보상(휴일값)을</text>
-      <text x="13" y="57" fill="#fff">걸고 예치</text>
+      <text x="13" y="57" fill="#fff">걸고 근무 등록</text>
       <text x="13" y="77" fill="#b9c0c6" font-size="8.5">0원(조건 수락만)도 허용</text>
-
       <rect x="150" y="4" width="128" height="84" rx="6" fill="#fff" stroke="#1e2124" stroke-width="1.3"/>
-      <text x="159" y="24" font-weight="700" font-size="10.5">② 제안·역제안</text>
-      <text x="159" y="42">일하고 싶은 사람이</text>
-      <text x="159" y="57">추가 보상만 제안</text>
+      <text x="159" y="24" fill="#1e2124" font-weight="700" font-size="10.5">② 제안·역제안</text>
+      <text x="159" y="42" fill="#1e2124">일하고 싶은 사람이</text>
+      <text x="159" y="57" fill="#1e2124">추가 보상만 제안</text>
       <text x="159" y="77" fill="#6d7882" font-size="8.5">양방향 · 마감 시간 필수</text>
-
       <rect x="296" y="4" width="128" height="84" rx="6" fill="#fff" stroke="#1e2124" stroke-width="1.3"/>
-      <text x="305" y="24" font-weight="700" font-size="10.5">③ 요청자 직접 선택</text>
-      <text x="305" y="42">경력·적합성까지</text>
-      <text x="305" y="57">보고 고름</text>
-      <text x="305" y="77" fill="#6d7882" font-size="8.5">최저가 자동 낙찰 없음</text>
-
+      <text x="305" y="24" fill="#1e2124" font-weight="700" font-size="10.5">③ 승인 링크 공유</text>
+      <text x="305" y="42" fill="#1e2124">요청자가 사업주에게</text>
+      <text x="305" y="57" fill="#1e2124">공유 링크 전송</text>
       <rect x="442" y="4" width="128" height="84" rx="6" fill="#fff" stroke="#1e2124" stroke-width="1.3"/>
-      <text x="451" y="24" font-weight="700" font-size="10.5">④ 링크 보내기</text>
-      <text x="451" y="42">요청자가 사업주에게</text>
-      <text x="451" y="57">공유 링크 전송</text>
-
-      <rect x="588" y="4" width="128" height="84" rx="6" fill="#1e2124"/>
-      <text x="597" y="24" fill="#fff" font-weight="700" font-size="10.5">⑥ 근무 완료</text>
-      <text x="597" y="42" fill="#fff">예치한 추가 보상을</text>
+      <text x="451" y="24" fill="#1e2124" font-weight="700" font-size="10.5">⑤ 요청자 최종 선택</text>
+      <text x="451" y="42" fill="#1e2124">승인된 인원 중</text>
+      <text x="451" y="57" fill="#1e2124">경력·적합성 보고 고름</text>
+      <text x="451" y="77" fill="#6d7882" font-size="8.5">최저가 자동 낙찰 없음</text>
+      <rect x="588" y="4" width="128" height="84" rx="6" fill="#1e2124" stroke="#1e2124" stroke-width="1.3"/>
+      <text x="597" y="24" fill="#fff" font-weight="700" font-size="10.5">⑥ 조건 합의·예치</text>
+      <text x="597" y="42" fill="#fff">근무 완료 확인 후</text>
       <text x="597" y="57" fill="#fff">근무자에게 지급</text>
       <text x="597" y="77" fill="#b9c0c6" font-size="8.5">MVP는 예치 시뮬레이션</text>
-
-      <rect x="442" y="110" width="274" height="76" rx="6" fill="#f6f7f7" stroke="#1e2124" stroke-width="1.3"/>
-      <text x="451" y="130" font-weight="700" font-size="10.5">⑤ 사업주 승인 — 계정 없이 공유 링크로</text>
-      <text x="451" y="147">최소 인증 후 여러 명 한 번에 승인</text>
-      <text x="451" y="162">조건 변경 시 재승인</text>
-      <text x="451" y="178" fill="#6d7882" font-size="8.5">요청별 일회성 토큰 + 간편 인증</text>
-
-      <rect x="4" y="110" width="420" height="76" rx="6" fill="#fff" stroke="#6d7882" stroke-dasharray="4 3"/>
-      <text x="13" y="130" font-weight="700" font-size="10.5">기본 급여는 사업주가 따로 고정 (경매 대상 아님)</text>
-      <text x="13" y="147">2026년 최저임금 시간급 10,320원 이상</text>
-      <text x="13" y="162">근무자 몫이 기본 급여 아래로 내려가지 않음</text>
-      <text x="13" y="178" fill="#6d7882" font-size="8.5">사업주 인건비 불변이라 승인이 쉬움</text>
+      <rect x="296" y="110" width="274" height="76" rx="6" fill="#f6f7f7" stroke="#1e2124" stroke-width="1.3"/>
+      <text x="305" y="130" fill="#1e2124" font-weight="700" font-size="10.5">④ 사업주 승인 — 계정 없이 공유 링크로</text>
+      <text x="305" y="148" fill="#1e2124">최소 인증 후 여러 명 한 번에 승인</text>
+      <text x="305" y="163" fill="#1e2124">조건 변경 시 재승인</text>
+      <text x="305" y="175" fill="#6d7882" font-size="8.5">요청별 일회성 토큰 + 간편 인증</text>
+      <rect x="4" y="110" width="274" height="76" rx="6" fill="#fff" stroke="#6d7882" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <text x="13" y="130" fill="#1e2124" font-weight="700" font-size="10.5">기본 급여: 사업주가 따로 고정</text>
+      <text x="13" y="148" fill="#1e2124">경매 대상 아님</text>
+      <text x="13" y="163" fill="#1e2124">2026년 최저임금 시간급 10,320원 이상</text>
+      <text x="13" y="175" fill="#6d7882" font-size="8.5">근무자 몫이 기본 급여 아래로 안 내려감</text>
     </g>
     <g stroke="#1e2124" stroke-width="1.4" fill="none" marker-end="url(#ar)">
       <line x1="132" y1="46" x2="148" y2="46"/>
       <line x1="278" y1="46" x2="294" y2="46"/>
-      <line x1="424" y1="46" x2="440" y2="46"/>
-      <path d="M506 88 V108"/>
-      <path d="M652 110 V90"/>
+      <path d="M360 88 V108"/>
+      <path d="M506 110 V90"/>
+      <line x1="570" y1="46" x2="586" y2="46"/>
     </g>
   </svg>
-  <div class="figcap">그림 B-1. 돈을 내는 쪽이 동료다: 사업주 기본 급여 + 요청자 추가 보상의 이중 보상 구조.</div>
+  <div class="figcap">그림 B-1. 사업주 기본 급여 + 요청자 추가 보상의 이중 보상 구조. 단계 순서는 PRD.md 요청자 흐름을 따랐다.</div>
 
   <h3>B-2. 긴급 대비 대기 계약 — 대기 인력에도 가격이 붙는다</h3>
   <svg viewBox="0 0 720 200" width="100%" class="avoid" role="img" aria-label="긴급 대비 대기 계약 흐름">
@@ -317,7 +311,7 @@ svg text{ font-family:'Pretendard','Malgun Gothic',sans-serif; }
       <path d="M508 50 H534 V97 H558"/>
     </g>
   </svg>
-  <div class="figcap">그림 B-2. WorkWhile은 플랫폼이 예측해서 잡는 방식(누가 금액을 정하는지 미확인). 우리는 근무자가 대기 시간을 올리고 여러 사업주가 대기 보상을 경쟁적으로 제안한다.</div>
+  <div class="figcap">그림 B-2. WorkWhile은 플랫폼이 예측해서 잡는 방식(누가 금액을 정하는지 미확인), 우리는 여러 사업주가 대기 보상을 경쟁적으로 제안.</div>
 </section>
 
 <!-- =========================== 4(a) 비교 매트릭스 =========================== -->
@@ -332,7 +326,7 @@ svg text{ font-family:'Pretendard','Malgun Gothic',sans-serif; }
     <span><i class="mk na"></i>해당 없음</span>
   </div>
   <table class="matrix">
-    <thead><tr><th style="width:15%">서비스</th><th>대타/교대</th><th>가격 협상</th><th>사업주 승인</th><th>대기 보상</th><th>시즌 특화</th><th>수익 모델</th></tr></thead>
+    <thead><tr><th style="width:15%">서비스</th><th>대타/교대</th><th>가격 협상</th><th>사업주 승인<br><span class="sub" style="font-weight:400;font-size:6.6pt">(표시 기준: 계정 없는 링크 승인)</span></th><th>대기 보상</th><th>시즌 특화</th><th>수익 모델</th></tr></thead>
     <tbody>
       <tr class="ours"><td class="name">SOLO EXCHANGE</td>
         <td><div class="cell"><i class="mk yes"></i><span>동료 요청자 ↔ 외부 근무자 대타</span></div></td>
@@ -643,7 +637,7 @@ svg text{ font-family:'Pretendard','Malgun Gothic',sans-serif; }
 </section>
 <section class="page">
 <h2><span class="no">P</span>논문이 우리 설계의 어디를 받치고, 어디를 위협하나</h2>
-<p class="sub small">칸의 글은 각 논문의 "우리 설계와의 관계" 첫머리 표시를 그대로 옮겼다. 열 배치는 그 문장이 가리키는 기능을 따랐다. 논문 하나가 두 기능을 말하면 두 칸에 표시했다.</p>
+<p class="sub small">칸의 글은 각 논문의 "우리 설계와의 관계" 첫머리 표시를 줄여 옮겼다(원문 표시는 논문 목록의 "관계" 줄). 열 배치는 그 문장이 가리키는 기능을 따랐다. 논문 하나가 두 기능을 말하면 두 칸에 표시했다.</p>
 <div class="legend"><span><i class="chip g">설계 근거</i>받침</span><span><i class="chip d">차별점</i>우리만의 점을 설명</span><span><i class="chip p">선행 사례</i>이미 있는 것</span><span><i class="chip r">리스크</i>도전·주의</span><span><i class="chip q">!</i>확인 수준 낮음·워킹페이퍼</span></div>
 <table class="pm"><thead><tr><th style="width:4%">#</th><th style="width:21%">논문</th><th>동료 대타·추가 보상<br><span class="sub">(가격 구조)</span></th><th>경매 형식<br><span class="sub">(직접 선택·비공개·고정가·마감)</span></th><th>대기 보상·<br>긴급 대비 인력</th><th>플랫폼·수수료·<br>신뢰</th><th>법·근로자 보호</th></tr></thead><tbody>
 <tr class="grp"><td colspan="7">1. 근무 교환·근무 입찰 메커니즘</td></tr>
@@ -809,7 +803,7 @@ svg text{ font-family:'Pretendard','Malgun Gothic',sans-serif; }
     <li><span>위약 예정 금지</span><span class="url">https://www.nodong.kr/words/406445<br>https://www.lawtalk.co.kr/posts/166291</span></li>
     <li><span>플랫폼 노동</span><span class="url">https://www.newsis.com/view/NISX20260120_0003483028<br>https://www.mt.co.kr/economy/2026/09/10/2026090915404884079<br>https://www.lawtimes.co.kr/news/articleView.html?idxno=225837</span></li>
   </ul>
-  <p class="small sub" style="margin-top:10px">원문: <code>docs/PRIOR_ART.md</code>. 이 PDF는 원문 내용을 그대로 옮기고 그림으로 묶은 것이며 새 주장을 더하지 않았다.</p>
+  <p class="small sub" style="margin-top:10px">원문: <code>docs/PRIOR_ART.md</code>, <code>docs/PAPERS.md</code>(P장). 이 PDF는 원문 내용을 그대로 옮기고 그림으로 묶은 것이며 새 주장을 더하지 않았다.</p>
 </section>
 
 </body>
