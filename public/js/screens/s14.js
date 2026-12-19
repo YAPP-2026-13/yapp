@@ -1,0 +1,31 @@
+import { store } from '../store.js';
+import { won, nav } from '../ui.js';
+import { setup, esc, slotsHtml, emptyState } from './s05.js';
+
+export const title = '근무자 상세';
+
+export default function render(root, params) {
+  const page = setup(root);
+  const state = store.get();
+  const worker = state.workers.find(item => item.id === (params.get('id') || params.get('workerId')));
+  if (!worker) { emptyState(page, '근무자를 찾을 수 없어요'); return; }
+  const own = worker.id === state.me.workerId || worker.id === state.me.id || worker.userId === state.me.id;
+  if (worker.public === false && !own) { emptyState(page, '비공개 근무 조건이에요'); return; }
+  const trust = Number(worker.trust) || 0;
+  const mode = { normal: '일반 근무', standby: '대기 근무', both: '일반 · 대기 모두 가능' }[worker.mode] || '일반 근무';
+  page.innerHTML = `<header class="cx-hero"><div class="cx-eyebrow">MEET YOUR CHRISTMAS TEAM</div><div class="cx-profile"><span class="cx-avatar" aria-hidden="true">${esc([...worker.name || '근'][0])}</span><div class="cx-profile-copy"><h1>${esc(worker.name)} 님</h1><p class="cx-muted">${esc(worker.region || '활동 지역 미등록')} · ${Number(worker.radiusKm) || 0}km 이내</p></div></div><div class="cx-chip-row">${(worker.categories || []).map(category => `<span class="cx-chip">${esc(category)}</span>`).join('')}<span class="cx-chip ${worker.public === false ? '' : 'cx-chip--green'}">${worker.public === false ? '비공개' : '근무 제안 받는 중'}</span></div></header>
+    <section class="cx-card"><div class="cx-metrics"><div class="cx-metric"><strong>${Number(worker.expYears) || 0}<small>년</small></strong><span>업무 경력</span></div><div class="cx-metric"><strong>${trust ? trust.toFixed(1) : '신규'}</strong><span>${trust ? '신뢰도 / 5.0' : '첫 거래 준비 중'}</span></div><div class="cx-metric"><strong>${(worker.slots || []).length}<small>h</small></strong><span>등록 가능 시간</span></div></div><div class="cx-row"><span>최소 희망 시급</span><strong class="cx-amount">${won(worker.minHourly || 0)}</strong></div><p class="cx-muted cx-small">${Number(worker.minHours) || 1}시간 이상 · ${esc(mode)}</p></section>
+    <section class="cx-card"><div class="cx-section-head"><h2>크리스마스 가능 시간</h2><span class="cx-chip">12/24–12/25</span></div>${slotsHtml(worker.slots)}<p class="cx-muted cx-small">표시된 시간 안에서 근무를 제안할 수 있어요.</p></section>
+    <section class="cx-card"><h2>경력과 보유 자격</h2><p>${Number(worker.expYears) ? `${esc((worker.categories || []).join(' · ') || '관련 업무')} 경력 ${Number(worker.expYears)}년` : '새로운 근무 경험을 기다리고 있어요.'}</p>${worker.experience ? `<p class="cx-muted cx-break">${esc(worker.experience)}</p>` : ''}<div class="cx-chip-row">${worker.certs?.length ? worker.certs.map(cert => `<span class="cx-chip">${esc(cert)}</span>`).join('') : '<span class="cx-muted cx-small">등록된 자격이 없어요.</span>'}</div><p class="cx-muted cx-small">경력과 자격은 근무자가 직접 등록한 정보예요.</p></section>
+    <section class="cx-card"><h2>희망 근무 조건</h2><div class="cx-row"><span>근무 방식</span><strong>${esc(mode)}</strong></div><div class="cx-row"><span>최소 근무 시간</span><strong>${Number(worker.minHours) || 1}시간</strong></div><div class="cx-row"><span>이동 가능 거리</span><strong>${Number(worker.radiusKm) || 0}km 이내</strong></div><div class="cx-row"><span>긴급 호출 시 도착</span><strong>${Number(worker.arriveMin) || 30}분 이내</strong></div></section>
+    <section class="cx-notice">${trust ? `현재 신뢰도 ${trust.toFixed(1)} / 5.0 · 프로토타입 예시 데이터예요.` : '첫 거래가 완료되면 신뢰도가 쌓여요.'} 근무 제안 후 서로 조건을 확인해 주세요.</section>
+    <div class="cx-actions"><button type="button" class="cx-btn" id="cx-send-offer">근무 제안 보내기 <span aria-hidden="true">→</span></button>${worker.mode === 'standby' || worker.mode === 'both' ? '<button type="button" class="cx-btn cx-btn--secondary" id="cx-send-standby">대기 계약 제안하기</button>' : ''}${own ? '<button type="button" class="cx-text-btn" id="cx-register-again">근무 가능 시간 추가 등록</button>' : ''}</div>`;
+  page.querySelector('#cx-send-offer').onclick = () => nav('s15', { id: worker.id });
+  const standbyButton = page.querySelector('#cx-send-standby');
+  if (standbyButton) standbyButton.onclick = () => {
+    const standby = state.standby?.find(item => item.workerId === worker.id);
+    nav('s17', standby ? { id: standby.id, workerId: worker.id } : { workerId: worker.id });
+  };
+  const registerButton = page.querySelector('#cx-register-again');
+  if (registerButton) registerButton.onclick = () => nav('s05');
+}
