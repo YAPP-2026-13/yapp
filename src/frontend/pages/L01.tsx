@@ -2,7 +2,7 @@
 // POST /auth/login → next(로그인 전에 보던 화면) 또는 역할 홈으로. 목 모드면 서버 없이 홈으로.
 import { useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Button, Icon, Input } from "../ds/index.ts";
+import { Button, Dot, Input } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -51,10 +51,10 @@ export default function L01() {
           <br />
           <mark>솔로면 일이라도 하자</mark> 🎄
         </h1>
-        <div className="l01-ticker t-body-xs">
-          <Icon name="flame" size={14} />
+        <div className="l01-ticker t-label-xs-md">
+          <span aria-hidden>🔥</span>
           지금 열린 대타 <b>{market.data?.open ?? "128건"}</b>
-          <span className="dot" />
+          <Dot />
           평균 총보상 <b>{market.data?.average ?? "98,000원"}</b>
         </div>
       </section>

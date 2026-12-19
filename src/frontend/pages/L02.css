@@ -4,3 +4,7 @@
 .l02-field.is-error .l02-msg { color: var(--text-primary-normal); }
 .l02-field.is-error .ds-input .box { border-color: var(--text-primary-normal); }
 .l02-field.is-ok .ds-input .box { border-color: var(--status-positive); }
+.l02-pair { display: flex; align-items: flex-start; gap: 8px; }
+.l02-pair > .l02-field { flex: 1; min-width: 0; }
+/* 비어 있는 날짜 칸은 다른 칸의 안내 글자처럼 흐리게 */
+.l02-field.is-empty input[type="date"] { color: var(--text-normal-assistive); }

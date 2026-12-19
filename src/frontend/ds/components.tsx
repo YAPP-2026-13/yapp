@@ -485,10 +485,10 @@ export function ToggleRow({
 }
 
 /** WF/Role Card — 회원가입 역할 선택 */
-export function RoleCard({ emoji, title, description, selected, onSelect }: { emoji: string; title: string; description: string; selected: boolean; onSelect: () => void }) {
+export function RoleCard({ avatar, title, description, selected, onSelect }: { /** 44px 캐릭터 */ avatar: ReactNode; title: string; description: string; selected: boolean; onSelect: () => void }) {
   return (
     <button type="button" role="radio" aria-checked={selected} className={cx("ds-role-card", selected && "on")} onClick={onSelect}>
-      <span className="emoji">{emoji}</span>
+      {avatar}
       <span className="txt">
         <strong className="t-heading-m c-strong">{title}</strong>
         <span className="t-body-xs c-alt">{description}</span>
