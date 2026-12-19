@@ -144,6 +144,10 @@ try {
   const ov = await call('GET', `/owner/${req1.ownerToken}?code=1225`);
   const byId = Object.fromEntries(ov.data.applicants.map((x) => [x.id, x]));
   check('체크 안 한 근무자3은 대기(null) 유지', byId[a3.data.id].ownerApproved === null && byId[a1.data.id].ownerApproved === true, byId);
+  const ovText = JSON.stringify(ov.data);
+  check('사장님 응답엔 추가 보상 금액이 없고 이름은 성+○○ (기본 급여는 있음)',
+    !/proposedExtra|agreedExtra|counterExtra|currentExtra|maxExtra|extraPay|escrowAmount|"amount"/.test(ovText)
+      && ov.data.request.basePay === baseReq.basePay && ov.data.applicants.every((x) => /^.○○$/.test(x.worker.name)) && /^.○○$/.test(ov.data.request.requesterName || '○○○'), ov.data);
   check('승인하면 요청자·근무자에게 알림', (await notes(R)).length === nBefore + 1 && hasNote(await notes(W(1)), '사장님이 근무를 승인했어요'));
 
   console.log('5) 최종 선택 (승인된 사람만)');

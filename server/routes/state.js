@@ -49,7 +49,7 @@ function buildState(meId, ownerId) {
     emergencies: findAll('emergencies', {}, 'rowid ASC'),
     notifications: notificationsFor(mine),
     ui: seed.getDefaultUi(),
-    deals: rawAll('deals', 'SELECT * FROM deals ORDER BY rowid DESC').filter((d) => d.requesterId === meId || mine.includes(d.workerId) || d.ownerId === meId),
+    deals: rawAll('deals', 'SELECT * FROM deals ORDER BY rowid DESC').filter((d) => d.requesterId === meId || mine.includes(d.workerId) || d.ownerId === meId).map((d) => flow.dealViewFor(d, meId)),
     market: flow.market(),
     meta: { source: 'server', at: nowIso(), minWage: MIN_WAGE },
   };

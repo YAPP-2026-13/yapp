@@ -39,6 +39,38 @@ function shopOwnerOf(r) {
 const isRequester = (r, viewer) => !!viewer && viewer === r.requesterId;
 const isShopOwner = (r, viewer) => !!viewer && viewer === shopOwnerOf(r);
 
+// ── 사장님(사업주)에게 보이는 모양 ──
+// 피그마 S10: 사장님은 추가 보상 금액(제안·합의·역제안·상한·협상 금액)을 보지 않고, 이름은 박○○처럼 성만 보인다.
+// 기본 급여·경력·평점·근무 시간은 그대로 둔다.
+function maskName(name) {
+  const s = String(name || '');
+  return s ? `${s[0]}○○` : '○○○';
+}
+// 이 요청에서 사장님으로만 보는 사람 (요청자 본인이면 금액을 본다)
+const ownerOnly = (r, viewer) => isShopOwner(r, viewer) && !isRequester(r, viewer);
+function ownerSafeApp(a) {
+  const { proposedExtra, agreedExtra, counterExtra, currentExtra, counterMessage, ...out } = a; // eslint-disable-line no-unused-vars
+  if (Array.isArray(out.history)) out.history = out.history.map(({ by, kind, at }) => ({ by, kind, at })); // 협상 금액·사유 빼고 차례만
+  if (out.worker) out.worker = { ...out.worker, name: maskName(out.worker.name) };
+  return out;
+}
+// 대타 거래의 합의 추가 보상·합계·예치금은 사장님에게 빼고, 대기·긴급처럼 사장님이 직접 주는 거래는 그대로 둔다
+function ownerSafeDeal(d) {
+  if (!d || d.kind !== 'substitute') return d;
+  const { extraPay, total, escrowAmount, ...out } = d; // eslint-disable-line no-unused-vars
+  return out;
+}
+function dealViewFor(d, viewer) {
+  if (!d || !viewer || viewer !== d.ownerId) return d;
+  if (viewer === d.requesterId || personIds(viewer).includes(d.workerId)) return d;
+  return ownerSafeDeal(d);
+}
+function appViewFor(a, viewer) {
+  const view = appView(a);
+  const r = findById('requests', a.requestId);
+  return r && ownerOnly(r, viewer) && !personIds(viewer).includes(a.workerId) ? ownerSafeApp(view) : view;
+}
+
 // 목록·상세에 내보내는 모양: 비밀(ownerToken·ownerCode)은 요청자·매장 사업주에게만. 지원 금액은 넣지 않는다.
 function publicRequest(r, viewer) {
   const { ord, ownerCode, ...out } = r; // eslint-disable-line no-unused-vars
@@ -51,7 +83,7 @@ function publicRequest(r, viewer) {
   const d = dealFor(r.id);
   if (d && ['held', 'released'].includes(d.escrowStatus)) {
     // 예치 금액 = 낙찰 근무자의 합의 금액이라 당사자에게만. 나머지는 예치 여부만.
-    const party = requester || owner || (viewer && personIds(viewer).includes(d.workerId));
+    const party = requester || (viewer && personIds(viewer).includes(d.workerId)); // 사장님은 예치 여부만 (금액 안 봄)
     out.deposit = party ? { paid: true, amount: d.escrowAmount, at: d.escrowAt } : { paid: true };
   }
   return out;
@@ -102,7 +134,8 @@ function canSeeApp(a, viewer, r = findById('requests', a.requestId)) {
 function applicationsFor(requestId, viewer) {
   const r = getRequestRaw(requestId);
   const all = findAll('applications', { requestId }, 'rowid ASC').filter((a) => a.state !== 'closed_overlap');
-  if (isRequester(r, viewer) || isShopOwner(r, viewer)) return all.map((a) => ({ ...appView(a), worker: workerCard(a.workerId) }));
+  if (isRequester(r, viewer)) return all.map((a) => ({ ...appView(a), worker: workerCard(a.workerId) }));
+  if (isShopOwner(r, viewer)) return all.map((a) => ownerSafeApp({ ...appView(a), worker: workerCard(a.workerId) }));
   const mine = personIds(viewer);
   return all.filter((a) => mine.includes(a.workerId)).map(appView);
 }
@@ -409,12 +442,14 @@ function requestByToken(token, code) {
 // 사업주 화면: 승인에 필요한 최소 정보만
 function ownerView(token, code) {
   const r = requestByToken(token, code);
-  const { ord, ownerCode, ...req } = r; // eslint-disable-line no-unused-vars
+  // 추가 보상(extraPay·maxExtra)과 지원 금액은 빼고 이름은 가린다 (피그마 S10)
+  const { ord, ownerCode, extraPay, maxExtra, ...req } = r; // eslint-disable-line no-unused-vars
+  if (req.requesterName) req.requesterName = maskName(req.requesterName);
   const applicants = findAll('applications', { requestId: r.id }, 'rowid ASC').map((a) => ({
-    id: a.id, workerId: a.workerId, worker: workerCard(a.workerId), proposedExtra: a.proposedExtra, currentExtra: extraOf(a),
+    id: a.id, workerId: a.workerId, worker: { ...workerCard(a.workerId), name: maskName(workerCard(a.workerId).name) },
     message: a.message, ownerApproved: a.ownerApproved, selected: a.selected, agreed: a.agreed, closed: a.state !== 'active' ? a.state : undefined,
   }));
-  return { request: req, applicants, deal: dealFor(r.id) };
+  return { request: req, applicants, deal: ownerSafeDeal(dealFor(r.id)) };
 }
 // s10 과 같은 규칙: 체크한 사람 승인, rejectAll 이면 전원 거절,
 // 체크 안 한 사람은 그대로(대기는 대기, 거절은 거절), 전에 승인했다가 이번에 체크를 뺀 사람은 대기로 되돌린다.
@@ -685,4 +720,5 @@ module.exports = {
   CATEGORIES, extraOf, getRequestRaw, publicRequest, listRequests, applicationsFor, getApplication, appView, historyOf, workerCard, canSeeApp,
   createRequest, updateRequest, apply, counter, acceptCounter, rejectCounter, requesterAccept, withdraw, decline, requesterDecline, share, ownerView, ownerDecide, select, agree, deposit, confirm,
   setDealStatus, cancelRequest, market, assertNoOverlap, busyDeals, dealFor, isRequester, isShopOwner, stageIndex,
+  maskName, ownerSafeApp, ownerSafeDeal, appViewFor, dealViewFor,
 };

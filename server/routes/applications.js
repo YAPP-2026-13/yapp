@@ -18,8 +18,10 @@ router.get('/applications', wrap((req, res) => {
   res.json(all.filter((a) => (wantMine && mine.includes(a.workerId)) || (wantIncoming && myReqs.has(a.requestId))).map(flow.appView));
 }));
 
+// 사장님(요청자·지원 본인이 아닌 매장 사업주)에게는 금액을 빼고 이름을 가린 모양 (flow.ownerSafeApp)
 router.get('/applications/:id', wrap((req, res) => {
-  res.json(flow.appView(flow.getApplication(req.params.id, requireViewer(req))));
+  const viewer = requireViewer(req);
+  res.json(flow.appViewFor(flow.getApplication(req.params.id, viewer), viewer));
 }));
 
 // 근무자 재제안 (확정 전·마감 전까지). 금액이 바뀌면 사업주 승인은 대기로.
@@ -30,8 +32,8 @@ router.patch('/applications/:id', wrap((req, res) => {
 }));
 
 router.get('/applications/:id/negotiations', wrap((req, res) => {
-  const a = flow.getApplication(req.params.id, requireViewer(req));
-  res.json(flow.historyOf(a.id));
+  const viewer = requireViewer(req);
+  res.json(flow.appViewFor(flow.getApplication(req.params.id, viewer), viewer).history);
 }));
 
 router.post('/applications/:id/counter', wrap((req, res) => {
