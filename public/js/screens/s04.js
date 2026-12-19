@@ -1,6 +1,6 @@
 // S04 대타 등록: 근무 정보 작성, 최저임금(10,320원) 미만 막기 (Claude)
 import { store, MIN_WAGE, CATEGORIES, workHours } from '../store.js';
-import { h, won, nav, toast, loadAi } from '../ui.js';
+import { h, won, nav, toast, loadAi, fmtDate } from '../ui.js';
 
 export const title = '대타 등록';
 
@@ -86,7 +86,7 @@ export default function render(root) {
   });
 
   root.append(
-    h('div', { class: 'section-head' }, h('h2', null, '크리스마스 근무, 대신해 줄 사람 구하기'), h('p', { class: 'muted small' }, '근무 일자는 12월 25일로 자동 입력돼요.')),
+    h('div', { class: 'section-head' }, h('h2', null, '크리스마스 근무, 대신해 줄 사람 구하기'), h('p', { class: 'muted small' }, `근무 일자: ${fmtDate(d.date)} (자동 입력)`)),
     aiDraftBox,
     h('div', { class: 'card' },
       field('사업장명', inp('shop', { placeholder: '예: 크리스마스 로스터리 카페' })),

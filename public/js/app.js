@@ -71,6 +71,12 @@ function render() {
       try {
         const fn = entry.mod.default;
         if (typeof fn !== 'function') throw new Error(`${name}.js에 export default 함수가 없어요.`);
+        // 사업주 메뉴 등에서 토큰 없이 #/s10으로 오면 내 매장(owner.shop)의 승인 링크로 채운다
+        if (name === 's10' && !params.get('token')) {
+          const st = store.get();
+          const req = st.requests.find((r) => r.shop === st.owner?.shop) || st.requests[0];
+          if (req?.ownerToken) params.set('token', req.ownerToken);
+        }
         fn(root, params);
       } catch (error) {
         console.error(`[app] ${name} 그리기 오류`, error);

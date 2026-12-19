@@ -12,7 +12,9 @@ export default function render(root, params) {
     return;
   }
   const token = r.ownerToken || `own-${r.id}`;
-  const link = `${location.origin}${location.pathname}#/s10?token=${encodeURIComponent(token)}`;
+  // file:// 이나 샌드박스(origin이 'null')에서도 맞는 링크가 되게 현재 주소에서 해시만 바꾼다
+  const link = `${location.href.split('#')[0]}#/s10?token=${encodeURIComponent(token)}`;
+  const httpLike = /^https?:$/.test(location.protocol);
   const apps = st.applications.filter((a) => a.requestId === r.id);
   const approved = apps.filter((a) => a.ownerApproved === true).length;
   const pending = apps.filter((a) => a.ownerApproved == null).length;
@@ -55,7 +57,9 @@ export default function render(root, params) {
     ),
     r.sharedAt ? h('div', { class: 'small green mt' }, '✓ 공유함 · 사장님 승인을 기다리는 중') : null,
     h('div', { class: 'bottom-cta btn-row' },
-      h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener', onclick: markShared }, '사장님 화면 열기 ↗'),
+      httpLike
+        ? h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener', onclick: markShared }, '사장님 화면 열기 ↗')
+        : h('button', { class: 'btn', onclick: () => { markShared(); nav('s10', { token }); } }, '사장님 화면 열기'),
       h('button', { class: 'btn btn-primary', onclick: () => nav('s11', { id: r.id }) }, '최종 선택으로'),
     ),
   );
