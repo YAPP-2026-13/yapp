@@ -225,8 +225,8 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
   background: var(--background-normal-normal);
   transition: background .15s, border-color .15s;
 }
-.ds-role-card .emoji { font-size: 28px; line-height: 1.2; }
-.ds-role-card .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ds-role-card .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; white-space: pre-line; }
+.ds-role-card .txt strong { line-height: 1.4; font-weight: 700; }
 .ds-radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-normal-neutral); flex: none; transition: border .15s; background: #fff; }
 .ds-radio.on { border: 7px solid var(--accent-green-default); }
 .ds-role-card.on { border: 2px solid var(--accent-green-default); background: var(--surface-green-subtle); padding: 17px 15px; }

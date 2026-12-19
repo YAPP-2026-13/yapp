@@ -3,7 +3,9 @@
 // 모든 칸이 맞아야 '다음'이 켜진다. 규칙은 서버 signupSchema 와 같다.
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Input, Screen } from "../ds/index.ts";
+import { AppBar, Button, CtaBar, Input, Screen } from "../ds/index.ts";
+import { CharAvatar } from "./_charAvatar.tsx";
+import { SignupHero } from "./_signupHero.tsx";
 import "./L02.css";
 
 type Key = "loginId" | "password" | "passwordConfirm" | "name" | "age" | "birthDate" | "phone";
@@ -101,42 +103,50 @@ export default function L02() {
 
   const setValue = (key: Key, raw: string) => setForm((prev) => ({ ...prev, [key]: key === "phone" ? formatPhone(raw) : raw }));
 
+  const field = (f: Field) => {
+    const value = form[f.key] ?? "";
+    const err = touched[f.key] ? errors[f.key] : null;
+    const ok = touched[f.key] && !errors[f.key];
+    return (
+      <div key={f.key} className={`l02-field${err ? " is-error" : ""}${ok ? " is-ok" : ""}${value ? "" : " is-empty"}`}>
+        <Input
+          label={f.label}
+          placeholder={f.placeholder}
+          type={f.type}
+          inputMode={f.inputMode}
+          value={value}
+          aria-invalid={!!err}
+          onChange={(e) => setValue(f.key, e.target.value)}
+          onBlur={() => value && setTouched((t) => ({ ...t, [f.key]: true }))}
+        />
+        {err ? (
+          <p className="l02-msg t-body-xs" role="alert">{err}</p>
+        ) : ok ? (
+          <p className="l02-msg t-body-xs">확인했어요</p>
+        ) : f.hint ? (
+          <p className="l02-msg is-hint t-body-xs">{f.hint}</p>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
     <Screen>
       <AppBar title="회원가입" back bell={false} />
-      <main className="ds-body" style={{ gap: 28, paddingTop: 28 }}>
-        <div className="ds-stack" style={{ gap: 10, alignItems: "flex-start" }}>
-          <Badge>1/2</Badge>
-          <h1 className="t-heading-xl c-strong">계정을 만들어요</h1>
-          <p className="t-body-s c-alt">칸마다 바로 확인해 드려요.</p>
-        </div>
+      <main className="ds-body signup-body" style={{ gap: 28, paddingTop: 28 }}>
+        <SignupHero step={1} title="계정을 만들어요" description="정보를 입력하면 바로 가입돼요." sticker={<CharAvatar character="elf" size={64} />} />
         <div className="ds-stack" style={{ gap: 16 }}>
-          {FIELDS.map((f) => {
-            const value = form[f.key] ?? "";
-            const err = touched[f.key] ? errors[f.key] : null;
-            const ok = touched[f.key] && !errors[f.key];
-            return (
-              <div key={f.key} className={`l02-field${err ? " is-error" : ""}${ok ? " is-ok" : ""}`}>
-                <Input
-                  label={f.label}
-                  placeholder={f.placeholder}
-                  type={f.type}
-                  inputMode={f.inputMode}
-                  value={value}
-                  aria-invalid={!!err}
-                  onChange={(e) => setValue(f.key, e.target.value)}
-                  onBlur={() => value && setTouched((t) => ({ ...t, [f.key]: true }))}
-                />
-                {err ? (
-                  <p className="l02-msg t-body-xs" role="alert">{err}</p>
-                ) : ok ? (
-                  <p className="l02-msg t-body-xs">확인했어요</p>
-                ) : f.hint ? (
-                  <p className="l02-msg is-hint t-body-xs">{f.hint}</p>
-                ) : null}
+          {FIELDS.map((f) =>
+            // 나이·생년월일은 한 줄에 나란히
+            f.key === "birthDate" ? null : f.key === "age" ? (
+              <div key="age-birth" className="l02-pair">
+                {field(f)}
+                {field(FIELDS.find((x) => x.key === "birthDate")!)}
               </div>
-            );
-          })}
+            ) : (
+              field(f)
+            ),
+          )}
         </div>
       </main>
       <CtaBar>
