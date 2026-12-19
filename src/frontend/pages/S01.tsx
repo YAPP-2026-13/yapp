@@ -1,5 +1,6 @@
 // S01 홈 · 대타 찾기 — Figma 34:40
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useMe } from "../lib/session.ts";
 import { AppBar, Badge, BottomNav, Card, Chip, Empty, ErrorBox, Fab, Icon, icons, Loading, Meta, Screen, SectionTitle, ShiftCard, TrendChip } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { useMyLocation, withDistance } from "../lib/geo.ts";
@@ -11,6 +12,7 @@ import { Tutorial } from "./_tutorial.tsx";
 import "./S01.css";
 
 export default function S01() {
+  const { me } = useMe();
   const navigate = useNavigate();
   const shifts = useQuery(() => api.homeShifts(), []);
   const { here } = useMyLocation();
@@ -53,7 +55,8 @@ export default function S01() {
           shifts.data.map((s) => <ShiftCard key={s.id} shift={withDistance(s, here)} to={`/shifts/${s.id}`} />)
         )}
       </main>
-      <Fab to="/shifts/new" label="대타 구하기" />
+      {/* 대타 등록은 대타 구하는 사람(요청자)만. 근무자 홈에서는 숨긴다 */}
+      {me?.role === "requester" && <Fab to="/shifts/new" label="대타 구하기" />}
       <BottomNav active="home" />
       <Tutorial />
     </Screen>
