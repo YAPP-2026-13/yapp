@@ -151,18 +151,23 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-card.red { background: var(--surface-red-subtle); border-color: var(--line-primary-assistive); }
 
 /* ── Pay Box (기본 급여 / 추가 보상 / 총 보상) ───────── */
-.ds-pay { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--accent-green-default); white-space: nowrap; }
+.ds-card.ds-shift { border-color: var(--line-normal-normal); }
+.ds-shift .ds-badge.green { background: var(--surface-green-strong); }
+.ds-pay { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--accent-green-neutral); white-space: nowrap; }
 .ds-pay .breakdown { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .ds-pay .line { display: flex; justify-content: space-between; }
-.ds-pay .k { color: var(--accent-green-neutral); }
-.ds-pay .v { color: var(--static-white); font-weight: 600; }
-.ds-pay .tear { align-self: stretch; border-left: 1px dashed var(--accent-green-neutral); opacity: .6; }
+.ds-pay .k { color: var(--text-normal-neutral); }
+.ds-pay .v { color: var(--text-normal-normal); font-weight: 600; }
+/* 자리는 1px만 차지하고, 3px 점선을 가운데에 그린다 */
+.ds-pay .tear { position: relative; align-self: stretch; width: 1px; flex: none; }
+.ds-pay .tear::before { content: ""; position: absolute; inset: 0 -1px; background: repeating-linear-gradient(var(--static-white) 0 3px, transparent 3px 5.75px); opacity: .6; }
 .ds-pay .sum { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.ds-pay .total { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.0075em; color: var(--accent-lime-default); }
-/* 절취선 위아래 홈. 가운데가 절취선에 오도록: 오른쪽 여백 14 + 총 보상 92 + 간격 14 - 반지름 */
-.ds-pay .notch { position: absolute; right: 115px; }
-.ds-pay .notch.top { top: -6px; }
-.ds-pay .notch.bottom { bottom: -6px; }
+.ds-pay .sum .k, .ds-pay .total { color: var(--accent-green-default); }
+.ds-pay .total { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.0075em; }
+/* 절취선 위아래 홈. 가운데가 절취선에 온다 */
+.ds-pay .notch { position: absolute; right: 112.88px; width: 16.25px; height: 6px; }
+.ds-pay .notch.top { top: 0; }
+.ds-pay .notch.bottom { bottom: 0; }
 
 /* ── Trend Chip ────────────────────────────────────── */
 .ds-trend { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: var(--radius-md); background: var(--accent-red-default); color: var(--static-white); font-weight: 600; white-space: nowrap; flex: none; }
@@ -224,15 +229,17 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 
 /* ── Bottom Sheet ──────────────────────────────────── */
 .ds-sheet-backdrop { position: fixed; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 430px; transform: translateX(-50%); overflow: hidden; }
-.ds-sheet-dim { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; }
+.ds-sheet-dim { position: fixed; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 430px; transform: translateX(-50%); display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; }
 /* 어두운 배경은 시트와 따로 흐려지도록 별도 층으로 둔다 */
 .ds-sheet-dim::before { content: ""; position: absolute; inset: 0; background: var(--dim-alpha-black50); animation: ds-sheet-dim-in .3s ease-out both; }
-.ds-sheet { position: relative; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--background-normal-normal); animation: ds-sheet-in .42s cubic-bezier(.32, .72, 0, 1) both; }
+.ds-sheet { position: relative; display: flex; flex-direction: column; max-height: calc(100% - 120px); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--background-normal-normal); animation: ds-sheet-in .42s cubic-bezier(.32, .72, 0, 1) both; }
+.ds-sheet-header { flex: none; display: flex; flex-direction: column; gap: 24px; padding: 12px 16px 0; }
+.ds-sheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 24px; padding: 24px 16px 12px; }
+.ds-sheet-footer { flex: none; display: flex; gap: 8px; padding: 12px 16px max(28px, env(safe-area-inset-bottom)); }
 .ds-sheet-dim.closing { pointer-events: none; }
 .ds-sheet-dim.closing::before { animation: ds-sheet-dim-out .26s ease-in both; }
 .ds-sheet-dim.closing .ds-sheet { animation: ds-sheet-out .26s cubic-bezier(.4, 0, 1, 1) both; }
-/* 화면보다 긴 시트도 화면 바로 아래에서 출발하게 한다 */
-@keyframes ds-sheet-in { from { transform: translateY(min(100%, 100dvh)); } to { transform: none; } }
+@keyframes ds-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes ds-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
 @keyframes ds-sheet-dim-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ds-sheet-dim-out { from { opacity: 1; } to { opacity: 0; } }

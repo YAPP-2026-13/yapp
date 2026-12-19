@@ -1,4 +1,4 @@
-.s16-sheet { display: flex; flex-direction: column; gap: 24px; padding: 12px 20px 28px; }
+.s16-sheet .ds-sheet-header, .s16-sheet .ds-sheet-body, .s16-sheet .ds-sheet-footer { padding-left: 20px; padding-right: 20px; }
 .s16-sheet .handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--fill-normal-interaction-pressed); }
 
 /* WF/Avatar Character — 시트 이미지 crop */
@@ -19,5 +19,4 @@
 .s16-picker .option .name-on { font-weight: 600; }
 .s16-picker .badge { position: absolute; left: 54px; top: -2px; width: 24px; height: 24px; border-radius: var(--radius-rounded); background: var(--fill-primary-normal-normal); display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 4px #00000026); }
 
-.s16-actions { display: flex; gap: 8px; }
-.s16-actions > :last-child { flex: 1; }
+.s16-sheet .ds-sheet-footer > :last-child { flex: 1; }

@@ -25,60 +25,65 @@ export default function S16() {
   const current = CHARACTERS.find((c) => c.key === selected)!;
 
   return (
-    <BottomSheet label="나의 크리스마스 캐릭터를 골라보세요" className="s16-sheet" backdrop={<My />} onClosed={() => navigate({ to: "/my" })}>
-      {(close) => (
+    <BottomSheet
+      label="나의 크리스마스 캐릭터를 골라보세요"
+      className="s16-sheet"
+      backdrop={<My />}
+      onClosed={() => navigate({ to: "/my" })}
+      header={() => (
         <>
           <div className="handle" />
           <h2 className="t-heading-xl c-strong">
             나의 크리스마스 캐릭터를 골라보세요
           </h2>
-
-          <div className="s16-preview">
-            <div className="row">
-              <Icon name="money-candle" className="s16-candle" />
-              <span className="ring">
-                <Avatar c={current} size={128} />
-              </span>
-              <Icon name="money-candle" className="s16-candle" />
-            </div>
-            <p className="t-heading-s c-strong">{current.name}</p>
-          </div>
-
-          <div className="s16-picker">
-            <div className="ds-row">
-              <p className="t-heading-s c-strong" style={{ flex: 1 }}>
-                캐릭터 고르기
-              </p>
-              <span className="t-label-xs-md c-alt">{CHARACTERS.length}종</span>
-            </div>
-            <div className="grid" role="radiogroup" aria-label="캐릭터">
-              {CHARACTERS.map((c) => {
-                const on = c.key === selected;
-                return (
-                  <button key={c.key} type="button" role="radio" aria-checked={on} className={`option${on ? " on" : ""}`} onClick={() => setSelected(c.key)}>
-                    <span className="ring">
-                      <Avatar c={c} size={64} />
-                      {on && (
-                        <span className="badge">
-                          <img src={checkWhite} width={18} height={18} alt="" />
-                        </span>
-                      )}
-                    </span>
-                    <span className={on ? "t-label-xs-md c-strong name-on" : "t-label-xs-md c-alt"}>{c.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="s16-actions">
-            <Button variant="secondary" block={false} onClick={() => setSelected(DEFAULT)}>
-              기본 이미지로 변경
-            </Button>
-            <Button onClick={close}>저장</Button>
-          </div>
         </>
       )}
+      footer={(close) => (
+        <>
+          <Button variant="secondary" block={false} onClick={() => setSelected(DEFAULT)}>
+            기본 이미지로 변경
+          </Button>
+          <Button onClick={close}>저장</Button>
+        </>
+      )}
+    >
+      <div className="s16-preview">
+        <div className="row">
+          <Icon name="money-candle" className="s16-candle" />
+          <span className="ring">
+            <Avatar c={current} size={128} />
+          </span>
+          <Icon name="money-candle" className="s16-candle" />
+        </div>
+        <p className="t-heading-s c-strong">{current.name}</p>
+      </div>
+
+      <div className="s16-picker">
+        <div className="ds-row">
+          <p className="t-heading-s c-strong" style={{ flex: 1 }}>
+            캐릭터 고르기
+          </p>
+          <span className="t-label-xs-md c-alt">{CHARACTERS.length}종</span>
+        </div>
+        <div className="grid" role="radiogroup" aria-label="캐릭터">
+          {CHARACTERS.map((c) => {
+            const on = c.key === selected;
+            return (
+              <button key={c.key} type="button" role="radio" aria-checked={on} className={`option${on ? " on" : ""}`} onClick={() => setSelected(c.key)}>
+                <span className="ring">
+                  <Avatar c={c} size={64} />
+                  {on && (
+                    <span className="badge">
+                      <img src={checkWhite} width={18} height={18} alt="" />
+                    </span>
+                  )}
+                </span>
+                <span className={on ? "t-label-xs-md c-strong name-on" : "t-label-xs-md c-alt"}>{c.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </BottomSheet>
   );
 }

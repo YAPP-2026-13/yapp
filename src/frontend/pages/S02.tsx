@@ -58,8 +58,12 @@ export default function S02() {
   };
 
   return (
-    <BottomSheet label="필터" className="s02-sheet" backdrop={from === "workers" ? <S01B /> : from === "shifts" ? <S01L /> : <S01 />} onClosed={() => router.history.back()}>
-      {(close) => (
+    <BottomSheet
+      label="필터"
+      className="s02-sheet"
+      backdrop={from === "workers" ? <S01B /> : from === "shifts" ? <S01L /> : <S01 />}
+      onClosed={() => router.history.back()}
+      header={(close) => (
         <>
           <div className="s02-handle" />
           <div className="s02-title">
@@ -68,69 +72,70 @@ export default function S02() {
               <img src={cancelIcon} width={24} height={24} alt="" />
             </button>
           </div>
-
-          <Input label="지역" placeholder="성수동, 화양동 외 1곳 (3km 이내)" />
-
-          <Field label="근무 시간 (12/25)">
-            <ChipGroup options={TIMES} value={time} onChange={setTime} />
-            <RangeSlider
-              min={6}
-              max={24}
-              step={1}
-              value={hours}
-              onChange={setHours}
-              label={`${hh(hours[0])} – ${hh(hours[1])}`}
-              hint={`${hours[1] - hours[0]}시간`}
-              minLabel="06:00"
-              maxLabel="24:00"
-            />
-          </Field>
-
-          <Field label="업종">
-            <MultiChipGroup options={CATEGORIES} value={categories} onChange={setCategories} />
-          </Field>
-
-          <Field label="보상">
-            <RangeSlider
-              min={30000}
-              max={150000}
-              step={5000}
-              value={pay}
-              onChange={setPay}
-              label={`${won(pay[0])} – ${won(pay[1])}원`}
-              hint="기본 급여"
-              minLabel="30,000원"
-              maxLabel="150,000원+"
-            />
-            <Input
-              label="총 보상 최소"
-              placeholder="90,000"
-              suffix="원 이상"
-              inputMode="numeric"
-              value={minTotal}
-              onChange={(e) => setMinTotal(e.target.value)}
-            />
-            <ToggleRow key={`extra-${resetKey}`} label="추가 보상 있는 대타만" defaultOn />
-          </Field>
-
-          <Field label="경력">
-            <ChipGroup options={CAREERS} value={career} onChange={setCareer} />
-          </Field>
-
-          <ToggleRow key={`urgent-${resetKey}`} label="긴급 요청만 보기" description="바로 근무 가능한 요청" defaultOn />
-
-          <Field label="정렬">
-            <ChipGroup options={SORTS} value={sort} onChange={setSort} />
-          </Field>
-
-          <div className="s02-actions">
-            <Button variant="secondary" block={false} className="s02-reset" onClick={reset}>
-              초기화
-            </Button>
-            <Button onClick={close}>대타 128건 보기</Button>
-          </div>
         </>
       )}
+      footer={(close) => (
+        <>
+          <Button variant="secondary" block={false} className="s02-reset" onClick={reset}>
+            초기화
+          </Button>
+          <Button onClick={close}>대타 128건 보기</Button>
+        </>
+      )}
+    >
+      <Input label="지역" placeholder="성수동, 화양동 외 1곳 (3km 이내)" />
+
+      <Field label="근무 시간 (12/25)">
+        <ChipGroup options={TIMES} value={time} onChange={setTime} />
+        <RangeSlider
+          min={6}
+          max={24}
+          step={1}
+          value={hours}
+          onChange={setHours}
+          label={`${hh(hours[0])} – ${hh(hours[1])}`}
+          hint={`${hours[1] - hours[0]}시간`}
+          minLabel="06:00"
+          maxLabel="24:00"
+        />
+      </Field>
+
+      <Field label="업종">
+        <MultiChipGroup options={CATEGORIES} value={categories} onChange={setCategories} />
+      </Field>
+
+      <Field label="보상">
+        <RangeSlider
+          min={30000}
+          max={150000}
+          step={5000}
+          value={pay}
+          onChange={setPay}
+          label={`${won(pay[0])} – ${won(pay[1])}원`}
+          hint="기본 급여"
+          minLabel="30,000원"
+          maxLabel="150,000원+"
+        />
+        <Input
+          label="총 보상 최소"
+          placeholder="90,000"
+          suffix="원 이상"
+          inputMode="numeric"
+          value={minTotal}
+          onChange={(e) => setMinTotal(e.target.value)}
+        />
+        <ToggleRow key={`extra-${resetKey}`} label="추가 보상 있는 대타만" defaultOn />
+      </Field>
+
+      <Field label="경력">
+        <ChipGroup options={CAREERS} value={career} onChange={setCareer} />
+      </Field>
+
+      <ToggleRow key={`urgent-${resetKey}`} label="긴급 요청만 보기" description="바로 근무 가능한 요청" defaultOn />
+
+      <Field label="정렬">
+        <ChipGroup options={SORTS} value={sort} onChange={setSort} />
+      </Field>
     </BottomSheet>
   );
 }

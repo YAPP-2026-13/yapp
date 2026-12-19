@@ -21,7 +21,8 @@ import locationFilled from "../assets/icons/location-filled.svg";
 import lock from "../assets/icons/lock.svg";
 import lockFilled from "../assets/icons/lock-filled.svg";
 import moneyCandle from "../assets/icons/money-candle.svg";
-import notch from "../assets/icons/notch.svg";
+import notchBottom from "../assets/icons/notch-bottom.svg";
+import notchTop from "../assets/icons/notch-top.svg";
 import trendUp from "../assets/icons/trend-up.svg";
 import tune from "../assets/icons/tune.svg";
 import wallet from "../assets/icons/wallet.svg";
@@ -49,7 +50,8 @@ export const icons = {
   lock,
   "lock-filled": lockFilled,
   "money-candle": moneyCandle,
-  notch,
+  "notch-bottom": notchBottom,
+  "notch-top": notchTop,
   "trend-up": trendUp,
   tune,
   wallet,

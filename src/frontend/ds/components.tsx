@@ -278,7 +278,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   );
 }
 
-/** 기본 급여 + 추가 보상 | 총 보상 — 절취선이 있는 초록 티켓 (Shift Card 안 Pay) */
+/** 기본 급여 + 추가 보상 | 총 보상 — 절취선이 있는 연한 초록 티켓 (Shift Card 안 Pay) */
 export function PayBox({ base, extra, total }: { base: string; extra: string; total: string }) {
   return (
     <div className="ds-pay t-label-xs-md">
@@ -297,8 +297,8 @@ export function PayBox({ base, extra, total }: { base: string; extra: string; to
         <span className="k">총 보상</span>
         <span className="total">{total}</span>
       </div>
-      <Icon name="notch" size={12} className="notch top" />
-      <Icon name="notch" size={12} className="notch bottom" />
+      <img src={icons["notch-top"]} className="notch top" alt="" />
+      <img src={icons["notch-bottom"]} className="notch bottom" alt="" />
     </div>
   );
 }
@@ -349,11 +349,11 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
     </>
   );
   return to ? (
-    <Link to={to} className="ds-card">
+    <Link to={to} className="ds-card ds-shift">
       {inner}
     </Link>
   ) : (
-    <div className="ds-card">{inner}</div>
+    <div className="ds-card ds-shift">{inner}</div>
   );
 }
 
