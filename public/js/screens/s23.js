@@ -24,7 +24,7 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
-function renderGaugeSvg(value, label, subColor = '#e8b04b') {
+function renderGaugeSvg(value, label, subColor = 'var(--gold)') {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
   const r = 42;
   const cx = 56;
@@ -34,11 +34,11 @@ function renderGaugeSvg(value, label, subColor = '#e8b04b') {
   const dy = (cy - r * Math.sin(rad)).toFixed(1);
   return `
     <svg viewBox="0 0 112 66" style="width:100%;max-width:128px;height:auto;display:block;" role="img" aria-label="${esc(label)} ${v}">
-      <path d="M 14 54 A 42 42 0 0 1 39 15.6" fill="none" stroke="#d7263d" stroke-width="6.5" stroke-linecap="round" />
-      <path d="M 44 13.7 A 42 42 0 0 1 68 13.7" fill="none" stroke="#e8b04b" stroke-width="6.5" stroke-linecap="round" />
-      <path d="M 73 15.6 A 42 42 0 0 1 98 54" fill="none" stroke="#2fbf71" stroke-width="6.5" stroke-linecap="round" />
-      <circle cx="${dx}" cy="${dy}" r="5.2" fill="#f6f8f5" stroke="#0e1a14" stroke-width="2" />
-      <text x="${cx}" y="44" text-anchor="middle" fill="#f6f8f5" font-size="20" font-weight="800" font-variant-numeric="tabular-nums">${v}</text>
+      <path d="M 14 54 A 42 42 0 0 1 39 15.6" fill="none" stroke="var(--red)" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M 44 13.7 A 42 42 0 0 1 68 13.7" fill="none" stroke="var(--gold)" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M 73 15.6 A 42 42 0 0 1 98 54" fill="none" stroke="var(--green)" stroke-width="6.5" stroke-linecap="round" />
+      <circle cx="${dx}" cy="${dy}" r="5.2" fill="var(--text)" stroke="var(--bg)" stroke-width="2" />
+      <text x="${cx}" y="44" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="800" font-variant-numeric="tabular-nums">${v}</text>
       <text x="${cx}" y="58" text-anchor="middle" fill="${subColor}" font-size="9.5" font-weight="700">${esc(label)}</text>
     </svg>
   `;
@@ -112,7 +112,7 @@ export default function render(root) {
             <span>🎄 ${esc(shopName)}</span>
             <span class="ag-chip sm ${openEmergencies > 0 ? 'red' : 'amber'}" style="padding:1px 6px;font-size:10px;">${openEmergencies > 0 ? `긴급 ${openEmergencies}` : '12/25 운영'}</span>
           </div>
-          <div class="ag-w-hero-val" style="color:#f6f8f5;">${won(642000)}</div>
+          <div class="ag-w-hero-val" style="color:var(--text);">${won(642000)}</div>
           <div class="ag-w-hero-delta">
             예상 총 인건비 · <span class="gold">대기보상 ${won(75000)} 포함</span>
           </div>
@@ -150,7 +150,7 @@ export default function render(root) {
             <span class="chev">›</span>
           </div>
           <div class="ag-w-gauge-wrap">
-            ${renderGaugeSvg(fillScore, '피크 부족', '#e8b04b')}
+            ${renderGaugeSvg(fillScore, '피크 부족', 'var(--gold)')}
           </div>
           <div class="ag-w-gauge-meta">
             <span>확정 <strong style="color:#eaecef;">6/8명</strong></span>
@@ -167,7 +167,7 @@ export default function render(root) {
             <div class="ag-w-tile-val">${contractedCount}명 <span style="font-size:12px;color:#707a8a;">계약</span></div>
             <div class="ag-w-tile-sub up">▲ 승인 평균 11분 (${Math.max(1, requests.length)}건)</div>
           </div>
-          ${renderSparklineSvg([1, 2, 2, 3, 4, 4, 5, 6], '#2fbf71')}
+          ${renderSparklineSvg([1, 2, 2, 3, 4, 4, 5, 6], 'var(--green)')}
         </div>
       </div>
 
@@ -189,9 +189,9 @@ export default function render(root) {
             .join('')}
         </div>
         <div class="ag-legend">
-          <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#2ebd85;"></span>충원 완료</span>
-          <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#e8b04b;"></span>대기 보강</span>
-          <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#e5484d;"></span>부족(긴급)</span>
+          <span class="ag-legend-item"><span class="ag-legend-dot" style="background:var(--green);"></span>충원 완료</span>
+          <span class="ag-legend-item"><span class="ag-legend-dot" style="background:var(--gold);"></span>대기 보강</span>
+          <span class="ag-legend-item"><span class="ag-legend-dot" style="background:var(--red);"></span>부족(긴급)</span>
         </div>
       </section>
 

@@ -357,7 +357,7 @@ function renderChartSvg(candles, mode, selectedIdx) {
   `;
 }
 
-function renderGaugeSvg(value, label, subColor = '#e8b04b') {
+function renderGaugeSvg(value, label, subColor = 'var(--gold)') {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
   const r = 42;
   const cx = 56;
@@ -368,11 +368,11 @@ function renderGaugeSvg(value, label, subColor = '#e8b04b') {
   const dy = (cy - r * Math.sin(rad)).toFixed(1);
   return `
     <svg viewBox="0 0 112 66" style="width:100%;max-width:128px;height:auto;display:block;" role="img" aria-label="${esc(label)} ${v}">
-      <path d="M 14 54 A 42 42 0 0 1 39 15.6" fill="none" stroke="#d7263d" stroke-width="6.5" stroke-linecap="round" />
-      <path d="M 44 13.7 A 42 42 0 0 1 68 13.7" fill="none" stroke="#e8b04b" stroke-width="6.5" stroke-linecap="round" />
-      <path d="M 73 15.6 A 42 42 0 0 1 98 54" fill="none" stroke="#2fbf71" stroke-width="6.5" stroke-linecap="round" />
-      <circle cx="${dx}" cy="${dy}" r="5.2" fill="#f6f8f5" stroke="#0e1a14" stroke-width="2" />
-      <text x="${cx}" y="44" text-anchor="middle" fill="#f6f8f5" font-size="20" font-weight="800" font-variant-numeric="tabular-nums">${v}</text>
+      <path d="M 14 54 A 42 42 0 0 1 39 15.6" fill="none" stroke="var(--red)" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M 44 13.7 A 42 42 0 0 1 68 13.7" fill="none" stroke="var(--gold)" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M 73 15.6 A 42 42 0 0 1 98 54" fill="none" stroke="var(--green)" stroke-width="6.5" stroke-linecap="round" />
+      <circle cx="${dx}" cy="${dy}" r="5.2" fill="var(--text)" stroke="var(--bg)" stroke-width="2" />
+      <text x="${cx}" y="44" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="800" font-variant-numeric="tabular-nums">${v}</text>
       <text x="${cx}" y="58" text-anchor="middle" fill="${subColor}" font-size="9.5" font-weight="700">${esc(label)}</text>
     </svg>
   `;
@@ -438,7 +438,7 @@ export default function render(root) {
     const heroEarnings = 186000 + myStandbyBonus + m.lastExtra;
     const gaugeScore = Math.min(96, Math.max(24, Math.round(58 + m.changePct * 0.9)));
     const gaugeLabel = gaugeScore >= 70 ? '수요 높음' : gaugeScore >= 45 ? '균형' : '여유';
-    const gaugeColor = gaugeScore >= 70 ? '#2fbf71' : gaugeScore >= 45 ? '#e8b04b' : '#d7263d';
+    const gaugeColor = gaugeScore >= 70 ? 'var(--green)' : gaugeScore >= 45 ? 'var(--gold)' : 'var(--red)';
 
     const listMarkets = markets.slice().sort((a, b) => {
       if (listTab === 'gainers') return b.changePct - a.changePct;
@@ -451,7 +451,7 @@ export default function render(root) {
         <div class="ag-w-hero">
           <div style="min-width:0;">
             <div class="ag-w-hero-label">🎄 내 크리스마스 예상 수익</div>
-            <div class="ag-w-hero-val" style="color:#f6f8f5;">${won(heroEarnings)}</div>
+            <div class="ag-w-hero-val" style="color:var(--text);">${won(heroEarnings)}</div>
             <div class="ag-w-hero-delta">
               오늘 추가보상 <span class="up">+${won(m.lastExtra)} (+${Math.max(0, m.changePct).toFixed(1)}%)</span>
               · <span class="gold">모의</span>
@@ -511,7 +511,7 @@ export default function render(root) {
             </div>
             ${renderSparklineSvg(
               m.candles.map((c) => c.c),
-              isUp ? '#2fbf71' : '#d7263d',
+              isUp ? 'var(--green)' : 'var(--red)',
               `agSpark-${m.id}`
             )}
           </div>
@@ -569,7 +569,7 @@ export default function render(root) {
             </div>
             <div style="text-align:right;">
               <div style="font-size:10px;color:#a1a7b3;">현재 제안가 평균</div>
-              <div class="ag-num" style="font-size:15px;font-weight:800;color:#e8b04b;">${won(m.basePay + midAskAvg)}</div>
+              <div class="ag-num" style="font-size:15px;font-weight:800;color:var(--gold);">${won(m.basePay + midAskAvg)}</div>
               <div style="font-size:10px;color:#707a8a;">거래가와 별도 집계</div>
             </div>
           </div>
@@ -601,14 +601,14 @@ export default function render(root) {
               <button type="button" class="ag-ex-mini-tab ${chartMode === 'line' ? 'active' : ''}" data-chart="line">선</button>
             </div>
             <div class="ag-legend" style="gap:8px;font-size:10px;">
-              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#2ebd85;"></span>거래가 평균</span>
-              <span class="ag-legend-item"><span style="width:10px;border-top:2px dotted #e8b04b;display:inline-block;"></span>제안가 평균</span>
+              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:var(--green);"></span>거래가 평균</span>
+              <span class="ag-legend-item"><span style="width:10px;border-top:2px dotted var(--gold);display:inline-block;"></span>제안가 평균</span>
             </div>
           </div>
 
           <div class="ag-ex-chart-info">
             <span><strong>${esc(activeCandle.t)}</strong> · 시 ${shortWon(activeCandle.o)} / 고 ${shortWon(activeCandle.h)} / 저 ${shortWon(activeCandle.l)} / 종 ${shortWon(activeCandle.c)}</span>
-            <span style="color:#e8b04b;">제안 ${shortWon(activeCandle.askAvg)}</span>
+            <span style="color:var(--gold);">제안 ${shortWon(activeCandle.askAvg)}</span>
           </div>
 
           ${renderChartSvg(m.candles, chartMode, cIdx)}

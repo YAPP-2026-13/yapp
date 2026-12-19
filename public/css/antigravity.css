@@ -25,15 +25,15 @@
   --ag-blue-soft: rgba(95, 168, 160, 0.16);
   --ag-radius: var(--radius, 20px);
   --ag-radius-sm: var(--radius-sm, 12px);
-  --ag-blur: var(--blur, 20px);
+  --ag-blur: var(--blur, blur(24px) saturate(180%));
   --ag-font: var(--font, -apple-system, BlinkMacSystemFont, 'Pretendard Variable', 'Pretendard', system-ui, sans-serif);
-  --ag-shadow: 0 6px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --ag-shadow: var(--shadow, 0 6px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05));
 
   position: relative;
   overflow: hidden;
   font-family: var(--ag-font);
   color: var(--ag-text);
-  background: radial-gradient(ellipse at top, #132c20 0%, var(--ag-bg) 56%);
+  background: radial-gradient(ellipse at top, var(--card) 0%, var(--bg) 56%);
   padding: 14px 12px 104px;
   display: flex;
   flex-direction: column;
@@ -299,8 +299,8 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  background: rgba(10, 21, 16, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--bg-deep) 78%, transparent);
+  border: 1px solid var(--separator, rgba(255, 255, 255, 0.07));
   border-radius: 12px;
   padding: 3px;
   gap: 2px;
@@ -818,7 +818,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d7263d 0%, #8f1628 100%);
+  background: linear-gradient(135deg, var(--red) 0%, color-mix(in srgb, var(--red) 62%, black) 100%);
   color: #fff;
   font-size: 15px;
   font-weight: 800;
@@ -829,7 +829,7 @@
 }
 
 .ag-avatar.green {
-  background: linear-gradient(135deg, #2fbf71 0%, #196b42 100%);
+  background: linear-gradient(135deg, var(--green) 0%, color-mix(in srgb, var(--green) 58%, black) 100%);
 }
 
 .ag-avatar.lg {
@@ -1081,8 +1081,8 @@
 }
 
 .ag-ex-ticker-card {
-  background: linear-gradient(165deg, rgba(27, 49, 38, 0.92) 0%, rgba(18, 35, 27, 0.94) 100%);
-  border: 1px solid rgba(232, 176, 75, 0.2);
+  background: linear-gradient(165deg, var(--card-2) 0%, var(--surface) 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
   border-radius: var(--ag-radius);
   padding: 16px;
   display: flex;
@@ -1136,8 +1136,8 @@
 }
 
 .ag-ex-chart-card {
-  background: rgba(19, 35, 27, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--separator, rgba(255, 255, 255, 0.07));
   border-radius: var(--ag-radius);
   padding: 14px;
   display: flex;
@@ -1200,8 +1200,8 @@
 
 /* Order Book */
 .ag-ex-ob-card {
-  background: rgba(19, 35, 27, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--separator, rgba(255, 255, 255, 0.07));
   border-radius: var(--ag-radius);
   padding: 14px;
   display: flex;
@@ -1322,10 +1322,10 @@
   width: 100%;
   max-width: 430px;
   padding: 10px 14px 10px;
-  background: rgba(14, 26, 20, 0.72);
-  backdrop-filter: saturate(180%) blur(var(--ag-blur));
-  -webkit-backdrop-filter: saturate(180%) blur(var(--ag-blur));
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bar-bg, color-mix(in srgb, var(--bg) 72%, transparent));
+  backdrop-filter: var(--ag-blur);
+  -webkit-backdrop-filter: var(--ag-blur);
+  border-top: 1px solid var(--separator, rgba(255, 255, 255, 0.08));
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
@@ -1340,7 +1340,7 @@
   font-family: inherit;
   font-size: 15px;
   font-weight: 800;
-  color: #f6f8f5;
+  color: var(--text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -1662,10 +1662,10 @@
   text-align: center;
 }
 
-.ag-w-pill.green { background: var(--green, #2fbf71); color: #072213; }
-.ag-w-pill.red { background: var(--red, #d7263d); color: #f6f8f5; }
-.ag-w-pill.gold { background: var(--gold, #e8b04b); color: #241905; }
-.ag-w-pill.muted { background: #264034; color: #c7d6cc; }
+.ag-w-pill.green { background: var(--green); color: var(--bg-deep); }
+.ag-w-pill.red { background: var(--red); color: var(--text); }
+.ag-w-pill.gold { background: var(--gold); color: var(--bg-deep); }
+.ag-w-pill.muted { background: var(--card-2); color: var(--muted); }
 
 .ag-w-tabs {
   display: flex;
@@ -1753,7 +1753,7 @@
 }
 
 .ag-ai-card-inner {
-  background: linear-gradient(160deg, #1b2f25 0%, #14231c 100%);
+  background: linear-gradient(160deg, var(--card-2) 0%, var(--surface) 100%);
   border-radius: 14.5px;
   padding: 12px 13px;
   display: flex;
