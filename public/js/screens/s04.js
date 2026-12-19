@@ -1,14 +1,21 @@
 // S04 대타 등록: 근무 정보 작성, 최저임금(10,320원) 미만 막기 (Claude)
 import { store, MIN_WAGE, CATEGORIES, workHours } from '../store.js';
-import { h, won, nav, toast } from '../ui.js';
+import { h, won, nav, toast, loadAi } from '../ui.js';
 
 export const title = '대타 등록';
+
+// AI 한 줄 공고 결과를 다음 그리기에 채워 넣기 위한 임시값
+let prefill = null;
+let aiLine = '';
 
 export default function render(root) {
   const d = {
     shop: '', address: '', category: '카페', date: '2026-12-25', start: '18:00', end: '22:00', breakMin: 30,
     tasks: '', needExp: '', basePay: 75000, extraPay: 20000, negotiable: true, deadline: '2026-12-24T18:00', notes: '',
+    ...(prefill || {}),
   };
+  const fromAi = !!prefill;
+  prefill = null;
 
   const submit = h('button', { class: 'btn btn-primary btn-block', onclick: onSubmit }, '대타 요청 올리기');
   const calc = h('div', { class: 'card', style: 'background:var(--surface)' });
@@ -34,8 +41,53 @@ export default function render(root) {
     });
   const field = (label, el, req = true) => h('label', { class: 'field' }, h('span', { class: 'label' }, label, req ? h('span', { class: 'req' }, '*') : null), el);
 
+  // ✨ AI 자리 (ai.js가 없으면 비어 있음)
+  const aiDraftBox = h('div');
+  const aiExtraBox = h('div');
+  const extraInput = inp('extraPay', { type: 'number', min: 0, step: 5000 });
+  loadAi().then((ai) => {
+    if (!ai || !root.isConnected) return;
+    const line = h('input', { class: 'input', value: aiLine, placeholder: '예: 24일 6시~10시 마포 카페 마감 대타 시급 12000', oninput: (e) => (aiLine = e.target.value) });
+    const go = h('button', { class: 'btn btn-sm btn-primary', onclick: async () => {
+      if (!aiLine.trim()) return toast('한 줄로 근무를 적어 주세요', 'error');
+      go.disabled = true; go.textContent = '작성 중…';
+      try {
+        const r = await ai.draftPost(aiLine.trim());
+        const keep = ['shop', 'address', 'category', 'date', 'start', 'end', 'breakMin', 'tasks', 'basePay', 'extraPay', 'notes'];
+        prefill = Object.fromEntries(keep.filter((k) => r[k] !== undefined && r[k] !== '').map((k) => [k, ['breakMin', 'basePay', 'extraPay'].includes(k) ? Number(r[k]) || 0 : r[k]]));
+        toast(`✨ 공고를 채웠어요 · ${r.source || 'AI'}`, 'success');
+        root.innerHTML = '';
+        render(root);
+      } catch (e) {
+        toast('AI 작성에 실패했어요', 'error');
+        go.disabled = false; go.textContent = '작성';
+      }
+    } }, '작성');
+    aiDraftBox.append(h('div', { class: 'card card-accent' },
+      h('div', { class: 'label' }, '✨ AI로 한 줄 공고 작성'),
+      h('div', { class: 'row gap mt-sm' }, line, go),
+      h('div', { class: 'tiny faint mt-sm' }, fromAi ? '✓ AI가 아래 칸을 채웠어요. 확인하고 고쳐 주세요 · AI 추천(시뮬레이션)' : '한 줄을 쓰면 아래 칸을 채워 줘요 · AI 추천(시뮬레이션)'),
+    ));
+    const sug = h('button', { class: 'btn btn-sm btn-demo', onclick: async () => {
+      sug.disabled = true; sug.textContent = '계산 중…';
+      try {
+        const r = await ai.suggestExtra({ ...d, task: d.tasks });
+        aiExtraBox.innerHTML = '';
+        aiExtraBox.append(h('div', { class: 'card', style: 'background:var(--surface)' },
+          h('div', { class: 'row between' }, h('span', null, '적정 추가 보상 ', h('b', { class: 'num' }, won(r.amount))), h('span', { class: 'pill pill-up' }, `채워질 확률 ${r.fillChance}%`)),
+          h('div', { class: 'small muted' }, `범위 ${won(r.low)} ~ ${won(r.high)} · ${r.reason}`),
+          h('div', { class: 'row between mt-sm' }, h('span', { class: 'tiny faint' }, r.source), h('button', { class: 'btn btn-sm', onclick: () => { d.extraPay = r.amount; extraInput.value = r.amount; updateCalc(); toast(`추가 보상 ${won(r.amount)} 적용`); } }, '이 금액 쓰기')),
+        ));
+      } finally {
+        sug.disabled = false; sug.textContent = '✨ 적정 추가 보상 추천';
+      }
+    } }, '✨ 적정 추가 보상 추천');
+    aiExtraBox.append(sug);
+  });
+
   root.append(
     h('div', { class: 'section-head' }, h('h2', null, '크리스마스 근무, 대신해 줄 사람 구하기'), h('p', { class: 'muted small' }, '근무 일자는 12월 25일로 자동 입력돼요.')),
+    aiDraftBox,
     h('div', { class: 'card' },
       field('사업장명', inp('shop', { placeholder: '예: 크리스마스 로스터리 카페' })),
       field('주소', inp('address', { placeholder: '예: 서울 마포구 합정동 123-4' })),
@@ -45,14 +97,15 @@ export default function render(root) {
         field('종료', inp('end', { type: 'time' })),
         field('휴게(분)', h('select', { class: 'select', onchange: (e) => { d.breakMin = Number(e.target.value); updateCalc(); } }, [0, 30, 60, 90].map((m) => h('option', { value: m, selected: m === d.breakMin }, `${m}분`)))),
       ),
-      field('업무 내용', h('textarea', { class: 'textarea', placeholder: '예: 음료 제조, 포스 결제, 마감 청소', oninput: (e) => (d.tasks = e.target.value) })),
+      field('업무 내용', h('textarea', { class: 'textarea', placeholder: '예: 음료 제조, 포스 결제, 마감 청소', oninput: (e) => (d.tasks = e.target.value) }, d.tasks)),
       field('필요 경험', inp('needExp', { placeholder: '예: 카페 경력 3개월 이상 / 무관' })),
     ),
     h('div', { class: 'card' },
       h('div', { class: 'grid-2' },
         field('기본 급여 (사업주 지급)', inp('basePay', { type: 'number', min: 0, step: 1000 })),
-        field('추가 보상 (내가 지급)', inp('extraPay', { type: 'number', min: 0, step: 5000 }), false),
+        field('추가 보상 (내가 지급)', extraInput, false),
       ),
+      aiExtraBox,
       h('div', { class: 'field' },
         h('span', { class: 'label' }, '보상 협상', h('span', { class: 'req' }, '*')),
         h('div', { class: 'btn-row' },

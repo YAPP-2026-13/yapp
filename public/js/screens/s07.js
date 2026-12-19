@@ -1,6 +1,6 @@
 // S07 지원자 목록: 경력·추가 보상·총보상·승인 상태 비교 (Claude)
 import { store, totalOf, workerOf, dealStage, stageLabel, nowIso } from '../store.js';
-import { h, won, nav, toast } from '../ui.js';
+import { h, won, nav, toast, loadAi } from '../ui.js';
 
 export const title = '지원자 목록';
 
@@ -17,6 +17,21 @@ const SORTS = [
   ['approval', '승인 먼저'],
 ];
 let sortKey = 'total';
+const matchCache = new Map(); // 지원서 id → matchScore 결과
+
+// ✨ AI 매칭 점수 배지 (ai.js 없으면 빈 칸)
+function matchSlot(r, a, w) {
+  const slot = h('div', { class: 'row gap-sm mt-sm small' });
+  const fill = (m) => {
+    slot.innerHTML = '';
+    const cls = m.score >= 80 ? 'pill-up' : m.score >= 60 ? 'pill-gold' : 'pill-down';
+    slot.append(h('span', { class: `pill ${cls}` }, `✨ 매칭 ${m.score}`), h('span', { class: 'muted', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, (m.reasons || [])[0] || m.source || ''));
+  };
+  const key = `${a.id}:${a.proposedExtra}`;
+  if (matchCache.has(key)) fill(matchCache.get(key));
+  else loadAi().then((ai) => ai && ai.matchScore(r, w)).then((m) => { if (m) { matchCache.set(key, m); fill(m); } }).catch(() => {});
+  return slot;
+}
 
 export default function render(root, params) {
   const st = store.get();
@@ -67,9 +82,11 @@ export default function render(root, params) {
             h('div', null, h('div', { class: 'stat-label' }, '추가 보상'), h('div', { class: 'num red' }, won(a.proposedExtra))),
             h('div', null, h('div', { class: 'stat-label' }, '총보상'), h('div', { class: 'num' }, won(totalOf(r, a.proposedExtra)))),
           ),
+          matchSlot(r, a, w),
           a.message ? h('div', { class: 'small muted mt-sm' }, `“${a.message}”`) : null,
         ),
       )),
+      h('div', { class: 'tiny faint mt-sm' }, '✨ 매칭 점수: AI 추천(시뮬레이션) · 업종·거리·시간·희망 시급·경력 기준'),
     );
   }
 

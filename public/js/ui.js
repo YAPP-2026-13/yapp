@@ -110,3 +110,15 @@ export function groupList(items, groupTitle) {
   const box = h('div', { class: 'group' }, rows);
   return groupTitle ? h('div', null, h('div', { class: 'group-title' }, groupTitle), box) : box;
 }
+
+// AI 모듈(ai.js, Antigravity 소유)을 안전하게 불러온다. 없거나 깨졌으면 null → 버튼을 숨긴다.
+let aiPromise = null;
+export function loadAi() {
+  if (!aiPromise) {
+    aiPromise = import('./ai.js').then(
+      (m) => (m && m.ai && typeof m.ai.draftPost === 'function' ? m.ai : null),
+      (e) => { console.warn('[ui] ai.js 없음 — AI 버튼 숨김', e?.message || e); return null; },
+    );
+  }
+  return aiPromise;
+}

@@ -23,6 +23,18 @@ app.get(['/css/codex.css', '/css/antigravity.css'], (req, res) => {
 
 app.use(express.static(PUBLIC));
 
+// AI 자리 (나중에 API 키 연결). 지금은 public/js/ai.js가 규칙 기반 흉내로 답한다.
+// ANTHROPIC_API_KEY가 없으면 501. 키가 있어도 아직 구현 전이라 501.
+const AI_FUNCS = new Set(['draftPost', 'suggestExtra', 'matchScore', 'suggestStandby']);
+app.post('/api/ai/:fn', express.json({ limit: '64kb' }), (req, res) => {
+  const { fn } = req.params;
+  if (!AI_FUNCS.has(fn)) return res.status(404).json({ error: 'unknown_ai_function', fn });
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return res.status(501).json({ error: 'ai_not_configured', fn, message: 'ANTHROPIC_API_KEY가 없어 AI API를 쓸 수 없어요. 지금은 시뮬레이션(ai.mode = "mock")을 쓰세요.' });
+  }
+  return res.status(501).json({ error: 'ai_not_implemented', fn, message: 'AI API 연결은 아직 구현 전이에요.' });
+});
+
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 app.listen(PORT, () => {

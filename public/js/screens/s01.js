@@ -1,6 +1,6 @@
 // S01 홈: 대타 목록 · 근무 가능 인력 · 긴급 요청, 정렬 (Claude)
 import { store, hourlyOf, totalOf, workHours, dealStage, stageLabel, myWorkerIds } from '../store.js';
-import { h, won, nav, fmtDateTime } from '../ui.js';
+import { h, won, nav, fmtDateTime, loadAi } from '../ui.js';
 
 export const title = '홈';
 
@@ -83,6 +83,7 @@ export default function render(root) {
         gauge(index),
         h('div', { class: 'tiny faint', style: 'text-align:center' }, `구인 ${demand} · 가능 인력 ${supply} · ${index >= 50 ? '일손 부족' : '여유'}`),
       ),
+      aiComment(open),
     ),
     h('div', { class: 'tabs-line' },
       [['requests', `대타 목록 ${open.length}`], ['workers', `근무 가능 인력 ${st.workers.filter((w) => w.public).length}`], ['emergencies', `긴급 요청 ${st.emergencies.length}`]].map(([k, label]) =>
@@ -208,5 +209,26 @@ function gauge(value) {
     <path d="M10 52 A40 40 0 0 1 90 52" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${value} 100"/>
     <text x="50" y="50" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)">${value}</text>
   </svg>`;
+  return box;
+}
+
+// ✨ AI 시세 코멘트 위젯 (ai.js 없으면 숨김). 가장 높은 총보상 요청을 기준으로 적정 추가 보상을 말한다.
+let commentCache = null;
+function aiComment(open) {
+  const top = [...open].sort((a, b) => totalOf(b) - totalOf(a))[0];
+  const box = h('div', { class: 'widget orn', dataset: { orn: '✨' }, style: 'grid-column:1 / -1;min-height:0;display:none' });
+  if (!top) return box;
+  const key = `${top.id}:${top.extraPay}`;
+  const fill = (r) => {
+    box.style.display = '';
+    box.innerHTML = '';
+    box.append(
+      h('div', { class: 'widget-title' }, '✨ AI 시세 코멘트'),
+      h('div', { class: 'small mt-sm' }, `${top.shop} 같은 ${top.category} 근무는 추가 보상 `, h('b', { class: 'num' }, won(r.amount)), ` 정도가 적정해요 (${won(r.low)}~${won(r.high)}).`),
+      h('div', { class: 'row between mt-sm' }, h('span', { class: 'tiny faint' }, `${r.reason} · ${r.source}`), h('span', { class: 'pill pill-up' }, `채움 ${r.fillChance}%`)),
+    );
+  };
+  if (commentCache?.key === key) fill(commentCache.r);
+  else loadAi().then((ai) => ai && ai.suggestExtra(top)).then((r) => { if (r) { commentCache = { key, r }; fill(r); } }).catch(() => {});
   return box;
 }
