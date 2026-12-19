@@ -48,3 +48,6 @@
   .lnd-snow span { animation: none; display: none; }
   .lnd-art .c, .lnd-hero, .lnd-values li, .lnd-cta { animation: none; }
 }
+
+/* 랜딩은 휴대폰 틀이 아닌 전체 화면이라 데스크톱 body 위아래 여백을 뺀다 */
+body:has(.lnd) { padding: 0; }
