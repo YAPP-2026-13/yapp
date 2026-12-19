@@ -196,6 +196,7 @@ a { color: inherit; }
 .ticker::-webkit-scrollbar { display: none; }
 .tick { flex: 0 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; }
 .tick b { font-variant-numeric: tabular-nums; }
+.tick-link { color: var(--text); border-color: rgba(229, 72, 77, 0.55); cursor: pointer; }
 
 /* 진행 단계 */
 .steps { display: flex; flex-direction: column; gap: 0; margin: 4px 0; }

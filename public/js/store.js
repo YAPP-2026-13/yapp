@@ -84,6 +84,19 @@ export function dealStage(req, state = store.get()) {
   return order[Math.max(a, b)] || 'recruiting';
 }
 
+// 내 근무자 id들 (Codex S06은 me.workerId 또는 me.id로 지원을 만든다)
+export function myWorkerIds(state = store.get()) {
+  return [state.me.id, state.me.workerId].filter(Boolean);
+}
+
+// 지원서의 workerId로 근무자 찾기. 없으면 me 또는 이름 없는 근무자로 대신한다.
+export function workerOf(id, state = store.get()) {
+  const w = state.workers.find((x) => x.id === id || x.userId === id);
+  if (w) return w;
+  if (myWorkerIds(state).includes(id)) return { ...state.me, id, categories: state.me.categories || [], certs: state.me.certs || [] };
+  return { id, name: '이름 없는 근무자', region: '-', categories: [], certs: [], expYears: 0, trust: 0 };
+}
+
 export function stageLabel(key) {
   return DEAL_STEPS.find((s) => s.key === key)?.label || DEAL_END[key] || key;
 }
@@ -134,7 +147,7 @@ function seed() {
         category: '행사', date: '2026-12-25', start: '13:00', end: '21:00', breakMin: 60,
         tasks: '입장 안내, 굿즈 판매', needExp: '행사 스태프 경험',
         basePay: 91000, extraPay: 25000, negotiable: true, deadline: '2026-12-22T20:00',
-        notes: '유니폼 제공', status: 'recruiting', ownerToken: 'own-r4',
+        notes: '유니폼 제공', urgent: true, status: 'recruiting', ownerToken: 'own-r4',
         requesterId: 'u3', requesterName: '최하준', createdAt: '2026-12-18T14:00',
       },
       {
@@ -142,7 +155,7 @@ function seed() {
         category: '편의점', date: '2026-12-25', start: '22:00', end: '06:00', breakMin: 60,
         tasks: '계산, 진열, 야간 정리', needExp: '편의점 경험 필수',
         basePay: 84000, extraPay: 40000, negotiable: true, deadline: '2026-12-24T12:00',
-        notes: '야간 근무(크리스마스 밤)', status: 'recruiting', ownerToken: 'own-r5',
+        notes: '야간 근무(크리스마스 밤)', urgent: true, status: 'recruiting', ownerToken: 'own-r5',
         requesterId: 'u4', requesterName: '정서윤', createdAt: '2026-12-18T22:00',
       },
       {
