@@ -4,6 +4,7 @@ import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/re
 import { SCREENS } from "./screens.ts";
 import Screens from "./pages/Screens.tsx";
 import { ScreenStub } from "./pages/_stub.tsx";
+import { DemoPanel } from "./DemoPanel.tsx";
 
 import L01 from "./pages/L01.tsx";
 import L02 from "./pages/L02.tsx";
@@ -39,7 +40,14 @@ const PAGES: Record<string, FC> = {
   A05, A06, A07a, A07b, A07c, A07d, C01, C02,
 };
 
-const rootRoute = createRootRoute({ component: () => <Outlet /> });
+const rootRoute = createRootRoute({
+  component: () => (
+    <>
+      <Outlet />
+      <DemoPanel />
+    </>
+  ),
+});
 
 const screenRoutes = SCREENS.map((s) =>
   createRoute({ getParentRoute: () => rootRoute, path: s.path, component: PAGES[s.id] ?? (() => <ScreenStub id={s.id} />) }),
