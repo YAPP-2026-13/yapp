@@ -38,6 +38,20 @@ describe("M01 분야·지역별 시세", () => {
     expect(stats.byCategory.find((r: any) => r.key === "음식점").changePercent).toBeNull();
     expect(stats.byRegion.map((r: any) => r.key).sort()).toEqual(["성수동", "화양동"]);
   });
+
+  test("그 전 24시간이 비면 최근 창 이전 전체 평균과 비교한다", async () => {
+    const { app, now, advance } = setup();
+    const req = client(app);
+    await req.post("/auth/signup", signupBody("mk2", "requester", "시세"));
+    await req.post("/shifts", shiftBody(now(), { basePay: 75000, extraPay: 20000, auctionDeadline: new Date(now().getTime() + 80 * H).toISOString(), confirmBy: new Date(now().getTime() + 90 * H).toISOString() })); // 카페 95,000 (60시간 전)
+    advance(60);
+    await req.post("/shifts", shiftBody(now(), { basePay: 85000, extraPay: 20000 })); // 카페 105,000 (최근 창)
+    await req.post("/shifts", shiftBody(now(), { category: "음식점", basePay: 80000, extraPay: 0 })); // 이전 표본 없음
+
+    const stats = (await req.get("/market/stats")).body.stats;
+    expect(stats.byCategory.find((r: any) => r.key === "카페").changePercent).toBe(10.5);
+    expect(stats.byCategory.find((r: any) => r.key === "음식점").changePercent).toBeNull();
+  });
 });
 
 describe("직접 제안 취소", () => {
@@ -60,6 +74,36 @@ describe("직접 제안 취소", () => {
     expect((await wrk.get("/offers")).body.offers[0].status).toBe("canceled");
     const notis = (await wrk.get("/notifications")).body.notifications;
     expect(notis.some((n: any) => n.kind === "offer.canceled")).toBe(true);
+  });
+});
+
+describe("역할을 바꾼 뒤 받은 제안", () => {
+  test("요청자로 바꿔도 받은 제안이 보이고 수락할 수 있다. 다른 사람은 못 한다", async () => {
+    const { app } = setup();
+    const req = client(app);
+    const wrk = client(app);
+    const other = client(app);
+    await req.post("/auth/signup", signupBody("rs1", "requester", "요청자"));
+    const w = (await wrk.post("/auth/signup", signupBody("rs2", "worker", "근무자"))).body.user;
+    await other.post("/auth/signup", signupBody("rs3", "worker", "남"));
+    await wrk.put("/availability/me", avail());
+    const mk = () => req.post("/offers", { workerId: w.id, storeName: "카페", date: "2026-12-25", startTime: "10:00", endTime: "18:00", basePay: 90000, extraPay: 10000 });
+    const o1 = (await mk()).body.offer;
+    const o2 = (await mk()).body.offer;
+
+    expect((await wrk.patch("/auth/me/role", { role: "requester" })).status).toBe(200);
+    const mine = (await wrk.get("/offers")).body.offers;
+    expect(mine.map((o: any) => o.id).sort()).toEqual([o1.id, o2.id].sort());
+    expect(mine.every((o: any) => o.workerId === w.id)).toBe(true);
+
+    expect((await other.post(`/offers/${o1.id}/accept`)).status).toBe(403);
+    expect((await req.post(`/offers/${o1.id}/accept`)).status).toBe(403);
+    const accepted = await wrk.post(`/offers/${o1.id}/accept`);
+    expect(accepted.status).toBe(200);
+    expect(accepted.body.offer.status).toBe("accepted");
+    expect(accepted.body.offer.dealId).toBeTruthy();
+    const rejected = await wrk.post(`/offers/${o2.id}/reject`);
+    expect(rejected.body.offer.status).toBe("rejected");
   });
 });
 

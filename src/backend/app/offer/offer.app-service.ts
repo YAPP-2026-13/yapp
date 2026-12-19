@@ -56,7 +56,7 @@ export class OfferAppService {
   }
 
   list(user: AuthUser, q: ListOffersQuery): OfferView[] {
-    const list = this.offers.listFor(user.id, user.role, q.status);
+    const list = this.offers.listFor(user.id, q.status);
     const profiles = this.users.profiles(list.flatMap((o) => [o.requesterId, o.workerId]));
     return list.map((o) => offerView(o, profiles, this.deals.ofOffer(o.id)?.id ?? null));
   }

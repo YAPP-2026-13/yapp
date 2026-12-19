@@ -137,11 +137,16 @@ export class ShiftRepository {
       where.push("s.negotiable = $negotiable");
       params.negotiable = q.negotiable === "true" ? 1 : 0;
     }
-    // 근무 시간대: [startHour, endHour) 와 겹치면 통과
+    // 근무 시간대: [startHour, endHour) 와 겹치면 통과. 하루는 원형이라
+    // 자정 넘김 근무(22–02)·자정 넘김 창(23–01)도 창을 ±24시간 옮겨 겹침을 본다.
     if (q.startHour !== undefined || q.endHour !== undefined) {
-      params.winStart = (q.startHour ?? 0) * 60;
-      params.winEnd = (q.endHour ?? 24) * 60;
-      where.push(`${START_MIN} < $winEnd AND ${END_MIN} > $winStart`);
+      const winStart = (q.startHour ?? 0) * 60;
+      let winEnd = (q.endHour ?? 24) * 60;
+      if (winEnd < winStart) winEnd += 1440;
+      params.winStart = winStart;
+      params.winEnd = winEnd;
+      const overlap = (k: number) => `(${START_MIN} < $winEnd + ${k} AND ${END_MIN} > $winStart + ${k})`;
+      where.push(`(${overlap(-1440)} OR ${overlap(0)} OR ${overlap(1440)})`);
     }
     if (q.minBase !== undefined) {
       where.push("s.base_pay >= $minBase");

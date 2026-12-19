@@ -8,7 +8,7 @@ export type MarketStats = {
   avgDealTotal: number | null;
   /** 카드 큰 숫자: 확정 평균이 있으면 그것, 없으면 모집 평균 */
   averageTotal: number | null;
-  /** 지난 24시간 확정 평균 대비 그 전 24시간의 변화율(%). 비교할 게 없으면 null */
+  /** 지난 24시간 확정 평균의 그 전 24시간 대비 변화율(%). 그 전 24시간이 비면 그 이전 전체 평균과 비교, 이전 표본이 아예 없으면 null */
   changePercent: number | null;
   dealCount: number;
   /** 최근 7시간, 시간대별 확정 거래 평균 총 보상 (없으면 null) */
@@ -21,6 +21,6 @@ export type MarketStats = {
 
 /**
  * 분야·지역 한 줄. 표본 = 확정 거래(공고 조건 기준) + 모집 중 공고.
- * changePercent = 최근 24시간 평균 vs 그 전 24시간 평균 (둘 중 하나라도 없으면 null)
+ * changePercent = 최근 24시간 평균 vs 그 전 24시간 평균 (그 전 24시간이 비면 최근 창 이전 전체 평균, 최근 표본이나 이전 표본이 아예 없으면 null)
  */
 export type MarketGroupStat = { key: string; avgTotal: number; count: number; changePercent: number | null };

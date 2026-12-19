@@ -1,5 +1,6 @@
 // S13 내 거래 — Figma 38:675
 // 역할에 맞게 모은다: 요청자 = 내 공고(/shifts?mine) · 보낸 제안(취소) · 확정 거래, 근무자 = 내 지원(/bids/me) · 받은 제안(수락·거절) · 확정 거래.
+// 역할을 바꿨어도 받은(보낸) 제안이 있으면 그 탭이 같이 나온다 (/offers 는 역할과 상관없이 둘 다 준다).
 // user:<id> 알림(제안 도착·수락·거절·취소 등)이 오면 다시 부른다. 목 모드는 Figma 탭 4개 그대로.
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -41,10 +42,12 @@ export default function S13() {
   const navigate = useNavigate();
   const { me } = useMe();
   const role = me?.role ?? "worker";
-  const tabs: TabName[] = isMock() ? [...TABS] : ROLE_TABS[role];
+  const q = useQuery(() => api.myDeals(role, me?.id ?? ""), [role, me?.id], { enabled: !!me });
+  // 역할을 바꿔도 받은(보낸) 제안이 있으면 그 탭을 같이 보여준다
+  const extra = (["받은 제안", "보낸 제안"] as const).filter((t) => !ROLE_TABS[role].includes(t) && q.data?.some((d) => d.tab === t));
+  const tabs: TabName[] = isMock() ? [...TABS] : [...ROLE_TABS[role].slice(0, -1), ...extra, ...ROLE_TABS[role].slice(-1)];
   const [picked, setTab] = useState<TabName>(tabs[0]!);
   const tab = tabs.includes(picked) ? picked : tabs[0]!; // 역할이 바뀌면 그 역할의 첫 탭
-  const q = useQuery(() => api.myDeals(role), [role, me?.id], { enabled: !!me });
   const notis = useQuery(() => api.recentNotis(), [me?.id], { enabled: !!me });
   useTopic(me ? `user:${me.id}` : null, (e) => {
     if (e.event !== "notification.created") return;

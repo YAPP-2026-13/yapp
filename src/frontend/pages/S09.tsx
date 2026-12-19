@@ -78,7 +78,7 @@ export default function S09() {
 
         <div className="s09-status">
           <span className="ds-badge t-label-xs-md s09-badge">승인 대기 {v.pendingCount}명</span>
-          <p className="t-body-xs c-alt">링크는 모집 마감({v.validUntil})까지 유효해요</p>
+          <p className="t-body-xs c-alt">링크는 {v.validUntil}까지 유효해요</p>
         </div>
       </Body>
       <CtaBar hint="새 지원자가 생기면 같은 링크에 자동으로 추가돼요">

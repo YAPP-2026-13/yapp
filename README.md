@@ -198,19 +198,19 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | POST | `/api/deals/:id/confirm` | 당사자 | 동의 (양쪽 다 하면 확정·채팅방) |
 | POST | `/api/deals/:id/cancel` | 당사자 | 확정 대기 거래 취소 (A06 거절) |
 | POST | `/api/offers` | 요청자 | 직접 제안 `{workerId, shiftId? \| storeName+date+basePay, startTime, endTime, extraPay}` (받는 사람은 가능 시간이나 이력서가 있으면 지금 역할과 상관없음) |
-| GET | `/api/offers?status` · `/api/offers/:id` | 당사자 | 지금 역할이 요청자면 보낸 제안, 근무자면 받은 제안 |
-| POST | `/api/offers/:id/accept` · `/reject` | 근무자 | 수락(확정 거래·채팅방)·거절 |
+| GET | `/api/offers?status` · `/api/offers/:id` | 당사자 | 내가 보낸 제안 + 받은 제안 (지금 역할과 상관없음, `workerId`가 나면 받은 제안) |
+| POST | `/api/offers/:id/accept` · `/reject` | 받은 사람 | 수락(확정 거래·채팅방)·거절. 지금 역할과 상관없이 `offer.workerId`가 나여야 한다 |
 | POST | `/api/offers/:id/cancel` | 요청자 | 대기 중인 제안 취소 (근무자에게 `offer.canceled` 알림) |
 | GET | `/api/chat/rooms` · `/api/chat/rooms/:id` | 당사자 | 채팅방 목록(상대·마지막 메시지·안 읽은 수)·상세. `deal`에 `id·shiftId·bidId·basePay·extraPay·totalPay`, `myRole` |
 | GET | `/api/chat/rooms/:id/messages?after\|before&limit` | 당사자 | `{messages, hasMore}` (읽음 처리). `after` 있으면 그 뒤(오래된 순), 없으면 최신 `limit`개(`before` 앞에서), 오래된 순 |
 | POST | `/api/chat/rooms/:id/messages` | 당사자 | 보내기 `{body}` |
 | GET | `/api/notifications?unread&limit` | 로그인 | 알림 + 안 읽은 수 |
 | POST | `/api/notifications/:id/read` · `/read-all` | 로그인 | 읽음 |
-| GET | `/api/market/stats` | - | 시세 카드 (모집 수, 평균 총 보상, 시간대별) + M01 `byCategory`·`byRegion` `[{key, avgTotal, count, changePercent}]` (확정 거래+모집 중 공고, 지난 24시간 vs 그 전 24시간) |
+| GET | `/api/market/stats` | - | 시세 카드 (모집 수, 평균 총 보상, 시간대별) + M01 `byCategory`·`byRegion` `[{key, avgTotal, count, changePercent}]` (확정 거래+모집 중 공고, 지난 24시간 vs 그 전 24시간. 그 전 24시간이 비면 그 이전 전체 평균과 비교, 이전 표본이 없으면 null) |
 
 ### 실시간 (WebSocket)
 
-`GET /ws`로 연결한다. 세션 쿠키로 인증하고, 사장님은 `?ownerToken=<토큰>`으로 연결한다. 둘 다 없으면 401.
+`GET /ws`로 연결한다. 세션 쿠키로 인증하고, 사장님은 `?ownerToken=<토큰>`으로 연결한다. 둘 다 없으면 401. 프론트(`lib/realtime.ts`)는 로그인했거나 ownerToken이 있을 때만 연결하고, 열리기 전에 끊기면(401) 로그인 상태가 바뀔 때까지 다시 시도하지 않는다.
 
 ```jsonc
 // 클라이언트 → 서버

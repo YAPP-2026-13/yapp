@@ -477,7 +477,9 @@ const dealCardFromBid = (b: BidDetailView): DealCardData => {
   };
 };
 
-const dealCardFromOffer = (o: OfferView, role: "requester" | "worker"): DealCardData => {
+const dealCardFromOffer = (o: OfferView, meId: string): DealCardData => {
+  // 지금 역할이 아니라 제안에서의 내 자리로 나눈다 (역할을 바꿔도 받은 제안은 받은 제안)
+  const role = o.workerId === meId ? "worker" : "requester";
   const time = timeRange(o.date, o.startTime, o.endTime, " – ");
   const who = role === "worker" ? o.requester.name : o.worker.name;
   // 요청자 = 보낸 제안(취소), 근무자 = 받은 제안(수락·거절)
@@ -767,8 +769,8 @@ export const api = {
     }),
   confirmDeal: (dealId: string) => act({ status: "confirmed" as DealView["status"], chatRoomId: "c1" as string | null, id: dealId }, () => post<{ deal: DealView }>(`/deals/${dealId}/confirm`).then((r) => r.deal)),
   cancelDeal: (dealId: string) => act(null, () => post(`/deals/${dealId}/cancel`)),
-  /** S13: 역할에 맞는 목록만 부른다 */
-  myDeals: (role: "requester" | "worker") =>
+  /** S13: 역할에 맞는 목록 + 보낸·받은 제안 전부 */
+  myDeals: (role: "requester" | "worker", meId: string) =>
     mo(DEAL_CARDS, async (): Promise<DealCardData[]> => {
       const [deals, offers, shifts, bids] = await Promise.all([
         rawDeals(),
@@ -780,7 +782,7 @@ export const api = {
       return [
         ...shifts.map((s) => dealCardFromShift(s, byShift.get(s.id))),
         ...bids.map(dealCardFromBid),
-        ...offers.map((o) => dealCardFromOffer(o, role)),
+        ...offers.map((o) => dealCardFromOffer(o, meId)),
         ...deals.filter((d) => d.status === "confirmed").map(dealCardConfirmed),
       ];
     }),

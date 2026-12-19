@@ -65,6 +65,13 @@ describe("S02 필터 (GET /shifts)", () => {
 
     expect(await set("startHour=6&endHour=12")).toEqual(["A"]);
     expect(await set("startHour=19&endHour=24")).toEqual(["B", "C"]);
+    // 자정 넘김: C(22–02)의 새벽 부분, 자정 넘김 창
+    expect(await set("startHour=0&endHour=1")).toEqual(["C"]);
+    expect(await set("startHour=1&endHour=3")).toEqual(["C"]);
+    expect(await set("startHour=2&endHour=6")).toEqual([]);
+    expect(await set("startHour=23&endHour=1")).toEqual(["C"]);
+    expect(await set("startHour=21&endHour=11")).toEqual(["A", "B", "C"]);
+    expect(await set("startHour=22&endHour=10")).toEqual(["C"]);
     expect(await set("minBase=55000&maxBase=80000")).toEqual(["B"]);
     expect(await set("hasExtra=true")).toEqual(["A", "C"]);
     expect(await set("minExtra=15000")).toEqual(["A"]);

@@ -45,12 +45,13 @@ export class OfferRepository {
     return row ? toOffer(row) : null;
   }
 
-  /** 요청자는 보낸 제안, 근무자는 받은 제안 */
-  listFor(userId: string, as: "requester" | "worker", status?: OfferStatus): Offer[] {
-    const col = as === "requester" ? "requester_id" : "worker_id";
+  /** 보낸 제안 + 받은 제안 (지금 역할과 상관없이) */
+  listFor(userId: string, status?: OfferStatus): Offer[] {
     const filter = status ? "AND status = $status" : "";
     return this.db
-      .query<OfferRow, Record<string, string>>(`SELECT * FROM offers WHERE ${col} = $userId ${filter} ORDER BY created_at DESC`)
+      .query<OfferRow, Record<string, string>>(
+        `SELECT * FROM offers WHERE (requester_id = $userId OR worker_id = $userId) ${filter} ORDER BY created_at DESC`,
+      )
       .all(status ? { userId, status } : { userId })
       .map(toOffer);
   }

@@ -18,8 +18,9 @@ export class OfferService {
     return offer;
   }
 
-  listFor(userId: string, as: "requester" | "worker", status?: OfferStatus): Offer[] {
-    return this.repo.listFor(userId, as, status);
+  /** 내가 보냈거나 받은 제안 (역할을 바꿔도 받은 제안은 계속 보인다) */
+  listFor(userId: string, status?: OfferStatus): Offer[] {
+    return this.repo.listFor(userId, status);
   }
 
   /** shift를 주면 그 공고 조건을 기본값으로 쓴다 */

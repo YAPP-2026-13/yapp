@@ -26,7 +26,7 @@ export class MarketRepository {
 
   /**
    * 분야(category)·지역(region)별 집계. 표본 = 확정 거래(공고에 붙은 것, 시각 = confirmed_at) + 모집 중 공고(시각 = created_at).
-   * curAvg = [cur, now) 평균, prevAvg = [prev, cur) 평균.
+   * curAvg = [cur, now) 평균, prevAvg = [prev, cur) 평균, earlierAvg = cur 이전 전체 평균.
    */
   grouped(by: "category" | "region", curIso: string, prevIso: string): GroupRow[] {
     return this.db
@@ -40,11 +40,12 @@ export class MarketRepository {
          )
          SELECT ${by} AS key, COUNT(*) AS count, AVG(total) AS avgTotal,
                 AVG(CASE WHEN at >= $cur THEN total END) AS curAvg,
-                AVG(CASE WHEN at >= $prev AND at < $cur THEN total END) AS prevAvg
+                AVG(CASE WHEN at >= $prev AND at < $cur THEN total END) AS prevAvg,
+                AVG(CASE WHEN at < $cur THEN total END) AS earlierAvg
            FROM obs GROUP BY ${by} ORDER BY count DESC, avgTotal DESC`,
       )
       .all({ cur: curIso, prev: prevIso });
   }
 }
 
-export type GroupRow = { key: string; count: number; avgTotal: number; curAvg: number | null; prevAvg: number | null };
+export type GroupRow = { key: string; count: number; avgTotal: number; curAvg: number | null; prevAvg: number | null; earlierAvg: number | null };

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { User } from "../../backend/domain/member/member.schema.ts";
 import { get, patch, post } from "./http.ts";
 import { isMock } from "./mockMode.ts";
-import { reset as resetRealtime } from "./realtime.ts";
+import { setRealtimeUser } from "./realtime.ts";
 import { MOCK_ME } from "../mocks/me.ts";
 
 export type Me = User;
@@ -15,6 +15,7 @@ let state: State = isMock() ? { me: MOCK_ME, loaded: true } : { me: null, loaded
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
   state = { ...state, ...next };
+  setRealtimeUser(state.me?.id ?? null); // 로그인하면 소켓 연결, 로그아웃하면 닫기 (같은 사람이면 그대로)
   listeners.forEach((l) => l());
 };
 
@@ -52,7 +53,6 @@ export const currentMe = () => state.me;
 export async function login(loginId: string, password: string): Promise<Me> {
   const { user } = await post<{ user: Me }>("/auth/login", { loginId, password }, { quiet: true });
   set({ me: user, loaded: true });
-  resetRealtime();
   return user;
 }
 
@@ -60,14 +60,12 @@ export type SignupInput = { loginId: string; password: string; name: string; age
 export async function signup(input: SignupInput): Promise<Me> {
   const { user } = await post<{ user: Me }>("/auth/signup", input, { quiet: true });
   set({ me: user, loaded: true });
-  resetRealtime();
   return user;
 }
 
 export async function logout(): Promise<void> {
   if (!isMock()) await post("/auth/logout").catch(() => undefined);
   set({ me: isMock() ? MOCK_ME : null, loaded: true });
-  resetRealtime();
 }
 
 /** 마이: 대타 구하기(requester) ⇄ 대타 하기(worker) */
