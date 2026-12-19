@@ -161,9 +161,8 @@ function appliedCard(a, st) {
     h('div', { class: 'small muted mt-sm' }, `${String(r.date).slice(5).replace('-', '/')} ${r.start}–${r.end} · 내 제안 +${won(extraOf(a))} · 총 ${won(totalOf(r, extraOf(a)))}`),
     progress(stage),
     h('div', { class: 'small' }, line),
-    a.selected && !a.agreed ? h('button', { class: 'btn btn-block mt', onclick: () => { store.setRole('worker'); nav('s12', { id: r.id }); } }, '조건 확인하고 동의하기')
-      : a.counterExtra != null ? h('button', { class: 'btn btn-block mt', onclick: () => nav('a05w', { id: a.id }) }, '역제안 응답하기')
-      : !a.selected && a.ownerApproved !== false ? h('button', { class: 'btn btn-block mt', onclick: () => nav('s06', { id: r.id }) }, '제안 수정') : null,
+    a.selected ? h('button', { class: 'btn btn-block mt', onclick: () => { store.setRole('worker'); nav('a06', { id: r.id }); } }, a.agreed ? '낙찰 내용 보기' : '최종 낙찰 확인하기')
+      : a.ownerApproved !== false ? h('button', { class: 'btn btn-block mt', onclick: () => { store.setRole('worker'); nav('a05w', { id: r.id }); } }, a.counterExtra != null ? '역제안 응답하기' : '보상 협상 보기') : null,
   );
 }
 

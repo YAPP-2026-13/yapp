@@ -11,11 +11,17 @@ const CATS = ['카페', '음식점', '판매', '행사', '기타'];
 let prefill = null;
 let aiLine = '';
 
-export default function render(root) {
+export default function render(root, params = new URLSearchParams()) {
+  // ?from=<요청 id>: A07 유찰·만료에서 같은 조건으로 다시 올리기 (마감·확정 기한은 새로)
+  const src = store.get().requests.find((x) => x.id === params.get('from'));
+  const fromReq = src ? Object.fromEntries(['shop', 'address', 'category', 'date', 'start', 'end', 'breakMin', 'tasks', 'needExp', 'basePay', 'extraPay', 'negotiable', 'instantConfirm', 'notes'].filter((k) => src[k] != null).map((k) => [k, src[k]])) : {};
+  if (src && src.maxExtra != null) fromReq.maxExtra = src.maxExtra;
+  if (fromReq.category && !CATS.includes(fromReq.category)) fromReq.category = '기타';
   const d = {
     shop: '', address: '', category: '카페', date: '2026-12-25', start: '10:00', end: '18:00', breakMin: 60,
     tasks: '', needExp: '', basePay: 75000, extraPay: 20000, maxExtra: '', negotiable: true,
     deadline: '2026-12-24T22:00', confirmBy: '2026-12-25T08:00', instantConfirm: false, notes: '',
+    ...fromReq,
     ...(prefill || {}),
   };
   const fromAi = !!prefill;
@@ -82,7 +88,7 @@ export default function render(root) {
         if (prefill.category && !CATS.includes(prefill.category)) prefill.category = '기타';
         toast(`공고를 채웠어요 · ${r.source || 'AI'}`, 'success');
         root.innerHTML = '';
-        render(root);
+        render(root, params);
       } catch {
         toast('AI 작성에 실패했어요', 'error');
         go.disabled = false; go.textContent = '작성';
@@ -96,7 +102,7 @@ export default function render(root) {
   });
 
   root.append(
-    h('div', { class: 'form-head' }, h('h2', null, '크리스마스 근무를 맡길 분을 찾아요'), h('p', null, '등록하면 근무자들이 조건을 보고 보상을 제안해요.')),
+    h('div', { class: 'form-head' }, h('h2', null, '크리스마스 근무를 맡길 분을 찾아요'), h('p', null, src ? `${src.shop} 조건을 불러왔어요. 마감 시간을 새로 정해 다시 올려요.` : '등록하면 근무자들이 조건을 보고 보상을 제안해요.')),
     aiDraftBox,
     field('사업장명', inp('shop', { placeholder: '예) OO카페 성수점' })),
     field('위치', h('div', { class: 'input-wrap' }, inp('address', { placeholder: '주소 검색' }), h('span', { class: 'unit' }, '검색'))),
