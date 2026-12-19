@@ -73,7 +73,6 @@ export function DemoPanel() {
           {error && <p className="t-body-xs" style={{ color: "var(--text-primary-normal)" }}>{error}</p>}
           <div className="demo-links t-body-xs">
             <button onClick={() => { navigate({ to: "/confirm" }); }}>화면 확인 보드</button>
-            <button onClick={() => { navigate({ to: "/screens" }); }}>화면 목록</button>
             <button onClick={() => { navigate({ to: "/login" }); }}>로그인</button>
           </div>
         </div>

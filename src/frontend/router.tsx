@@ -4,7 +4,6 @@ import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useLocati
 import { useMe } from "./lib/session.ts";
 import { isMock } from "./lib/mockMode.ts";
 import { SCREENS } from "./screens.ts";
-import Screens from "./pages/Screens.tsx";
 import Confirm from "./pages/Confirm.tsx";
 import My from "./pages/My.tsx";
 import RS1 from "./pages/RS1.tsx";
@@ -50,7 +49,7 @@ const PAGES: Record<string, FC> = {
 };
 
 // 로그인 없이 볼 수 있는 화면: 로그인·회원가입, 사장님 승인 링크, 화면 확인 보드·목록. 목 모드(?mock=1)는 전부 열어 둔다.
-const PUBLIC = [/^\/login/, /^\/signup/, /^\/approve\//, /^\/confirm/, /^\/screens/];
+const PUBLIC = [/^\/login/, /^\/signup/, /^\/approve\//, /^\/confirm/];
 
 function AuthGate() {
   const { pathname, href } = useLocation();
@@ -75,12 +74,11 @@ const screenRoutes = SCREENS.map((s) =>
   createRoute({ getParentRoute: () => rootRoute, path: s.path, component: PAGES[s.id] ?? (() => <ScreenStub id={s.id} />) }),
 );
 const extraRoutes = [
-  createRoute({ getParentRoute: () => rootRoute, path: "/screens", component: Screens }),
   createRoute({ getParentRoute: () => rootRoute, path: "/confirm", component: Confirm }),
 ];
 
 export const router = createRouter({
   defaultViewTransition: true, // 화면을 옮길 때 부드럽게 바뀐다 (ds/responsive.css)
   routeTree: rootRoute.addChildren([...screenRoutes, ...extraRoutes]),
-  defaultNotFoundComponent: Screens,
+  defaultNotFoundComponent: () => <Navigate to="/" replace />,
 });

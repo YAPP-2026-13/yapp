@@ -1,5 +1,5 @@
 // 화면 목록 — Figma Wireframe 페이지의 프레임과 1:1로 맞춘다. (figma = 노드 ID)
-// 라우터(router.tsx)와 화면 모음(/screens)이 이 목록을 쓴다.
+// 라우터(router.tsx)와 화면 확인 보드(/confirm)가 이 목록을 쓴다.
 export type ScreenMeta = { id: string; name: string; path: string; figma: string; group: string };
 
 export const SCREENS: ScreenMeta[] = [
