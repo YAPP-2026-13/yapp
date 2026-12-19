@@ -3,6 +3,5 @@
 .s01b-worker { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-normal-neutral); }
 .s01b-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s01b-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; white-space: nowrap; }
-.s01b-mine { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); }
+.s01b-mine { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--fill-normal-normal); }
 .s01b-mine .ds-btn.secondary { background: transparent; }
-.s01b-candle { width: 28px !important; height: 49px !important; }
