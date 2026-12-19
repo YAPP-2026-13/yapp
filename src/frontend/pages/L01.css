@@ -1,0 +1,32 @@
+.l01 { overflow: hidden; padding-bottom: 28px; }
+
+/* 눈 내리는 배경 — 움직임 줄이기 설정이면 멈춘다 */
+.l01-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.l01-snow span { position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 0 6px #ffffffaa; animation: l01-fall linear infinite; }
+@keyframes l01-fall { to { transform: translate(24px, 110vh); } }
+@media (prefers-reduced-motion: reduce) { .l01-snow span { animation: none; display: none; } }
+
+.l01-hero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 48px 20px 28px; }
+.l01-brand { font-size: 15px; font-weight: 800; letter-spacing: .08em; color: var(--text-primary-normal); }
+.l01-chars { display: flex; align-items: flex-end; height: 92px; }
+.l01-chars .c { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 6px 16px #02623c26; background: #fff; animation: l01-bob 2.8s ease-in-out infinite; }
+.l01-chars .c1 { transform: rotate(-10deg); margin-right: -10px; animation-delay: -.4s; }
+.l01-chars .c2 { position: relative; z-index: 1; margin-bottom: 18px; animation-delay: -1.2s; }
+.l01-chars .c2 > span { width: 76px !important; height: 76px !important; }
+.l01-chars .c3 { transform: rotate(10deg); margin-left: -10px; animation-delay: -2s; }
+@keyframes l01-bob { 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .l01-chars .c { animation: none; } }
+
+.l01-hero h1 { line-height: 1.4; }
+.l01-hero mark { background: linear-gradient(transparent 58%, var(--accent-lime-default) 58%); color: inherit; padding: 0 2px; }
+
+.l01-ticker { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: var(--radius-rounded); background: #ffffffb3; border: 1px solid #ffffff; color: var(--text-normal-neutral); backdrop-filter: blur(4px); }
+.l01-ticker b { color: var(--accent-green-default); font-weight: 700; }
+.l01-ticker .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-normal-assistive); margin: 0 3px; }
+
+.l01-card { position: relative; margin: 0 16px; padding: 24px 20px 20px; border-radius: var(--radius-2xl); background: var(--background-normal-normal); box-shadow: 0 12px 32px #02623c1f, 0 1px 0 #ffffff inset; display: flex; flex-direction: column; gap: 16px; }
+.l01-card .ds-btn { margin-top: 4px; height: 52px; }
+.l01-signup { text-align: center; color: var(--text-normal-alternative); }
+.l01-signup a { color: var(--text-primary-normal); font-weight: 600; }
+
+.l01-peek { position: relative; align-self: center; margin-top: 20px; border: 0; background: none; cursor: pointer; color: var(--accent-green-default); font-weight: 600; }
