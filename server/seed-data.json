@@ -1,0 +1,575 @@
+{
+  "me": {
+    "id": "u1",
+    "name": "김솔로",
+    "region": "마포구",
+    "radiusKm": 5,
+    "categories": [
+      "카페",
+      "판매"
+    ],
+    "expYears": 1.5,
+    "certs": [
+      "식품위생교육"
+    ],
+    "trust": 4.7,
+    "intro": "크리스마스엔 일하는 게 더 좋아요. 카페·판매 경력 1년 반."
+  },
+  "owner": {
+    "id": "own1",
+    "name": "이사장",
+    "shop": "크리스마스 로스터리 카페"
+  },
+  "requests": [
+    {
+      "id": "r1",
+      "shop": "크리스마스 로스터리 카페",
+      "address": "서울 마포구 합정동 123-4",
+      "region": "마포구",
+      "distanceKm": 1.2,
+      "category": "카페",
+      "date": "2026-12-25",
+      "start": "18:00",
+      "end": "22:00",
+      "breakMin": 30,
+      "tasks": "음료 제조, 포스 결제, 마감 청소",
+      "needExp": "카페 경력 3개월 이상",
+      "basePay": 75000,
+      "extraPay": 20000,
+      "maxExtra": 35000,
+      "negotiable": true,
+      "deadline": "2026-12-24T18:00",
+      "confirmBy": "2026-12-25T08:00",
+      "instantConfirm": false,
+      "notes": "검정 상의 착용, 앞치마 제공",
+      "status": "recruiting",
+      "ownerToken": "own-r1",
+      "requesterId": "u1",
+      "requesterName": "김솔로",
+      "createdAt": "2026-12-18T10:00"
+    },
+    {
+      "id": "r2",
+      "shop": "홍대 파스타 키친",
+      "address": "서울 마포구 서교동 45-6",
+      "region": "마포구",
+      "distanceKm": 0.8,
+      "category": "음식점",
+      "date": "2026-12-25",
+      "start": "11:00",
+      "end": "17:00",
+      "breakMin": 60,
+      "tasks": "홀 서빙, 테이블 정리",
+      "needExp": "서빙 경험 있으면 좋음",
+      "basePay": 65000,
+      "extraPay": 15000,
+      "negotiable": false,
+      "deadline": "2026-12-23T12:00",
+      "notes": "운동화 필수",
+      "status": "confirmed",
+      "ownerToken": "own-r2",
+      "requesterId": "u1",
+      "requesterName": "김솔로",
+      "createdAt": "2026-12-16T09:00",
+      "sharedAt": "2026-12-16T12:00",
+      "deposit": {
+        "paid": true,
+        "amount": 15000,
+        "at": "2026-12-17T15:00"
+      }
+    },
+    {
+      "id": "r3",
+      "shop": "연남 케이크 하우스",
+      "address": "서울 마포구 연남동 22-1",
+      "region": "마포구",
+      "distanceKm": 1.9,
+      "category": "판매",
+      "date": "2026-12-25",
+      "start": "10:00",
+      "end": "16:00",
+      "breakMin": 30,
+      "tasks": "케이크 픽업 응대, 포장",
+      "needExp": "판매 경험",
+      "basePay": 70000,
+      "extraPay": 30000,
+      "negotiable": true,
+      "deadline": "2026-12-23T12:00",
+      "notes": "대기 줄이 길어요. 체력 필요",
+      "status": "recruiting",
+      "ownerToken": "own-r3",
+      "requesterId": "u2",
+      "requesterName": "박지민",
+      "createdAt": "2026-12-17T20:00"
+    },
+    {
+      "id": "r4",
+      "shop": "성수 크리스마스 팝업",
+      "address": "서울 성동구 성수동 77",
+      "region": "성동구",
+      "distanceKm": 6.5,
+      "category": "행사",
+      "date": "2026-12-25",
+      "start": "13:00",
+      "end": "21:00",
+      "breakMin": 60,
+      "tasks": "입장 안내, 굿즈 판매",
+      "needExp": "행사 스태프 경험",
+      "basePay": 91000,
+      "extraPay": 25000,
+      "negotiable": true,
+      "deadline": "2026-12-22T20:00",
+      "notes": "유니폼 제공",
+      "urgent": true,
+      "status": "recruiting",
+      "ownerToken": "own-r4",
+      "requesterId": "u3",
+      "requesterName": "최하준",
+      "createdAt": "2026-12-18T14:00"
+    },
+    {
+      "id": "r5",
+      "shop": "신촌 24시 편의점",
+      "address": "서울 서대문구 창천동 10",
+      "region": "서대문구",
+      "distanceKm": 2.8,
+      "category": "편의점",
+      "date": "2026-12-25",
+      "start": "22:00",
+      "end": "06:00",
+      "breakMin": 60,
+      "tasks": "계산, 진열, 야간 정리",
+      "needExp": "편의점 경험 필수",
+      "basePay": 84000,
+      "extraPay": 40000,
+      "negotiable": true,
+      "deadline": "2026-12-24T12:00",
+      "notes": "야간 근무(크리스마스 밤)",
+      "urgent": true,
+      "status": "recruiting",
+      "ownerToken": "own-r5",
+      "requesterId": "u4",
+      "requesterName": "정서윤",
+      "createdAt": "2026-12-18T22:00"
+    },
+    {
+      "id": "r6",
+      "shop": "이태원 브런치 바",
+      "address": "서울 용산구 이태원동 5",
+      "region": "용산구",
+      "distanceKm": 5.1,
+      "category": "음식점",
+      "date": "2026-12-25",
+      "start": "09:00",
+      "end": "15:00",
+      "breakMin": 30,
+      "tasks": "주방 보조, 설거지",
+      "needExp": "무관",
+      "basePay": 66000,
+      "extraPay": 10000,
+      "negotiable": true,
+      "deadline": "2026-12-24T09:00",
+      "notes": "",
+      "status": "recruiting",
+      "ownerToken": "own-r6",
+      "requesterId": "u5",
+      "requesterName": "한도현",
+      "createdAt": "2026-12-19T08:00"
+    }
+  ],
+  "applications": [
+    {
+      "id": "a1",
+      "requestId": "r1",
+      "workerId": "w1",
+      "proposedExtra": 30000,
+      "message": "바리스타 2급 있어요. 연말 카페 마감까지 해 봤습니다.",
+      "ownerApproved": true,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-18T11:20"
+    },
+    {
+      "id": "a2",
+      "requestId": "r1",
+      "workerId": "w5",
+      "proposedExtra": 20000,
+      "message": "처음 조건 그대로 좋아요!",
+      "ownerApproved": null,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-18T13:05"
+    },
+    {
+      "id": "a3",
+      "requestId": "r1",
+      "workerId": "w6",
+      "proposedExtra": 25000,
+      "message": "카페 2년, 행사 경험도 있어요.",
+      "ownerApproved": true,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-18T15:40"
+    },
+    {
+      "id": "a4",
+      "requestId": "r1",
+      "workerId": "w2",
+      "proposedExtra": 15000,
+      "message": "카페는 처음이지만 빨리 배워요.",
+      "ownerApproved": false,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-18T19:10"
+    },
+    {
+      "id": "a5",
+      "requestId": "r2",
+      "workerId": "w4",
+      "proposedExtra": 15000,
+      "message": "음식점 4년차입니다.",
+      "ownerApproved": true,
+      "selected": true,
+      "agreed": true,
+      "createdAt": "2026-12-16T10:00"
+    },
+    {
+      "id": "a6",
+      "requestId": "r2",
+      "workerId": "w1",
+      "proposedExtra": 15000,
+      "message": "홀 서빙 가능해요.",
+      "ownerApproved": true,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-16T11:00"
+    },
+    {
+      "id": "a7",
+      "requestId": "r3",
+      "workerId": "u1",
+      "proposedExtra": 35000,
+      "message": "판매 경력 있어요. 줄 응대 자신 있습니다.",
+      "ownerApproved": true,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-18T09:30"
+    },
+    {
+      "id": "a8",
+      "requestId": "r4",
+      "workerId": "w3",
+      "proposedExtra": 25000,
+      "message": "행사 스태프 3년.",
+      "ownerApproved": null,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-18T16:00"
+    },
+    {
+      "id": "a9",
+      "requestId": "r5",
+      "workerId": "w2",
+      "proposedExtra": 45000,
+      "message": "편의점 야간 1년 했어요.",
+      "ownerApproved": null,
+      "selected": false,
+      "agreed": false,
+      "createdAt": "2026-12-19T07:00"
+    }
+  ],
+  "workers": [
+    {
+      "id": "w1",
+      "name": "박하늘",
+      "region": "마포구",
+      "radiusKm": 3,
+      "categories": [
+        "카페",
+        "음식점"
+      ],
+      "expYears": 2.5,
+      "certs": [
+        "바리스타 2급"
+      ],
+      "slots": [
+        "2026-12-25T16",
+        "2026-12-25T17",
+        "2026-12-25T18",
+        "2026-12-25T19",
+        "2026-12-25T20",
+        "2026-12-25T21"
+      ],
+      "minHours": 3,
+      "minHourly": 12000,
+      "mode": "both",
+      "arriveMin": 30,
+      "trust": 4.9,
+      "public": true,
+      "intro": "연말 카페 근무 경험 많아요."
+    },
+    {
+      "id": "w2",
+      "name": "이도윤",
+      "region": "서대문구",
+      "radiusKm": 5,
+      "categories": [
+        "편의점",
+        "판매"
+      ],
+      "expYears": 1,
+      "certs": [],
+      "slots": [
+        "2026-12-25T22",
+        "2026-12-25T23",
+        "2026-12-26T00",
+        "2026-12-26T01"
+      ],
+      "minHours": 4,
+      "minHourly": 11000,
+      "mode": "normal",
+      "arriveMin": 60,
+      "trust": 4.6,
+      "public": true,
+      "intro": "야간 근무 괜찮아요."
+    },
+    {
+      "id": "w3",
+      "name": "최유나",
+      "region": "성동구",
+      "radiusKm": 8,
+      "categories": [
+        "행사",
+        "판매"
+      ],
+      "expYears": 3,
+      "certs": [
+        "식품위생교육"
+      ],
+      "slots": [
+        "2026-12-25T10",
+        "2026-12-25T11",
+        "2026-12-25T12",
+        "2026-12-25T13",
+        "2026-12-25T14",
+        "2026-12-25T15",
+        "2026-12-25T16",
+        "2026-12-25T17"
+      ],
+      "minHours": 4,
+      "minHourly": 13000,
+      "mode": "standby",
+      "arriveMin": 30,
+      "trust": 4.8,
+      "public": true,
+      "intro": "행사 스태프 3년, 대기 계약 선호."
+    },
+    {
+      "id": "w4",
+      "name": "정민재",
+      "region": "용산구",
+      "radiusKm": 4,
+      "categories": [
+        "음식점"
+      ],
+      "expYears": 4,
+      "certs": [
+        "한식조리기능사"
+      ],
+      "slots": [
+        "2026-12-25T09",
+        "2026-12-25T10",
+        "2026-12-25T11",
+        "2026-12-25T12",
+        "2026-12-25T13",
+        "2026-12-25T14"
+      ],
+      "minHours": 4,
+      "minHourly": 13000,
+      "mode": "both",
+      "arriveMin": 30,
+      "trust": 4.7,
+      "public": true,
+      "intro": "주방·홀 모두 가능."
+    },
+    {
+      "id": "w5",
+      "name": "한지우",
+      "region": "마포구",
+      "radiusKm": 2,
+      "categories": [
+        "카페"
+      ],
+      "expYears": 0.5,
+      "certs": [],
+      "slots": [
+        "2026-12-25T18",
+        "2026-12-25T19",
+        "2026-12-25T20",
+        "2026-12-25T21"
+      ],
+      "minHours": 2,
+      "minHourly": 10320,
+      "mode": "normal",
+      "arriveMin": 15,
+      "trust": 4.3,
+      "public": true,
+      "intro": "집이 합정이에요."
+    },
+    {
+      "id": "w6",
+      "name": "오세린",
+      "region": "강남구",
+      "radiusKm": 10,
+      "categories": [
+        "카페",
+        "행사"
+      ],
+      "expYears": 2,
+      "certs": [
+        "바리스타 1급"
+      ],
+      "slots": [
+        "2026-12-24T18",
+        "2026-12-24T19",
+        "2026-12-25T18",
+        "2026-12-25T19",
+        "2026-12-25T20",
+        "2026-12-25T21"
+      ],
+      "minHours": 3,
+      "minHourly": 12500,
+      "mode": "both",
+      "arriveMin": 60,
+      "trust": 4.5,
+      "public": true,
+      "intro": "카페 2년, 행사 진행도 해요."
+    }
+  ],
+  "offers": [
+    {
+      "id": "o1",
+      "workerId": "u1",
+      "fromId": "own2",
+      "fromRole": "owner",
+      "fromName": "망원 베이글 하우스",
+      "pay": 90000,
+      "hours": 6,
+      "message": "25일 오전 오픈 같이 해요!",
+      "status": "pending",
+      "createdAt": "2026-12-18T18:00"
+    },
+    {
+      "id": "o2",
+      "workerId": "w1",
+      "fromId": "u1",
+      "fromRole": "requester",
+      "fromName": "김솔로",
+      "pay": 95000,
+      "hours": 3.5,
+      "message": "25일 저녁 카페 대타 가능하실까요?",
+      "status": "pending",
+      "createdAt": "2026-12-19T09:00"
+    }
+  ],
+  "standby": [
+    {
+      "id": "sb1",
+      "workerId": "w3",
+      "start": "2026-12-25T10:00",
+      "end": "2026-12-25T18:00",
+      "region": "성동구",
+      "arriveMin": 30,
+      "standbyPay": 20000,
+      "hourly": 13000,
+      "maxHours": 6,
+      "status": "available"
+    }
+  ],
+  "standbyOffers": [
+    {
+      "id": "so1",
+      "standbyId": "sb1",
+      "ownerShop": "성수 크리스마스 팝업",
+      "standbyPay": 25000,
+      "hourly": 14000,
+      "callRule": "호출 후 30분 안에 도착",
+      "status": "pending"
+    }
+  ],
+  "emergencies": [
+    {
+      "id": "e1",
+      "shop": "합정 치킨 하우스",
+      "address": "서울 마포구 합정동 9",
+      "region": "마포구",
+      "task": "홀 서빙, 포장 응대",
+      "start": "2026-12-25T19:00",
+      "end": "2026-12-25T23:00",
+      "arriveMin": 30,
+      "respondMin": 10,
+      "basePay": 52000,
+      "urgentExtra": 20000,
+      "status": "open"
+    },
+    {
+      "id": "e2",
+      "shop": "을지로 와인바",
+      "address": "서울 중구 을지로3가 3",
+      "region": "중구",
+      "task": "바 보조, 설거지",
+      "start": "2026-12-24T20:00",
+      "end": "2026-12-25T00:00",
+      "arriveMin": 60,
+      "respondMin": 15,
+      "basePay": 52000,
+      "urgentExtra": 30000,
+      "status": "open"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n1",
+      "to": "u1",
+      "text": "새로운 대타 지원자가 있어요. (크리스마스 로스터리 카페)",
+      "at": "2026-12-18T19:10",
+      "read": false
+    },
+    {
+      "id": "n2",
+      "to": "u1",
+      "text": "사장님이 근무를 승인했어요. (연남 케이크 하우스)",
+      "at": "2026-12-18T21:00",
+      "read": false
+    },
+    {
+      "id": "n3",
+      "to": "u1",
+      "text": "크리스마스 근무가 확정됐어요. (홍대 파스타 키친)",
+      "at": "2026-12-17T15:00",
+      "read": true
+    },
+    {
+      "id": "n4",
+      "to": "u1",
+      "text": "새로운 근무 제안이 도착했어요. (망원 베이글 하우스)",
+      "at": "2026-12-18T18:00",
+      "read": false
+    }
+  ],
+  "ui": {
+    "homeTab": "requests",
+    "sort": "total",
+    "filters": {
+      "region": "",
+      "category": "",
+      "time": "",
+      "minBase": 0,
+      "minExtra": 0,
+      "minTotal": 0,
+      "minExp": 0,
+      "urgentOnly": false,
+      "negotiableOnly": false
+    }
+  }
+}

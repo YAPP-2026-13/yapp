@@ -5,9 +5,14 @@
   "description": "SOLO EXCHANGE — 크리스마스 노동거래소 해커톤 프로토타입",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed": "node scripts/seed.mjs",
+    "smoke:api": "node scripts/smoke-api.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
