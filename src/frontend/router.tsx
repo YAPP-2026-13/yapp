@@ -44,7 +44,7 @@ import C02 from "./pages/C02.tsx";
 
 const PAGES: Record<string, FC> = {
   L01, L02, L03, S01, S01B, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16,
-  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My, RS1, RS2, N01, M01, S01L,
+  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My, RS1, RS1E: RS1, RS2, N01, M01, S01L,
 };
 
 const rootRoute = createRootRoute({

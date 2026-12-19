@@ -1,6 +1,7 @@
-// RS1 이력서 등록 — Figma 80:1756 (API 연결 전: 등록하면 마이페이지로)
+// RS1 이력서 등록 — Figma 80:1756. /my/resume/edit 로 오면 수정 모드(기존 값 채움)
+// (API 연결 전: 저장하면 마이페이지 / 수정이면 내 이력서로)
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { AppBar, Button, CtaBar, Input, Screen } from "../ds/index.ts";
 import "./RS.css";
 
@@ -11,16 +12,20 @@ const FIELDS = [
   { key: "documents", label: "보유 서류 (선택)", placeholder: "예) 보건증", required: false },
 ];
 
+// 목 데이터: 지금 등록돼 있는 이력서 (RS2와 같은 값)
+const SAVED = { name: "김하린", field: "카페", experience: "카페 바리스타 2년", documents: "보건증" };
+
 export default function RS1() {
   const navigate = useNavigate();
-  const [form, setForm] = useState<Record<string, string>>({});
+  const editing = useLocation().pathname.endsWith("/edit");
+  const [form, setForm] = useState<Record<string, string>>(editing ? SAVED : {});
   const ready = FIELDS.every((f) => !f.required || form[f.key]?.trim());
   return (
     <Screen>
-      <AppBar title="이력서 등록" back />
+      <AppBar title={editing ? "이력서 수정" : "이력서 등록"} back />
       <main className="ds-body rs-body">
         <div className="ds-stack" style={{ gap: 6 }}>
-          <h1 className="t-heading-l c-strong">어떤 일을 해봤나요?</h1>
+          <h1 className="t-heading-l c-strong">{editing ? "이력서를 고쳐볼까요?" : "어떤 일을 해봤나요?"}</h1>
           <p className="t-body-s c-alt">
             이력서를 한 번 등록해 두면
             <br />
@@ -39,8 +44,8 @@ export default function RS1() {
       </main>
       <CtaBar>
         {/* Figma 연결은 S01-B → 안내 문구대로 마이페이지로 보낸다 */}
-        <Button disabled={!ready} onClick={() => navigate({ to: "/my" })}>
-          이력서 등록하기
+        <Button disabled={!ready} onClick={() => navigate({ to: editing ? "/my/resume" : "/my" })}>
+          {editing ? "수정 완료" : "이력서 등록하기"}
         </Button>
       </CtaBar>
     </Screen>
