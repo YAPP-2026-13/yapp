@@ -7,6 +7,7 @@ import alarmFilled from "../assets/icons/alarm-filled.svg";
 import assignment from "../assets/icons/assignment.svg";
 import calendarClockFilled from "../assets/icons/calendar-clock-filled.svg";
 import chatBubble from "../assets/icons/chat-bubble.svg";
+import chatBubbleFilled from "../assets/icons/chat-bubble-filled-20.svg";
 import chevronRight from "../assets/icons/chevron-right.svg";
 import chevronRight20 from "../assets/icons/chevron-right-20.svg";
 import christmasClock from "../assets/icons/christmas-clock.svg";
@@ -23,6 +24,7 @@ import lockFilled from "../assets/icons/lock-filled.svg";
 import moneyCandle from "../assets/icons/money-candle.svg";
 import notchBottom from "../assets/icons/notch-bottom.svg";
 import notchTop from "../assets/icons/notch-top.svg";
+import personFilled from "../assets/icons/person-filled.svg";
 import trendUp from "../assets/icons/trend-up.svg";
 import tune from "../assets/icons/tune.svg";
 import wallet from "../assets/icons/wallet.svg";
@@ -36,6 +38,8 @@ export const icons = {
   assignment,
   "calendar-clock-filled": calendarClockFilled,
   "chat-bubble": chatBubble,
+  "chat-bubble-filled": chatBubbleFilled,
+  "person-filled": personFilled,
   "chevron-right": chevronRight,
   "chevron-right-20": chevronRight20,
   "christmas-clock": christmasClock,

@@ -303,6 +303,52 @@ export function PayBox({ base, extra, total }: { base: string; extra: string; to
   );
 }
 
+/** WF/Offer Card — 보상 협상 카드. 상대 제안은 왼쪽, 내 제안은 오른쪽. 만료되면 흐려진다 */
+export type Offer = {
+  from: "me" | "other";
+  status: "pending" | "expired" | "accepted";
+  who: string;
+  at: string;
+  kind: string;
+  amount: number;
+  /** 예: "내 제안과 −5,000원 차이" — 부호는 signedWon으로 붙인다 */
+  delta?: string;
+  /** 요청 사항. 없으면 구분선까지 함께 숨긴다 */
+  request?: string;
+};
+/** 3000 → "+3,000", -5000 → "−5,000", 0 → "0" */
+export const signedWon = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ko-KR")}`;
+export function OfferCard({ offer: o }: { offer: Offer }) {
+  const status = o.status === "expired" ? "만료" : o.status === "accepted" ? "합의됨" : o.from === "other" ? "응답 필요" : "상대 응답 대기";
+  return (
+    <article className={cx("ds-offer", o.from, o.status)}>
+      <div className="head">
+        <Icon name="person-filled" />
+        <div className="meta">
+          <span className="t-heading-s c-strong">{o.who}</span>
+          <span className="bar" aria-hidden />
+          <span className="t-label-xs c-alt">{o.at}</span>
+        </div>
+        <span className="status t-label-xs-md">{status}</span>
+      </div>
+      <div className="price">
+        <p className="t-label-xs-md c-alt">{o.kind}</p>
+        <p className={cx("amount", o.status === "expired" ? "t-heading-m" : "t-heading-xl")}>{signedWon(o.amount)}원</p>
+        {o.delta && <p className="delta t-label-xs-md">{o.delta}</p>}
+      </div>
+      {o.request && (
+        <div className="request">
+          <p className="label t-label-xs-md c-alt">
+            <Icon name="chat-bubble-filled" size={20} />
+            요청 사항
+          </p>
+          <p className="text t-body-s">{o.request}</p>
+        </div>
+      )}
+    </article>
+  );
+}
+
 /** WF/Shift Card — 대타 공고 카드 */
 export type Shift = {
   id: string;

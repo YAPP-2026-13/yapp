@@ -1,31 +1,18 @@
 // A05 보상 협상 · 근무자 — Figma 55:911
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Input, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
+import { AppBar, Button, CtaBar, Dot, Input, OfferCard, Screen, SectionDivider, SectionTitle, signedWon, type Offer } from "../ds/index.ts";
 import heroVector from "../assets/icons/a05-hero-vector.svg";
-import avatarOther from "../assets/icons/a05-avatar-other.svg";
-import avatarMe from "../assets/icons/a05-avatar-me.svg";
 import "./A05.css";
 
 // 가짜 데이터 (Figma 예시 값)
 const BASE = 75_000;
 const WORK_HOURS = 7;
 
-type Offer = {
-  from: "other" | "me";
-  status: "pending" | "expired";
-  who: string;
-  at: string;
-  kind: string;
-  amount: number;
-  delta?: string;
-  reason?: string;
-};
-
 const INITIAL: Offer[] = [
   { from: "other", status: "expired", who: "대타 요청자", at: "12/19 14:00", kind: "첫 추가 보상", amount: 20_000 },
-  { from: "me", status: "expired", who: "나", at: "14:02", kind: "새 제안", amount: 30_000, delta: "최초 조건과 10,000원 차이", reason: "카페 마감 경력 2년이에요." },
-  { from: "other", status: "pending", who: "대타 요청자", at: "15:10", kind: "다시 제안", amount: 25_000, delta: "내 제안과 5,000원 차이", reason: "마감 청소까지 부탁드려요." },
+  { from: "me", status: "expired", who: "나", at: "14:02", kind: "새 제안", amount: 30_000, delta: "최초 조건과 +10,000원 차이", request: "마감 정리까지 맡을게요." },
+  { from: "other", status: "pending", who: "대타 요청자", at: "15:10", kind: "다시 제안", amount: 25_000, delta: "내 제안과 −5,000원 차이", request: "마감 청소까지 부탁드려요." },
 ];
 
 const won = (n: number) => n.toLocaleString("ko-KR");
@@ -45,10 +32,9 @@ export default function A05() {
 
   const counter = () => {
     if (!amountNum) return;
-    const diff = Math.abs(amountNum - latestOther.amount);
     setOffers((list) => [
       ...list.map((o) => ({ ...o, status: "expired" as const })),
-      { from: "me", status: "pending", who: "나", at: now(), kind: "새 제안", amount: amountNum, delta: `상대 제안과 ${won(diff)}원 차이`, reason: reason || undefined },
+      { from: "me", status: "pending", who: "나", at: now(), kind: "새 제안", amount: amountNum, delta: `상대 제안과 ${signedWon(amountNum - latestOther.amount)}원 차이`, request: reason || undefined },
     ]);
     setAmount("");
     setReason("");
@@ -142,38 +128,6 @@ export default function A05() {
         </Button>
       </CtaBar>
     </Screen>
-  );
-}
-
-/** WF/Offer Card — 상대 제안은 왼쪽, 내 제안은 오른쪽 */
-function OfferCard({ offer: o }: { offer: Offer }) {
-  const tone = o.status === "expired" ? "expired" : o.from === "other" ? "other" : "me";
-  return (
-    <div className={`a05-offer ${o.from}`}>
-      <div className={`bubble ${tone}`}>
-        <div className="head">
-          <img src={o.from === "me" ? avatarMe : avatarOther} width={20} height={20} alt="" />
-          <span className="ds-meta who t-label-xs-md">
-            <span>{o.who}</span>
-            <Dot />
-            <span>{o.at}</span>
-          </span>
-          {o.status === "expired" ? (
-            <span className="status t-label-xs-md">만료</span>
-          ) : o.from === "other" ? (
-            <Badge tone="lime">응답 필요</Badge>
-          ) : (
-            <span className="status t-label-xs-md">상대 응답 대기</span>
-          )}
-        </div>
-        <p className="kind t-body-s">{o.kind}</p>
-        <div className="amount-row">
-          <span className={`amount ${o.status === "pending" ? "t-heading-xl" : "t-heading-m"}`}>+{won(o.amount)}원</span>
-          {o.delta && <span className="delta t-label-xs-md">{o.delta}</span>}
-        </div>
-        {o.reason && <p className="reason t-body-s">{o.reason}</p>}
-      </div>
-    </div>
   );
 }
 

@@ -7,29 +7,6 @@
 .a05-badge-green { display: inline-flex; padding: 3px 8px; border-radius: var(--radius-md); background: var(--surface-green-strong, #b7efd9); color: var(--tag-green-text); white-space: nowrap; }
 .a05-badge-muted { display: inline-flex; padding: 3px 8px; border-radius: var(--radius-md); background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); white-space: nowrap; }
 
-/* WF/Offer Card */
-.a05-offer { display: flex; }
-.a05-offer.me { justify-content: flex-end; }
-.a05-offer .bubble { width: 288px; max-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; border-radius: var(--radius-xl); }
-.a05-offer.other .bubble { border-top-left-radius: 0; }
-.a05-offer.me .bubble { border-top-right-radius: 0; }
-.a05-offer .head { display: flex; align-items: center; gap: 6px; }
-.a05-offer .who { flex: 1; min-width: 0; gap: 2px 6px; }
-.a05-offer .status { padding: 3px 8px; border-radius: var(--radius-md); background: var(--fill-normal-interaction-pressed); color: var(--text-normal-alternative); white-space: nowrap; }
-.a05-offer .amount-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-
-.a05-offer .bubble.other { background: var(--accent-green-default); }
-.a05-offer .bubble.other .who, .a05-offer .bubble.other .delta { color: var(--accent-green-neutral); }
-.a05-offer .bubble.other .kind, .a05-offer .bubble.other .reason { color: var(--static-white); }
-.a05-offer .bubble.other .amount { color: var(--accent-lime-default); }
-
-.a05-offer .bubble.expired { color: var(--text-normal-assistive); }
-.a05-offer.other .bubble.expired { background: var(--fill-normal-interaction-hover); }
-.a05-offer.me .bubble.expired { background: var(--accent-lime-lighten, #faffe8); }
-
-.a05-offer .bubble.me { background: var(--accent-lime-lighten, #faffe8); color: var(--text-normal-strong); }
-.a05-offer .bubble.me .who, .a05-offer .bubble.me .delta { color: var(--text-normal-alternative); }
-
 /* 수락 시 (초록 박스) */
 .a05-accept { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
 .a05-row { display: flex; gap: 12px; align-items: flex-start; }
