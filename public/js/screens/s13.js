@@ -151,8 +151,11 @@ function appliedCard(a, st) {
   const r = st.requests.find((x) => x.id === a.requestId);
   if (!r) return null;
   const stage = dealStage(r, st);
-  const label = a.selected ? (a.agreed ? '확정' : '동의 필요') : a.ownerApproved === true ? '승인 완료' : a.ownerApproved === false ? '미승인' : '승인 대기';
-  const line = a.selected ? (a.agreed ? '근무가 확정됐어요' : '최종 선택됐어요 · 조건을 확인해 주세요')
+  // 근무 확정 = 내 동의 + 요청자 예치 (dealStage가 confirmed 이후)
+  const confirmed = a.selected && a.agreed && DEAL_STEPS.findIndex((s) => s.key === stage) >= DEAL_STEPS.findIndex((s) => s.key === 'confirmed');
+  const label = a.selected ? (confirmed ? '확정' : a.agreed ? '예치 대기' : '동의 필요') : a.ownerApproved === true ? '승인 완료' : a.ownerApproved === false ? '미승인' : '승인 대기';
+  const line = a.selected ? (confirmed ? '근무가 확정됐어요' : a.agreed ? '동의했어요 · 요청자 추가 보상 예치를 기다려요' : '최종 선택됐어요 · 조건을 확인해 주세요')
+    : a.declined ? '요청자가 이 제안을 거절했어요'
     : a.counterExtra != null ? `요청자 역제안 +${won(a.counterExtra)} · 내 응답 대기`
     : a.ownerApproved === true ? '사장님 승인 완료 · 요청자 선택을 기다려요'
     : a.ownerApproved === false ? '사장님이 승인하지 않았어요' : '사장님 승인을 기다리고 있어요';
@@ -162,7 +165,7 @@ function appliedCard(a, st) {
     progress(stage),
     h('div', { class: 'small' }, line),
     a.selected ? h('button', { class: 'btn btn-block mt', onclick: () => { store.setRole('worker'); nav('a06', { id: r.id }); } }, a.agreed ? '낙찰 내용 보기' : '최종 낙찰 확인하기')
-      : a.ownerApproved !== false ? h('button', { class: 'btn btn-block mt', onclick: () => { store.setRole('worker'); nav('a05w', { id: r.id }); } }, a.counterExtra != null ? '역제안 응답하기' : '보상 협상 보기') : null,
+      : a.ownerApproved !== false && !a.declined ? h('button', { class: 'btn btn-block mt', onclick: () => { store.setRole('worker'); nav('a05w', { id: r.id }); } }, a.counterExtra != null ? '역제안 응답하기' : '보상 협상 보기') : null,
   );
 }
 

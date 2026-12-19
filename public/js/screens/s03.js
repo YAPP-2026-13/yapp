@@ -72,7 +72,8 @@ export default function render(root, params) {
   } else if (store.role === 'owner') {
     row.append(h('button', { class: 'btn btn-primary', onclick: () => nav('s10', { token: r.ownerToken }) }, '사업주 승인 화면 열기'));
   } else if (myApp) {
-    const state = myApp.selected ? (myApp.agreed ? '낙찰 · 근무 확정' : '최종 선택됨 · 동의 필요')
+    const state = myApp.selected ? (myApp.agreed ? (['confirmed', 'working', 'done', 'settled'].includes(dealStage(r)) ? '낙찰 · 근무 확정' : '동의 완료 · 요청자 예치 대기') : '최종 선택됨 · 동의 필요')
+      : myApp.declined ? '요청자가 이 제안을 거절했어요'
       : myApp.counterExtra != null ? `요청자 역제안 +${won(myApp.counterExtra)} · 내 응답 대기`
       : myApp.ownerApproved === true ? '사장님 승인 완료 · 요청자 선택 대기'
       : myApp.ownerApproved === false ? '사장님 미승인' : '사장님 승인 대기';
@@ -81,7 +82,7 @@ export default function render(root, params) {
       h('button', { class: 'btn', onclick: () => nav('s13', { tab: 'applied' }) }, '내 거래'),
       myApp.selected
         ? h('button', { class: 'btn btn-primary', onclick: () => nav('a06', { id: r.id }) }, '최종 낙찰 확인')
-        : h('button', { class: 'btn btn-primary', disabled: myApp.ownerApproved === false, onclick: () => nav('a05w', { id: r.id }) }, myApp.counterExtra != null ? '역제안 응답하기' : '보상 협상 보기'),
+        : h('button', { class: 'btn btn-primary', disabled: myApp.ownerApproved === false || !!myApp.declined, onclick: () => nav('a05w', { id: r.id }) }, myApp.counterExtra != null ? '역제안 응답하기' : '보상 협상 보기'),
     );
   } else {
     row.append(
