@@ -48,7 +48,7 @@ export default function Confirm() {
                     <iframe
                       key={nonce}
                       title={`${s.id} ${s.name}`}
-                      src={path}
+                      src={`${path}?mock=1`}
                       loading="lazy"
                       width={W}
                       height={H}
@@ -56,7 +56,7 @@ export default function Confirm() {
                     />
                   </div>
                   <div className="cf-links">
-                    <a href={path} target="_blank" rel="noreferrer">{path}</a>
+                    <a href={`${path}?mock=1`} target="_blank" rel="noreferrer">{path}</a>
                     <a href={figmaUrl(s.figma)} target="_blank" rel="noreferrer">Figma ↗</a>
                   </div>
                 </figure>
