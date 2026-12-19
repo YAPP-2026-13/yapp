@@ -49,7 +49,7 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
       },
       date,
     );
-    navigate({ to: "/workers" });
+    navigate({ to: "/" });
   });
 
   const addArea = () => {

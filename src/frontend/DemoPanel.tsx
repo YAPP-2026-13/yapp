@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { isMock } from "./lib/mockMode.ts";
-import { login } from "./lib/session.ts";
+import { login, switchRole } from "./lib/session.ts";
 import "./DemoPanel.css";
 
 const PERSONAS = [
@@ -41,6 +41,7 @@ export function DemoPanel() {
               className={`demo-item${persona === p.key ? " on" : ""}`}
               onClick={async () => {
                 setError(null);
+                if (p.loginId && isMock()) await switchRole(p.loginId);
                 if (p.loginId && !isMock()) {
                   try {
                     await login(p.loginId, DEMO_PASSWORD);

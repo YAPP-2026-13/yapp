@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, RoleCard, Screen } from "../ds/index.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction } from "../lib/query.ts";
-import { signup } from "../lib/session.ts";
+import { signup, switchRole } from "../lib/session.ts";
 import { SIGNUP_DRAFT_KEY } from "./L02.tsx";
 
 type Role = "requester" | "worker";
@@ -19,7 +19,10 @@ export default function L03() {
   // 가입: 요청자는 홈(S01B 근무 가능 인력), 근무자는 이력서 등록부터
   const done = (r: Role) => navigate({ to: r === "worker" ? "/my/resume/new" : "/workers" });
   const submit = useAction(async (r: Role) => {
-    if (isMock()) return navigate({ to: r === "worker" ? "/my/resume/new" : "/" });
+    if (isMock()) {
+      await switchRole(r);
+      return done(r);
+    }
     const f = JSON.parse(sessionStorage.getItem(SIGNUP_DRAFT_KEY) ?? "{}") as Record<string, string>;
     if (!f.loginId) throw new Error("계정 정보가 없어요. 이전 화면에서 다시 입력해 주세요.");
     await signup({

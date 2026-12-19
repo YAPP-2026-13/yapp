@@ -2,7 +2,7 @@
 // 지원 ID → 확정 대기 거래(GET /bids/:id → /deals/:id). 동의 POST /deals/:id/confirm, 거절 /cancel.
 import { useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Body, Button, CtaBar, Dot, Empty, InfoRow, Screen } from "../ds/index.ts";
+import { AppBar, Body, Button, ConfirmSheet, CtaBar, Dot, Empty, InfoRow, Screen } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { won } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
@@ -39,18 +39,20 @@ export default function A06() {
 function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
   const navigate = useNavigate();
   const [agree, setAgree] = useState(true);
-  const agreed = !!d.workerAgreedAt;
-  const STEPS: Step[] = [
+  const [asking, setAsking] = useState(false);
+  const [mockAgreed, setMockAgreed] = useState(false); // 목 모드: 동의해도 예치 전이라 이 화면에 남는다
+  const agreed = !!d.workerAgreedAt || mockAgreed;
+  const steps: Step[] = [
     { label: "사장님 승인", meta: [d.approvedAt] },
     { label: "대타 선택", meta: [d.selectedAt] },
     { label: "근무 시간 확인", meta: ["겹치는 확정 근무 없음"] },
-    { label: "나의 최종 동의", meta: agreed ? [d.workerAgreedAt!] : ["지금 내 차례", `${d.confirmBy}까지`], state: agreed ? "done" : "current" },
-    { label: "추가 보상 예치", meta: [d.requesterAgreedAt ?? (agreed ? "요청자가 진행 중" : "동의 후 요청자가 진행")], state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
+    { label: "나의 최종 동의", meta: agreed ? [d.workerAgreedAt ?? "방금"] : ["지금 내 차례", `${d.confirmBy}까지`], state: agreed ? "done" : "current" },
+    { label: "추가 보상 예치", meta: [d.requesterAgreedAt ?? (agreed ? "요청자 차례" : "동의 후 요청자가 진행")], state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
   ];
-  const left = STEPS.filter((s) => (s.state ?? "done") !== "done").length;
+  const left = steps.filter((s) => (s.state ?? "done") !== "done").length;
   const hourly = Math.round(d.total / d.workHours / 100) * 100;
   const act = useAction(async (kind: "agree" | "reject") => {
-    if (isMock()) return navigate({ to: kind === "agree" ? "/result/won" : "/deals" });
+    if (isMock()) return kind === "agree" ? setMockAgreed(true) : navigate({ to: "/deals" });
     if (kind === "reject") {
       await api.cancelDeal(d.dealId);
       return navigate({ to: "/deals" });
@@ -117,8 +119,8 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
 
         <StepCard
           title={left ? `근무 확정까지 ${left}단계 남았어요` : "근무가 확정됐어요"}
-          caption={agreed ? "요청자가 추가 보상을 예치하면 근무가 확정돼요." : "내가 동의하면 요청자가 추가 보상을 예치해요."}
-          steps={STEPS}
+          caption={!left ? undefined : agreed ? "요청자가 추가 보상을 예치하면 확정돼요." : d.requesterAgreedAt ? "내가 동의하면 바로 확정돼요." : "내가 동의하면 요청자가 추가 보상을 예치해요."}
+          steps={steps}
           note="확정 후에는 어느 한쪽도 조건을 일방적으로 바꿀 수 없어요."
         />
 
@@ -143,7 +145,7 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
                   : "동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.")
         }
       >
-        <Button variant="secondary" disabled={act.pending || d.status !== "pending"} onClick={() => act.run("reject")}>
+        <Button variant="secondary" disabled={act.pending || d.status !== "pending"} onClick={() => setAsking(true)}>
           제안 거절
         </Button>
         {d.status === "confirmed" ? (
@@ -156,6 +158,19 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
           </Button>
         )}
       </CtaBar>
+
+      {asking && (
+        <ConfirmSheet
+          title="제안을 거절할까요?"
+          description="거절하면 이 거래는 끝나고 되돌릴 수 없어요."
+          confirmLabel="거절하기"
+          onConfirm={() => {
+            setAsking(false);
+            void act.run("reject");
+          }}
+          onClosed={() => setAsking(false)}
+        />
+      )}
     </Screen>
   );
 }

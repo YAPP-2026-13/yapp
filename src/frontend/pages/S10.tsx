@@ -2,7 +2,7 @@
 // GET /approvals/:token (로그인 없이 토큰으로). 승인·거절 POST /approvals/:token/decisions.
 // 소켓을 ?ownerToken= 으로 다시 열어 approval:<shiftId> 의 새 지원(bid.created)을 받는다.
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { AppBar, Body, Button, CtaBar, Dot, Empty, InfoRow, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
@@ -28,7 +28,6 @@ export default function S10() {
 }
 
 function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
-  const navigate = useNavigate();
   const APPLICANTS = v.applicants;
   const [checked, setChecked] = useState<string[]>(() => (isMock() ? OWNER_DEFAULT_CHECKED : APPLICANTS.filter((a) => a.approval === "approved").map((a) => a.id)));
   const [result, setResult] = useState<"approved" | "rejected" | null>(null);
@@ -37,7 +36,6 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
     if (kind === "approved") await api.decide(token, checked, ids.filter((id) => !checked.includes(id) && APPLICANTS.find((a) => a.id === id)?.approval === "approved"));
     else await api.decide(token, [], ids);
     setResult(kind);
-    if (kind === "approved") setTimeout(() => navigate({ to: "/shifts/$shiftId/select", params: { shiftId: v.shiftId } }), 900);
   });
 
   const toggle = (id: string) => setChecked((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
@@ -97,7 +95,7 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
         <p className="t-body-xs c-alt">추가 보상과 연락처는 비공개예요. 조건이 바뀌면 다시 요청해요.</p>
       </Body>
 
-      <CtaBar hint={decide.error ?? (result === "approved" ? `${checked.length}명을 승인했어요` : result === "rejected" ? "모든 지원자를 거절했어요" : undefined)}>
+      <CtaBar hint={decide.error ?? (result === "approved" ? `${checked.length}명을 승인했어요. 요청자에게 알려드릴게요.` : result === "rejected" ? "모든 지원자를 거절했어요" : undefined)}>
         <Button variant="secondary" className="s10-reject" disabled={result !== null || decide.pending || APPLICANTS.length === 0} onClick={() => decide.run("rejected")}>
           전체 거절
         </Button>

@@ -244,6 +244,8 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-sheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 24px; padding: 24px 16px 12px; }
 .ds-sheet-footer { flex: none; display: flex; gap: 8px; padding: 12px 16px max(28px, env(safe-area-inset-bottom)); }
 .ds-sheet-dim.closing { pointer-events: none; }
+/* 보던 화면 위에 뜨는 확인 시트: 상단·하단 고정 바보다 앞 */
+.ds-sheet-dim.ds-confirm { z-index: 20; }
 .ds-sheet-dim.closing::before { animation: ds-sheet-dim-out .26s ease-in both; }
 .ds-sheet-dim.closing .ds-sheet { animation: ds-sheet-out .26s cubic-bezier(.4, 0, 1, 1) both; }
 @keyframes ds-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
