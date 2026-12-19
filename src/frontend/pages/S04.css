@@ -12,3 +12,9 @@
 .s04-places button { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 0; border-radius: var(--radius-lg); background: none; text-align: left; cursor: pointer; }
 .s04-places button:hover { background: var(--fill-normal-interaction-hover, #f4f4f5); }
 .s04-place-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 예시로 채우기 (처음 쓰는 사람·시연용) */
+.s04-example { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 1px dashed var(--line-primary-assistive); border-radius: var(--radius-xl); background: var(--surface-red-subtle); text-align: left; cursor: pointer; transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .3s; }
+.s04-example:active { transform: scale(.98); }
+.s04-example-go { flex: none; padding: 7px 12px; border-radius: var(--radius-lg); background: var(--fill-primary-normal-normal); color: var(--static-white); }
+@media (hover: hover) { .s04-example:hover { box-shadow: 0 8px 20px -12px #ea494f80; } }
