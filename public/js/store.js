@@ -247,7 +247,7 @@ function seed() {
       { id: 'o2', workerId: 'w1', fromId: 'u1', fromRole: 'requester', fromName: '김솔로', pay: 95000, hours: 3.5, message: '25일 저녁 카페 대타 가능하실까요?', status: 'pending', createdAt: '2026-12-19T09:00' },
     ],
     standby: [
-      { id: 'sb1', workerId: 'w3', start: '2026-12-25T10:00', end: '2026-12-25T18:00', region: '성동구', arriveMin: 30, standbyPay: 20000, hourly: 13000, maxHours: 6, status: 'available' },
+      { id: 'sb1', workerId: 'w3', start: '2026-12-25T10:00', end: '2026-12-25T18:00', region: '성동구', arriveMin: 30, standbyPay: 20000, hourly: 13000, maxHours: 6, status: '대기 가능' },
     ],
     standbyOffers: [
       { id: 'so1', standbyId: 'sb1', ownerShop: '성수 크리스마스 팝업', standbyPay: 25000, hourly: 14000, callRule: '호출 후 30분 안에 도착', status: 'pending' },
