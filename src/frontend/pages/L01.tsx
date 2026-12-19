@@ -1,8 +1,12 @@
-// L01 로그인 — Figma 132:2741 기반, 홈과 같은 크리스마스 톤으로 꾸밈 (API 연결 전: 홈으로 이동만)
+// L01 로그인 — Figma 132:2741 기반, 홈과 같은 크리스마스 톤으로 꾸밈
+// POST /auth/login → next(로그인 전에 보던 화면) 또는 역할 홈으로. 목 모드면 서버 없이 홈으로.
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button, Icon, Input } from "../ds/index.ts";
-import { homeOf } from "../mocks/role.ts";
+import { api } from "../lib/api.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { currentMe, homeOf, login } from "../lib/session.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import "./L01.css";
 
@@ -19,6 +23,13 @@ export default function L01() {
   const [id, setId] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
+  const { next } = useSearch({ strict: false }) as { next?: string };
+  const market = useQuery(() => api.market(), []);
+  const submit = useAction(async () => {
+    if (isMock()) return navigate({ to: homeOf(currentMe()?.role) });
+    const me = await login(id.trim(), pw);
+    navigate({ to: next && next.startsWith("/") ? next : homeOf(me.role) });
+  });
 
   return (
     <div className="ds-screen bg-home l01">
@@ -42,9 +53,9 @@ export default function L01() {
         </h1>
         <div className="l01-ticker t-body-xs">
           <Icon name="flame" size={14} />
-          지금 열린 대타 <b>128건</b>
+          지금 열린 대타 <b>{market.data?.open ?? "128건"}</b>
           <span className="dot" />
-          평균 총보상 <b>98,000원</b>
+          평균 총보상 <b>{market.data?.average ?? "98,000원"}</b>
         </div>
       </section>
 
@@ -52,7 +63,7 @@ export default function L01() {
         className="l01-card"
         onSubmit={(e) => {
           e.preventDefault();
-          navigate({ to: homeOf() });
+          void submit.run();
         }}
       >
         <Input label="아이디" placeholder="아이디를 입력하세요" autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} />
@@ -66,7 +77,8 @@ export default function L01() {
           suffix={pw ? (showPw ? "숨기기" : "보기") : undefined}
           onSuffixClick={() => setShowPw(!showPw)}
         />
-        <Button block disabled={!id || !pw}>로그인</Button>
+        {submit.error && <p className="t-body-xs c-primary" role="alert">{submit.error}</p>}
+        <Button block disabled={!id || !pw || submit.pending}>{submit.pending ? "로그인 중…" : "로그인"}</Button>
         <p className="l01-signup t-body-xs">
           처음이에요?{" "}
           <Link to="/signup">회원가입하고 대타 시작하기</Link>

@@ -2,8 +2,12 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, RoleCard, Screen } from "../ds/index.ts";
-import { homeOf, saveRole, type Role } from "../mocks/role.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction } from "../lib/query.ts";
+import { signup, switchRole } from "../lib/session.ts";
+import { SIGNUP_DRAFT_KEY } from "./L02.tsx";
 
+type Role = "requester" | "worker";
 const ROLES: { role: Role; emoji: string; title: string; description: string }[] = [
   { role: "requester", emoji: "🙋", title: "대타 요청자", description: "대타를 구하는 사람이에요. 내 근무를 대신해줄 사람을 찾아요." },
   { role: "worker", emoji: "🎅", title: "대타 근무자", description: "대타로 일하는 사람이에요. 남는 시간에 일하고 사례금을 받아요." },
@@ -12,6 +16,27 @@ const ROLES: { role: Role; emoji: string; title: string; description: string }[]
 export default function L03() {
   const navigate = useNavigate();
   const [role, setRole] = useState<Role | null>(null);
+  // 가입: 요청자는 홈(S01B 근무 가능 인력), 근무자는 이력서 등록부터
+  const done = (r: Role) => navigate({ to: r === "worker" ? "/my/resume/new" : "/workers" });
+  const submit = useAction(async (r: Role) => {
+    if (isMock()) {
+      await switchRole(r);
+      return done(r);
+    }
+    const f = JSON.parse(sessionStorage.getItem(SIGNUP_DRAFT_KEY) ?? "{}") as Record<string, string>;
+    if (!f.loginId) throw new Error("계정 정보가 없어요. 이전 화면에서 다시 입력해 주세요.");
+    await signup({
+      loginId: f.loginId.trim(),
+      password: f.password ?? "",
+      name: (f.name ?? "").trim(),
+      age: Number(f.age),
+      birthDate: f.birthDate ?? "",
+      phone: (f.phone ?? "").trim(),
+      role: r,
+    });
+    sessionStorage.removeItem(SIGNUP_DRAFT_KEY);
+    done(r);
+  });
   return (
     <Screen>
       <AppBar title="회원가입" back bell={false} />
@@ -27,17 +52,9 @@ export default function L03() {
           ))}
         </div>
       </main>
-      <CtaBar>
-        {/* 요청자는 근무자 찾기 홈(S01B), 근무자는 이력서 등록부터 */}
-        <Button
-          disabled={!role}
-          onClick={() => {
-            if (!role) return;
-            saveRole(role);
-            navigate({ to: role === "worker" ? "/my/resume/new" : homeOf(role) });
-          }}
-        >
-          가입 완료
+      <CtaBar hint={submit.error ?? undefined}>
+        <Button disabled={!role || submit.pending} onClick={() => role && submit.run(role)}>
+          {submit.pending ? "가입 중…" : "가입 완료"}
         </Button>
       </CtaBar>
     </Screen>

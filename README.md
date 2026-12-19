@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | [@GUMBOKIM](https://github.com/GUMBOKIM) | 김대희 | 개발 |
 | [@gkdmsgus](https://github.com/gkdmsgus) | 하은현 | |
-| [@sb03-bit](https://github.com/sb03-bit) | Sibeen Joung | |
-| [@TheKimPie](https://github.com/TheKimPie) | (KimPie) | |
+| [@sb03-bit](https://github.com/sb03-bit) | 정시빈 | |
+| [@TheKimPie](https://github.com/TheKimPie) | 김주원 | |
 
-> 이름·역할 빈칸은 각자 채워 주세요.
+> 역할 빈칸은 각자 채워 주세요.
 
 ## 기술 스택
 
@@ -118,7 +118,7 @@ bun:sqlite (data/app.db)
 | `member` | 회원(user)·세션(session)·이력서(resume, 경력 여러 건)·근무 가능 시간(availability) |
 | `auction` | 대타 경매(shift)·지원과 보상 협상(bid)·사장님 승인 링크(approval)·거래(deal)·직접 제안(offer) |
 | `chat` | 거래 당사자 채팅방·메시지·읽음 |
-| `market` | 홈 시세 카드 집계 |
+| `market` | 홈 시세 카드·M01 분야·지역별 집계 |
 | `notification` | 사용자별 알림 |
 
 | 앱 (`app/`) | 화면 |
@@ -129,10 +129,10 @@ bun:sqlite (data/app.db)
 | `bid` | S06·S07·S08·A05 |
 | `approval` | S09·S10 |
 | `deal` | S11·S12·A06·S13·A07 |
-| `offer` | S15, S13 받은 제안 |
+| `offer` | S15, S13 보낸·받은 제안 |
 | `chat` | C01·C02 |
 | `notification` | 알림 |
-| `market` | S01 시세 카드 |
+| `market` | S01 시세 카드, M01 분야·지역별 표 |
 | `realtime` | WebSocket 연결·구독 권한 |
 
 ### 거래 흐름
@@ -176,8 +176,8 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | GET · PATCH | `/api/auth/me` | 로그인 | 내 정보 · `{name?,phone?,character?}` |
 | GET · PUT · DELETE | `/api/resumes/me` | 근무자 | 내 이력서 (PUT은 경력까지 통째로 교체) |
 | GET · PUT · DELETE | `/api/availability/me` | 근무자 | 내 근무 가능 시간 |
-| GET | `/api/workers?date&region&field&startHour&endHour` | 로그인 | 근무 가능 인력 |
-| GET | `/api/workers/:id` | 로그인 | 근무자 상세 (이력서·가능 시간·거래 통계) |
+| GET | `/api/workers?date&region&field&startHour&endHour&urgent=1&sort=pay\|rating\|recent&page&limit` | 로그인 | 근무 가능 인력 `{workers, total, page, limit}`. 지금 역할과 상관없이 가능 시간을 공개한 회원(나 자신 제외). `urgent=1` = 도착 시간 있는 사람만, `pay` = 희망 시급 낮은 순(총 보상은 시간으로 환산), `rating` = 신뢰도·완료 거래순, 기본 `recent` |
+| GET | `/api/workers/:id` | 로그인 | 근무자 상세 (이력서·가능 시간·거래 통계). 역할을 요청자로 바꿔도 가능 시간을 공개했으면 보인다 |
 | GET | `/api/shifts?region&category=카페,판매&date&minTotal&negotiable&status&mine&sort=latest\|total\|deadline` | - | 대타 목록 (기본 open) |
 | POST | `/api/shifts` | 요청자 | 대타 등록 |
 | GET | `/api/shifts/:id` | - | 대타 상세 (`biddingOpen`, `myBidId`) |
@@ -194,19 +194,19 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | GET | `/api/approvals/:token` | 토큰 | 사장님 화면 (지원자·이력서, 금액 없음) |
 | POST | `/api/approvals/:token/decisions` | 토큰 | `{approve:[bidId], reject:[bidId]}` |
 | POST | `/api/shifts/:id/select` | 공고 주인 | 최종 선택 `{bidId}` → 확정 대기 거래 |
-| GET | `/api/deals?status` · `/api/deals/:id` | 당사자 | 내 거래 |
+| GET | `/api/deals?status` · `/api/deals/:id` | 당사자 | 내 거래 (`region`·`tasks`·`breakMinutes`·`approvedAt` 포함. 직접 제안 거래는 region·approvedAt null) |
 | POST | `/api/deals/:id/confirm` | 당사자 | 동의 (양쪽 다 하면 확정·채팅방) |
 | POST | `/api/deals/:id/cancel` | 당사자 | 확정 대기 거래 취소 (A06 거절) |
-| POST | `/api/offers` | 요청자 | 직접 제안 `{workerId, shiftId? \| storeName+date+basePay, startTime, endTime, extraPay}` |
-| GET | `/api/offers?status` · `/api/offers/:id` | 당사자 | 보낸·받은 제안 |
+| POST | `/api/offers` | 요청자 | 직접 제안 `{workerId, shiftId? \| storeName+date+basePay, startTime, endTime, extraPay}` (받는 사람은 가능 시간이나 이력서가 있으면 지금 역할과 상관없음) |
+| GET | `/api/offers?status` · `/api/offers/:id` | 당사자 | 지금 역할이 요청자면 보낸 제안, 근무자면 받은 제안 |
 | POST | `/api/offers/:id/accept` · `/reject` | 근무자 | 수락(확정 거래·채팅방)·거절 |
-| POST | `/api/offers/:id/cancel` | 요청자 | 제안 취소 |
-| GET | `/api/chat/rooms` · `/api/chat/rooms/:id` | 당사자 | 채팅방 목록(상대·마지막 메시지·안 읽은 수)·상세 |
-| GET | `/api/chat/rooms/:id/messages?after&limit` | 당사자 | 메시지 (읽음 처리) |
+| POST | `/api/offers/:id/cancel` | 요청자 | 대기 중인 제안 취소 (근무자에게 `offer.canceled` 알림) |
+| GET | `/api/chat/rooms` · `/api/chat/rooms/:id` | 당사자 | 채팅방 목록(상대·마지막 메시지·안 읽은 수)·상세. `deal`에 `id·shiftId·bidId·basePay·extraPay·totalPay`, `myRole` |
+| GET | `/api/chat/rooms/:id/messages?after\|before&limit` | 당사자 | `{messages, hasMore}` (읽음 처리). `after` 있으면 그 뒤(오래된 순), 없으면 최신 `limit`개(`before` 앞에서), 오래된 순 |
 | POST | `/api/chat/rooms/:id/messages` | 당사자 | 보내기 `{body}` |
 | GET | `/api/notifications?unread&limit` | 로그인 | 알림 + 안 읽은 수 |
 | POST | `/api/notifications/:id/read` · `/read-all` | 로그인 | 읽음 |
-| GET | `/api/market/stats` | - | 시세 카드 (모집 수, 평균 총 보상, 시간대별) |
+| GET | `/api/market/stats` | - | 시세 카드 (모집 수, 평균 총 보상, 시간대별) + M01 `byCategory`·`byRegion` `[{key, avgTotal, count, changePercent}]` (확정 거래+모집 중 공고, 지난 24시간 vs 그 전 24시간) |
 
 ### 실시간 (WebSocket)
 

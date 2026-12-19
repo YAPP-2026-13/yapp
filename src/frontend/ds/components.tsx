@@ -3,8 +3,9 @@
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Icon, icons, type IconName } from "./icons.tsx";
-import { homeOf } from "../mocks/role.ts";
 import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
+import { homeOf, useMe } from "../lib/session.ts";
+import { signedWon } from "../lib/format.ts";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -29,7 +30,7 @@ export function SectionDivider() {
 }
 
 /** WF/App Bar — 오른쪽 종은 알림(N01)으로 간다. 로그인 전 화면과 알림 화면은 bell={false} */
-export function AppBar({ title, back = false, brand = false, bell = true }: { title: string; back?: boolean; brand?: boolean; bell?: boolean }) {
+export function AppBar({ title, back = false, brand = false, bell = true, action }: { title: string; back?: boolean; brand?: boolean; bell?: boolean; /** 종 대신 넣을 것 (예: 안 읽은 알림 점이 있는 AlarmLink) */ action?: ReactNode }) {
   const router = useRouter();
   return (
     <header className="ds-appbar">
@@ -39,11 +40,11 @@ export function AppBar({ title, back = false, brand = false, bell = true }: { ti
         </button>
       )}
       <h1 className={cx("title t-heading-m", brand && "brand")}>{title}</h1>
-      {bell && (
+      {action ?? (bell && (
         <Link to="/notifications" className="icon-btn" aria-label="알림">
           <Icon name="bell" size={26} />
         </Link>
-      )}
+      ))}
     </header>
   );
 }
@@ -57,10 +58,12 @@ const TABS: { key: Tab; label: string; icon: IconName; to: string }[] = [
   { key: "my", label: "마이", icon: "account-circle", to: "/my" },
 ];
 export function BottomNav({ active }: { active: Tab }) {
+  // 홈 탭은 지금 역할의 홈으로 (근무자 → 대타 찾기, 요청자 → 근무 가능 인력)
+  const home = homeOf(useMe().me?.role);
   return (
     <nav className="ds-bottomnav">
       {TABS.map((t) => (
-        <Link key={t.key} to={t.key === "home" ? homeOf() : t.to} className={cx(t.key === active && "on")}>
+        <Link key={t.key} to={t.key === "home" ? home : t.to} className={cx(t.key === active && "on")}>
           <Icon name={t.icon} tint />
           <span className="t-label-xs-md">{t.label}</span>
         </Link>
@@ -256,10 +259,13 @@ export function Placeholder({ label, height = 140 }: { label: string; height?: n
 
 /** WF/Trend Chip — 상승 표시 (위 삼각형 + 값) */
 export function TrendChip({ value }: { value: string }) {
+  // "-12%" 는 하락: 삼각형을 뒤집고 앞의 - 를 뗀다. "–"(비교 값 없음)는 삼각형 없이
+  const down = value.startsWith("-");
+  const none = !/\d/.test(value);
   return (
     <span className="ds-trend t-label-xs-md">
-      <img src={icons["trend-up"]} width={11} height={8} alt="상승" />
-      {value}
+      {!none && <img src={icons["trend-up"]} width={11} height={8} alt={down ? "하락" : "상승"} style={down ? { transform: "rotate(180deg)" } : undefined} />}
+      {down ? value.slice(1) : value}
     </span>
   );
 }
@@ -328,8 +334,7 @@ export type Offer = {
   /** 요청 사항. 없으면 구분선까지 함께 숨긴다 */
   request?: string;
 };
-/** 3000 → "+3,000", -5000 → "−5,000", 0 → "0" */
-export const signedWon = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ko-KR")}`;
+export { signedWon };
 export function OfferCard({ offer: o }: { offer: Offer }) {
   const status = o.status === "expired" ? "만료" : o.status === "accepted" ? "합의됨" : o.from === "other" ? "응답 필요" : "상대 응답 대기";
   return (
@@ -379,6 +384,9 @@ export type Shift = {
   total: string;
   applicants: string;
   bidInfo: string[];
+  /** 가게 좌표 (거리 계산·지도). 없으면 null */
+  lat?: number | null;
+  lng?: number | null;
 };
 export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
   const inner = (
@@ -393,7 +401,7 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
       <p className="t-heading-s c-strong">{shift.store}</p>
       <div className="ds-stack" style={{ gap: 4 }}>
         <Meta icon="calendar-clock-filled" items={[shift.time, shift.breakTime]} />
-        <Meta icon="location-filled" items={[shift.location, shift.distance]} />
+        <Meta icon="location-filled" items={[shift.location, shift.distance].filter(Boolean)} />
       </div>
       <PayBox base={shift.base} extra={shift.extra} total={shift.total} />
       <div className="ds-row">
@@ -428,8 +436,26 @@ export function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 }
 
 /** WF/Toggle Row — 라벨 + 설명 + 스위치 */
-export function ToggleRow({ label, description, defaultOn = false }: { label: string; description?: string; defaultOn?: boolean }) {
-  const [on, setOn] = useState(defaultOn);
+export function ToggleRow({
+  label,
+  description,
+  defaultOn = false,
+  on: onProp,
+  onChange,
+}: {
+  label: string;
+  description?: string;
+  defaultOn?: boolean;
+  /** 제어 모드: on + onChange */
+  on?: boolean;
+  onChange?: (on: boolean) => void;
+}) {
+  const [onState, setOnState] = useState(defaultOn);
+  const on = onProp ?? onState;
+  const setOn = (v: boolean) => {
+    setOnState(v);
+    onChange?.(v);
+  };
   return (
     <div className="ds-toggle-row">
       <div className="txt">
@@ -522,5 +548,41 @@ export function HourTimeline({
         <span>{to}시</span>
       </div>
     </div>
+  );
+}
+
+/* ── 불러오는 중 · 비어 있음 · 오류 ─────────────────── */
+
+/** 불러오는 중 (가운데 작은 글자) */
+export function Loading({ label = "불러오는 중…" }: { label?: string }) {
+  return (
+    <p className="t-body-s c-assist" role="status" style={{ textAlign: "center", padding: "32px 0" }}>
+      {label}
+    </p>
+  );
+}
+
+/** 비어 있음 */
+export function Empty({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+  return (
+    <Card tone="alt" gap={8} className="ds-empty">
+      <p className="t-heading-s c-strong">{title}</p>
+      {description && <p className="t-body-xs c-alt">{description}</p>}
+      {action}
+    </Card>
+  );
+}
+
+/** 오류 + 다시 시도 */
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <Card tone="red" gap={8}>
+      <p className="t-body-s c-strong">{message}</p>
+      {onRetry && (
+        <Button variant="secondary" block={false} onClick={onRetry}>
+          다시 시도
+        </Button>
+      )}
+    </Card>
   );
 }

@@ -35,7 +35,7 @@ export default function Confirm() {
       {groups.map((g) => (
         <section key={g} className="cf-section">
           <h2 className="t-heading-m">{g}</h2>
-          <div className="cf-row">
+          <div className="cf-row" style={{ ["--fw" as string]: `${W * scale}px` }}>
             {SCREENS.filter((s) => s.group === g).map((s) => {
               const path = samplePath(s.path);
               return (

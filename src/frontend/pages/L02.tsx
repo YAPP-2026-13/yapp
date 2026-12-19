@@ -12,9 +12,12 @@ const FIELDS = [
   { key: "phone", label: "전화번호", placeholder: "010-0000-0000", type: "tel", inputMode: "tel" as const },
 ];
 
+/** L02 → L03 사이에 입력값을 잠깐 들고 있는 곳 (가입은 L03에서 역할을 고른 뒤 한 번에) */
+export const SIGNUP_DRAFT_KEY = "signup-draft";
+
 export default function L02() {
   const navigate = useNavigate();
-  const [form, setForm] = useState<Record<string, string>>({});
+  const [form, setForm] = useState<Record<string, string>>(() => JSON.parse(sessionStorage.getItem(SIGNUP_DRAFT_KEY) ?? "{}"));
   const filled = FIELDS.every((f) => form[f.key]?.trim());
   return (
     <Screen>
@@ -40,7 +43,13 @@ export default function L02() {
         </div>
       </main>
       <CtaBar>
-        <Button disabled={!filled} onClick={() => navigate({ to: "/signup/role" })}>
+        <Button
+          disabled={!filled}
+          onClick={() => {
+            sessionStorage.setItem(SIGNUP_DRAFT_KEY, JSON.stringify(form));
+            navigate({ to: "/signup/role" });
+          }}
+        >
           다음
         </Button>
       </CtaBar>

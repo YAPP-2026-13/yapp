@@ -8,7 +8,22 @@ import type { PersonView } from "../shared/views.ts";
 
 export type RoomView = Omit<RoomSummary, "memberIds"> & {
   partner: PersonView & { role: "requester" | "worker" };
-  deal: { storeName: string; date: string; startTime: string; endTime: string; status: string; totalPay: number };
+  deal: {
+    id: string;
+    source: "auction" | "offer";
+    shiftId: string | null;
+    bidId: string | null;
+    storeName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    status: string;
+    basePay: number;
+    extraPay: number;
+    totalPay: number;
+  };
+  /** 이 방에서 내가 어느 쪽인지 (C02 "거래 상세" 이동) */
+  myRole: "requester" | "worker";
 };
 
 /** 채팅 (C01·C02). 메시지는 POST 로 저장하고 chat:<roomId> 로 실시간 전달. */
@@ -30,7 +45,21 @@ export class ChatAppService {
       return {
         ...r,
         partner: { id: partnerIds[i]!, name: p?.name ?? "", character: p?.character ?? "santa", role: p?.role ?? "worker" },
-        deal: { storeName: d.storeName, date: d.date, startTime: d.startTime, endTime: d.endTime, status: d.status, totalPay: d.basePay + d.extraPay },
+        deal: {
+          id: d.id,
+          source: d.source,
+          shiftId: d.shiftId,
+          bidId: d.bidId,
+          storeName: d.storeName,
+          date: d.date,
+          startTime: d.startTime,
+          endTime: d.endTime,
+          status: d.status,
+          basePay: d.basePay,
+          extraPay: d.extraPay,
+          totalPay: d.basePay + d.extraPay,
+        },
+        myRole: d.requesterId === user.id ? "requester" : "worker",
       };
     });
   }
@@ -50,12 +79,12 @@ export class ChatAppService {
     }
   }
 
-  messages(user: AuthUser, roomId: string, q: ListMessagesQuery): Message[] {
+  messages(user: AuthUser, roomId: string, q: ListMessagesQuery): { messages: Message[]; hasMore: boolean } {
     const room = this.chat.getRoomFor(roomId, user.id);
-    const list = this.chat.readMessages(room, user.id, q);
-    const last = list.at(-1);
+    const page = this.chat.readMessages(room, user.id, q);
+    const last = page.messages.at(-1);
     if (last) this.events.publish(topics.chat(roomId), "read", { roomId, userId: user.id, lastReadMessageId: last.id });
-    return list;
+    return page;
   }
 
   send(user: AuthUser, roomId: string, input: SendMessageInput): Message {

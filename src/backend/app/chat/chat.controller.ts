@@ -13,7 +13,7 @@ export const createChatController = (chat: ChatAppService) =>
     .get("/rooms", (c) => c.json({ rooms: chat.rooms(currentUser(c)) }, 200))
     .get("/rooms/:id", (c) => c.json({ room: chat.room(currentUser(c), c.req.param("id")) }, 200))
     .get("/rooms/:id/messages", zValidator("query", listMessagesQuery, onInvalid), (c) =>
-      c.json({ messages: chat.messages(currentUser(c), c.req.param("id"), c.req.valid("query")) }, 200),
+      c.json(chat.messages(currentUser(c), c.req.param("id"), c.req.valid("query")), 200),
     )
     .post("/rooms/:id/messages", zValidator("json", sendMessageSchema, onInvalid), (c) =>
       c.json({ message: chat.send(currentUser(c), c.req.param("id"), c.req.valid("json")) }, 201),

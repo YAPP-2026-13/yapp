@@ -9,6 +9,8 @@ button.s11-row { cursor: pointer; }
 .s11-radio { width: 22px; height: 22px; flex: none; border-radius: 11px; border: 1.5px solid var(--line-normal-strong); background: var(--background-normal-normal); }
 
 /* WF/Avatar Character — 캐릭터 시트(3:2)를 원 안에서 잘라 보여준다 */
+.s11-avatar { position: relative; width: 40px; height: 40px; flex: none; border-radius: var(--radius-rounded); overflow: hidden; }
+.s11-avatar img { position: absolute; width: 323.26%; height: 215.51%; max-width: none; }
 
 .s11-dim { opacity: 0.45; }
 

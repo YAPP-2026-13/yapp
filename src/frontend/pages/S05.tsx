@@ -1,25 +1,56 @@
 // S05 근무 가능 시간 등록 — Figma 35:353
+// GET /availability/me(+ /resumes/me 요약)로 채우고, 등록하기 = PUT /availability/me
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Button, Chip, ChipGroup, CtaBar, Dot, Field, HourTimeline, Icon, Input, MultiChipGroup, Screen, SectionDivider, ToggleRow } from "../ds/index.ts";
+import { workersApi } from "../lib/api.workers.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import type { AvailabilityForm } from "../mocks/workers.ts";
+import { Pending } from "./_pending.tsx";
 import "./S05.css";
 
 const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export default function S05() {
-  const navigate = useNavigate();
-  const [range, setRange] = useState<[number, number]>([10, 18]);
-  const [minHours, setMinHours] = useState(["4시간"]);
-  const [areaText, setAreaText] = useState("");
-  const [areas, setAreas] = useState<string[]>([]);
-  const [distance, setDistance] = useState(["3km"]);
-  const [fields, setFields] = useState(["카페", "판매"]);
-  const [payType, setPayType] = useState(["시급"]);
-  const [minPay, setMinPay] = useState("");
-  const [workType, setWorkType] = useState(["모두 가능"]);
-  const [urgent, setUrgent] = useState(["30분"]);
+  const q = useQuery(() => workersApi.availability(), []);
+  if (!q.data) return <Pending q={q} title="근무 가능 시간 등록" />;
+  return <S05Form init={q.data.form} resume={q.data.resume} date={q.data.date} />;
+}
 
-  const ready = (areas.length > 0 || areaText.trim() !== "") && fields.length > 0 && minPay !== "";
+function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: string[] | null; date: string }) {
+  const navigate = useNavigate();
+  const [range, setRange] = useState<[number, number]>(init.range);
+  const [minHours, setMinHours] = useState([init.minHours]);
+  const [areaText, setAreaText] = useState("");
+  const [areas, setAreas] = useState<string[]>(init.areas);
+  const [distance, setDistance] = useState([init.distance]);
+  const [fields, setFields] = useState(init.fields);
+  const [payType, setPayType] = useState([init.payType]);
+  const [minPay, setMinPay] = useState(init.minPay);
+  const [workType, setWorkType] = useState([init.workType]);
+  const [urgent, setUrgent] = useState([init.urgent]);
+  const [isPublic, setIsPublic] = useState(init.isPublic);
+  // 필수(지역·분야·최소 보상)를 채우기 전엔 등록 버튼을 끈다. 입력만 하고 "추가"를 안 누른 지역도 친다
+  const typedAreas = areaText.split(",").map((s) => s.trim()).filter((s) => s && !areas.includes(s));
+  const ready = areas.length + typedAreas.length > 0 && fields.length > 0 && minPay !== "";
+  const save = useAction(async () => {
+    await workersApi.saveAvailability(
+      {
+        range,
+        minHours: minHours[0] ?? "상관없음",
+        areas: [...areas, ...typedAreas],
+        distance: distance[0] ?? "3km",
+        fields,
+        payType: payType[0] ?? "시급",
+        minPay,
+        workType: workType[0] ?? "모두 가능",
+        urgent: urgent[0] ?? "어려움",
+        isPublic,
+      },
+      date,
+    );
+    navigate({ to: "/" });
+  });
 
   const addArea = () => {
     const next = areaText
@@ -46,19 +77,26 @@ export default function S05() {
           <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
             <p className="t-heading-s c-normal">등록한 이력서</p>
             <div className="ds-meta t-body-xs c-alt">
-              <span>카페 바리스타 2년</span>
-              <Dot />
-              <span>보건증 있음</span>
+              {resume ? (
+                resume.map((t, i) => (
+                  <span key={t} style={{ display: "contents" }}>
+                    {i > 0 && <Dot />}
+                    <span>{t}</span>
+                  </span>
+                ))
+              ) : (
+                <span>아직 등록한 이력서가 없어요</span>
+              )}
             </div>
           </div>
-          <Button variant="text" block={false} className="s05-resume-btn" onClick={() => navigate({ to: "/my/resume" })}>
-            이력서 보기
+          <Button variant="text" block={false} className="s05-resume-btn" onClick={() => navigate({ to: resume ? "/my/resume" : "/my/resume/new" })}>
+            {resume ? "이력서 보기" : "이력서 등록"}
           </Button>
         </section>
 
         <SectionDivider />
 
-        <Field label="근무 가능 시간 (12/25, 끌어서 선택)">
+        <Field label={`근무 가능 시간 (${date.slice(5).replace("-", "/")}, 끌어서 선택)`}>
           <HourTimeline range={range} onChange={setRange} />
           <p className="t-body-xs c-alt">
             선택: {pad(range[0])} – {pad(range[1])} ({range[1] - range[0]}시간)
@@ -122,11 +160,13 @@ export default function S05() {
           <ChipGroup options={["15분", "30분", "1시간", "어려움"]} value={urgent} onChange={setUrgent} />
         </Field>
 
-        <ToggleRow label="프로필 공개" description="기존 알바생과 사장님이 직접 근무를 제안할 수 있어요" defaultOn />
+        <ToggleRow label="프로필 공개" description="기존 알바생과 사장님이 직접 근무를 제안할 수 있어요" on={isPublic} onChange={setIsPublic} />
       </main>
 
-      <CtaBar>
-        <Button disabled={!ready} onClick={() => navigate({ to: "/" })}>등록하기</Button>
+      <CtaBar hint={save.error ?? undefined}>
+        <Button disabled={!ready || save.pending || range[1] <= range[0]} onClick={() => void save.run()}>
+          {save.pending ? "저장 중…" : "등록하기"}
+        </Button>
       </CtaBar>
     </Screen>
   );

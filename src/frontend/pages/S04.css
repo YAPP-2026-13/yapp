@@ -7,3 +7,8 @@
 .s04-auction { display: flex; flex-direction: column; gap: 12px; }
 .s04-hint { display: flex; align-items: flex-start; gap: 6px; }
 .s04-hint p { flex: 1; }
+.s04-location { display: flex; flex-direction: column; gap: 8px; }
+.s04-places { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--line-normal-neutral, #e1e2e4); border-radius: var(--radius-xl); display: flex; flex-direction: column; }
+.s04-places button { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 0; border-radius: var(--radius-lg); background: none; text-align: left; cursor: pointer; }
+.s04-places button:hover { background: var(--fill-normal-interaction-hover, #f4f4f5); }
+.s04-place-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

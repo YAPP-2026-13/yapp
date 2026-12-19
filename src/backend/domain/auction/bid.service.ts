@@ -123,6 +123,11 @@ export class BidService {
     this.repo.setApproval(bid.id, decision, iso(this.now()));
   }
 
+  /** 사장님 승인 시각 (승인 아니면 null) */
+  approvedAt(bidId: string): string | null {
+    return this.repo.approvedAt(bidId);
+  }
+
   resetApprovals(shiftId: string): void {
     this.repo.resetApprovals(shiftId, iso(this.now()));
   }

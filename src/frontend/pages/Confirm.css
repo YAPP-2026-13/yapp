@@ -6,7 +6,7 @@
 .cf-tools button.on { background: var(--text-normal-strong); color: #fff; border-color: transparent; }
 .cf-section { margin-bottom: 40px; }
 .cf-section h2 { margin-bottom: 12px; }
-.cf-row { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.cf-row { display: grid; grid-template-columns: repeat(auto-fill, var(--fw, 281px)); gap: 32px 24px; align-items: start; justify-content: start; }
 .cf-frame { flex: none; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .cf-frame figcaption { display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
 .cf-frame .id { font-weight: 700; }

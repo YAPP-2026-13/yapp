@@ -1,15 +1,23 @@
 // S01 홈 · 대타 찾기 — Figma 34:40
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, BottomNav, Card, Chip, Fab, Icon, icons, Meta, Screen, SectionTitle, ShiftCard, TrendChip } from "../ds/index.ts";
-import { MARKET, SHIFTS } from "../mocks/data.ts";
+import { AppBar, Badge, BottomNav, Card, Chip, Empty, ErrorBox, Fab, Icon, icons, Loading, Meta, Screen, SectionTitle, ShiftCard, TrendChip } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { useMyLocation, withDistance } from "../lib/geo.ts";
+import { useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import type { MarketView } from "../mocks/data.ts";
+import { AlarmLink } from "./_alarm.tsx";
 import "./S01.css";
 
 export default function S01() {
   const navigate = useNavigate();
+  const shifts = useQuery(() => api.homeShifts(), []);
+  const { here } = useMyLocation();
+  useTopic("market", () => shifts.reload());
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand />
+      <AppBar title="SOLO EXCHANGE" brand action={<AlarmLink />} />
       <main className="ds-body s01-body">
         <MarketCard />
 
@@ -35,9 +43,15 @@ export default function S01() {
         </div>
 
         <SectionTitle title="곧 마감되는 대타" action="전체보기" onAction={() => navigate({ to: "/shifts" })} />
-        {SHIFTS.map((s) => (
-          <ShiftCard key={s.id} shift={s} to={`/shifts/${s.id}`} />
-        ))}
+        {shifts.error ? (
+          <ErrorBox message={shifts.error.message} onRetry={shifts.reload} />
+        ) : !shifts.data ? (
+          <Loading />
+        ) : shifts.data.length === 0 ? (
+          <Empty title="지금 열린 대타가 없어요" description="대타를 등록하면 여기에 보여요." />
+        ) : (
+          shifts.data.map((s) => <ShiftCard key={s.id} shift={withDistance(s, here)} to={`/shifts/${s.id}`} />)
+        )}
       </main>
       <Fab to="/shifts/new" label="대타 등록" />
       <BottomNav active="home" />
@@ -45,8 +59,14 @@ export default function S01() {
   );
 }
 
-/** 시세 카드 — 홈에서는 카드 전체가 시세 상세(M01)로 가는 링크, 시세 상세에서는 hideMore로 링크를 뺀다 */
+const NO_MARKET: MarketView = { average: "-", change: "–", avgOffer: "-", avgDeal: "-", open: "-", candles: [], now: { value: "-", h: 4, low: 0 } };
+
+/** 시세 카드 (S01·M01) — 홈에서는 카드 전체가 시세 상세(M01)로 가는 링크, 시세 상세에서는 hideMore로 링크를 뺀다.
+ *  GET /market/stats, market 토픽 stats.updated 가 오면 다시 부른다. */
 export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
+  const q = useQuery(() => api.market(), []);
+  useTopic("market", (e) => e.event === "stats.updated" && q.reload());
+  const MARKET = q.data ?? NO_MARKET;
   const card = (
     <Card gap={16} className="s01-market">
       <div className="head">

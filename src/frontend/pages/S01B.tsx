@@ -1,20 +1,30 @@
 // S01-B 홈 · 근무 가능 인력 — Figma 38:587
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppBar, BottomNav, Button, Chip, Icon, Meta, Screen, SectionTitle } from "../ds/index.ts";
+// GET /workers?region&date&startHour&endHour&field&urgent&sort (로그인 필요). 요청자 역할의 홈. 칩·정렬을 누르면 다시 불러온다.
+// 역할을 요청자로 바꾼 근무자도 가능 시간을 공개했으면 보인다 (나 자신은 빠짐).
+import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { filterFromChips, workersApi, type WorkerSort } from "../lib/api.workers.ts";
+import { useQuery } from "../lib/query.ts";
+import { useMe } from "../lib/session.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
-import { WORKERS } from "../mocks/people.ts";
+import { AlarmLink } from "./_alarm.tsx";
 import "./S01B.css";
 
 const FILTERS = ["성수동 3km", "12/25 오후", "카페", "긴급 가능"];
+const SORTS = ["희망 시급순", "평점·완료 거래순", "최근 업데이트순"] as const;
+const SORT_KEY: Record<(typeof SORTS)[number], WorkerSort> = { "희망 시급순": "pay", "평점·완료 거래순": "rating", "최근 업데이트순": "recent" };
 
 export default function S01B() {
   const navigate = useNavigate();
   const [filters, setFilters] = useState<string[]>(["성수동 3km"]);
+  const [sort, setSort] = useState<(typeof SORTS)[number]>("희망 시급순");
+  const q = useQuery(() => workersApi.list({ ...filterFromChips(filters), sort: SORT_KEY[sort] }), [filters.join("|"), sort]);
+  const { me } = useMe();
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand />
+      <AppBar title="SOLO EXCHANGE" brand action={<AlarmLink />} />
       <main className="ds-body">
         <div className="s01b-filters">
           <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "workers" } })}>
@@ -30,9 +40,16 @@ export default function S01B() {
           ))}
         </div>
 
-        <SectionTitle title="크리스마스에 일할 수 있는 24명" action="희망 시급순" />
+        <SectionTitle
+          title={`크리스마스에 일할 수 있는 ${q.data?.total ?? "-"}명`}
+          action={sort}
+          onAction={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!)}
+        />
         <div className="ds-stack">
-          {WORKERS.map((w) => (
+          {q.error && <ErrorBox message={q.error.message} onRetry={q.reload} />}
+          {!q.data && !q.error && <Loading />}
+          {q.data?.list.length === 0 && <Empty title="아직 공개된 근무자가 없어요" />}
+          {(q.data?.list ?? []).map((w) => (
             <Link key={w.id} to={`/workers/${w.id}`} className="s01b-worker">
               <CharAvatar character={w.character} size={40} />
               <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -47,7 +64,7 @@ export default function S01B() {
           ))}
         </div>
 
-        <div className="s01b-mine">
+        {me?.role !== "requester" && <div className="s01b-mine">
           <div className="ds-stack" style={{ gap: 4 }}>
             <p className="t-heading-s c-strong">나도 크리스마스에 일할 수 있어요</p>
             <p className="t-body-xs c-neutral">
@@ -59,7 +76,7 @@ export default function S01B() {
           <Button variant="secondary" onClick={() => navigate({ to: "/availability" })}>
             근무 가능 시간 등록
           </Button>
-        </div>
+        </div>}
       </main>
       <BottomNav active="home" />
     </Screen>

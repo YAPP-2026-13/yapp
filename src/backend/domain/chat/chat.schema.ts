@@ -9,6 +9,8 @@ export type SendMessageInput = z.infer<typeof sendMessageSchema>;
 export const listMessagesQuery = z.object({
   /** 이 ID보다 뒤의 메시지만 (폴링) */
   after: z.coerce.number().int().min(0).optional(),
+  /** after 가 없을 때: 이 ID보다 앞의 메시지 중 최신 limit 개 (위로 스크롤해 더 보기). 둘 다 없으면 최신 limit 개 */
+  before: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(100),
 });
 export type ListMessagesQuery = z.infer<typeof listMessagesQuery>;

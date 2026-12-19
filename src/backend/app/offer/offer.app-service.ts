@@ -1,5 +1,5 @@
 import type { AuthUser } from "../../common/context.ts";
-import { forbidden } from "../../common/errors.ts";
+import { forbidden, notFound } from "../../common/errors.ts";
 import type { Tx } from "../../common/transaction.ts";
 import type {
   BidService,
@@ -36,7 +36,10 @@ export class OfferAppService {
     this.sweeper.run();
     const out = this.events.batch();
     const offer = this.tx(() => {
-      this.users.getWorker(input.workerId);
+      // 역할을 요청자로 바꾼 근무자에게도 제안할 수 있다 (가능 시간이나 이력서가 있으면)
+      this.users.get(input.workerId);
+      if (input.workerId === user.id) throw forbidden("나에게는 제안할 수 없어요.", "SELF_OFFER");
+      if (!this.availability.find(input.workerId) && !this.users.hasResume(input.workerId)) throw notFound("근무자를 찾을 수 없어요.", "WORKER_NOT_FOUND");
       let shift = null;
       if (input.shiftId) {
         shift = this.shifts.get(input.shiftId);
@@ -103,7 +106,13 @@ export class OfferAppService {
   }
 
   cancel(user: AuthUser, id: string): OfferView {
-    const offer = this.tx(() => this.offers.cancel(this.offers.get(id), user.id));
+    const out = this.events.batch();
+    const offer = this.tx(() => {
+      const o = this.offers.cancel(this.offers.get(id), user.id);
+      out.notify({ userId: o.workerId, kind: "offer.canceled", text: `${user.name}님이 ${o.storeName} 근무 제안을 취소했어요.`, link: "/deals", refId: o.id });
+      return o;
+    });
+    out.flush();
     return this.view(offer);
   }
 

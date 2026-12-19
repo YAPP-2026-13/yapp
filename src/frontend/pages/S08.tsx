@@ -1,14 +1,20 @@
 // S08 지원자 상세 · A05 보상 협상 — Figma 36:462
+// GET /bids/:id (요청자 쪽). 다시 제안 POST /bids/:id/offers, 수락 /accept → 승인 링크(S09), 거절 /reject.
+// shift:<id> 의 offer.countered(이 지원)가 오면 다시 부른다.
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, SpeechBubble, signedWon, type Offer } from "../ds/index.ts";
-import { CharAvatar } from "./_charAvatar.tsx";
+import { AppBar, Badge, Body, Button, Chip, ConfirmSheet, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, SpeechBubble, signedWon } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import type { BidForRequester, Offer } from "../mocks/bids.ts";
+import { Pending } from "./_pending.tsx";
+import { CharacterAvatar, CROPS } from "./S07.tsx";
 import auctionVector from "../assets/icons/s08-auction-vector.svg";
 import addSmall from "../assets/icons/add-small.svg";
 import equalIcon from "../assets/icons/equal.svg";
 import moneyUp from "../assets/icons/money-up.svg";
-import { approvedIds } from "../mocks/demo.ts";
-import { BASE_PAY, findApplicant, type Applicant } from "../mocks/people.ts";
 import "./S08.css";
 
 const won = (n: number) => n.toLocaleString("ko-KR");
@@ -16,26 +22,61 @@ const won = (n: number) => n.toLocaleString("ko-KR");
 const REASONS = ["오픈 준비 부탁해요", "경력을 우대해요", "마감까지 가능해요"];
 
 export default function S08() {
-  const { applicantId } = useParams({ strict: false }) as { applicantId?: string };
-  const person = findApplicant(applicantId);
-  return <ApplicantDetail key={person.id} person={person} />;
+  const { applicantId = "b1" } = useParams({ strict: false }) as { applicantId?: string };
+  const q = useQuery(() => api.bidForRequester(applicantId), [applicantId]);
+  useTopic(q.data ? `shift:${q.data.shiftId}` : null, (e) => {
+    if ((e.data as { bidId?: string } | undefined)?.bidId === applicantId || e.event === "approval.updated") q.reload();
+  });
+  if (!q.data) return <Pending q={q} title="지원자 상세" />;
+  return <Detail v={q.data} reload={q.reload} />;
 }
 
-function ApplicantDetail({ person }: { person: Applicant }) {
+function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
   const navigate = useNavigate();
-  const approved = approvedIds(["a2"]).includes(person.id);
-  const [offers, setOffers] = useState<Offer[]>(person.offers);
+  const BASE_PAY = v.basePay;
+  const [offers, setOffers] = useState<Offer[]>(v.offers);
   const [amount, setAmount] = useState<number | null>(null);
   const [reason, setReason] = useState("");
+  const [asking, setAsking] = useState(false);
+  // 서버에서 다시 받으면 내역을 바꾼다
+  const [seen, setSeen] = useState(v.offers);
+  if (seen !== v.offers) {
+    setSeen(v.offers);
+    setOffers(v.offers);
+  }
 
   const last = offers[offers.length - 1]!;
-  const theirs = [...offers].reverse().find((o) => o.from === "other")!;
+  const theirs = [...offers].reverse().find((o) => o.from === "other") ?? last;
   const hope = theirs.amount;
-  const draft = amount ?? hope - 2000; // 입력 전엔 Figma 예시처럼 희망보다 2,000원 낮은 값으로 미리 보여준다
+  const draft = amount ?? (isMock() ? 26000 : hope - 1000); // 입력 전엔 Figma 예시 값으로 미리 보여준다
   const diff = draft - hope;
-  const waitingMe = last.from === "other" && last.status === "pending";
+  const waitingMe = v.active && last.from === "other" && last.status === "pending";
+  const mine = last.from === "me" && last.status === "pending";
 
-  const sendCounter = () => {
+  const act = useAction(async (kind: "counter" | "accept" | "reject") => {
+    if (isMock()) {
+      if (kind === "counter") sendCounterLocal();
+      if (kind === "accept") navigate({ to: "/shifts/r1/share" });
+      if (kind === "reject") navigate({ to: "/shifts/$shiftId/applicants", params: { shiftId: "r1" } });
+      return;
+    }
+    if (kind === "counter") {
+      await api.counter(v.bidId, draft, reason);
+      setAmount(null);
+      setReason("");
+      reload();
+    }
+    if (kind === "accept") {
+      await api.acceptOffer(v.bidId);
+      navigate({ to: `/shifts/${v.shiftId}/share` });
+    }
+    if (kind === "reject") {
+      if (waitingMe) await api.rejectOffer(v.bidId);
+      navigate({ to: `/shifts/${v.shiftId}/applicants` });
+    }
+  });
+
+  const sendCounterLocal = () => {
     setOffers((prev) => [
       ...prev.map((o) => ({ ...o, status: "expired" as const })),
       {
@@ -45,7 +86,7 @@ function ApplicantDetail({ person }: { person: Applicant }) {
         at: "방금",
         kind: "다시 제안",
         amount: draft,
-        delta: `${person.name} 제안과 ${signedWon(diff)}원 차이`,
+        delta: `${v.workerName} 제안과 ${signedWon(diff)}원 차이`,
         request: reason || undefined,
       },
     ]);
@@ -58,15 +99,15 @@ function ApplicantDetail({ person }: { person: Applicant }) {
       <AppBar title="지원자 상세" back />
       <Body gap={24}>
         <section className="s08-profile">
-          <CharAvatar character={person.character} size={64} />
+          <CharacterAvatar crop={CROPS[v.character]} size={64} />
           <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 4 }}>
-            <p className="t-heading-l c-strong">{person.name}</p>
-            <Meta items={person.stats} className="t-body-xs c-alt" />
+            <p className="t-heading-l c-strong">{v.workerName}</p>
+            <Meta items={v.stats} className="t-body-xs c-alt" />
             <div className="ds-row" style={{ gap: 6 }}>
-              {person.badges.map((b) => (
+              {v.badges.map((b) => (
                 <Badge key={b}>{b}</Badge>
               ))}
-              {approved ? <Badge tone="mint">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s08-badge-wait">승인 대기</span>}
+              {v.approval === "사장님 승인" ? <Badge tone="mint">{v.approval}</Badge> : <span className="ds-badge t-label-xs-md s08-badge-wait">{v.approval}</span>}
             </div>
           </div>
         </section>
@@ -75,8 +116,9 @@ function ApplicantDetail({ person }: { person: Applicant }) {
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="경력과 자격" />
-          {person.profile.map((p) => (
-            <InfoRow key={p.label} label={p.label} value={<Meta items={p.values} className="t-body-s c-strong" />} />
+          {v.career.length === 0 && <p className="t-body-s c-alt">등록한 경력이 없어요.</p>}
+          {v.career.map(([k, val], i) => (
+            <InfoRow key={`${k}-${i}`} label={k} value={Array.isArray(val) ? <Meta items={val} className="t-body-s c-strong" /> : val} />
           ))}
         </section>
 
@@ -100,12 +142,12 @@ function ApplicantDetail({ person }: { person: Applicant }) {
             </p>
             <span className="ds-row" style={{ gap: 4 }}>
               <Icon name="christmas-clock" size={18} />
-              <span className="t-label-xs-md c-primary">마감 3시간 전</span>
+              <span className="t-label-xs-md c-primary">{v.deadline}</span>
             </span>
           </div>
 
           <div className="s08-summary">
-            <SpeechBubble label={`${person.name}님 제안을 수락하면`} tail="left" />
+            <SpeechBubble label={`${v.workerName}님 제안을 수락하면`} tail="left" />
             <div className="s08-metrics">
               <div className="metric">
                 <span className="t-label-xs-md">기본 급여</span>
@@ -131,7 +173,7 @@ function ApplicantDetail({ person }: { person: Applicant }) {
 
           <Input
             label="다른 금액 제안하기"
-            placeholder={`+${won(hope - 2000)}`}
+            placeholder="+26,000"
             suffix="원"
             inputMode="numeric"
             value={amount === null ? "" : `+${won(amount)}`}
@@ -166,17 +208,39 @@ function ApplicantDetail({ person }: { person: Applicant }) {
           </div>
         </section>
       </Body>
-      <CtaBar hint="수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.">
-        <Button variant="secondary" onClick={() => navigate({ to: "/shifts/$shiftId/applicants", params: { shiftId: "r1" } })}>
+      <CtaBar
+        hint={
+          act.error ??
+          (v.agreed !== null
+            ? `+${won(v.agreed)}원에 합의했어요. 사장님 승인 뒤 최종 선택할 수 있어요.`
+            : mine && !isMock()
+              ? `${v.workerName}님의 응답을 기다리고 있어요.`
+              : "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.")
+        }
+      >
+        <Button variant="secondary" disabled={act.pending || !waitingMe} onClick={() => setAsking(true)}>
           제안 거절
         </Button>
-        <Button variant="secondary" disabled={!amount} onClick={sendCounter}>
+        <Button variant="secondary" disabled={act.pending || amount === null || (!isMock() && (!v.active || mine))} onClick={() => act.run("counter")}>
           다시 제안하기
         </Button>
-        <Button disabled={!waitingMe} onClick={() => navigate({ to: "/shifts/r1/share" })}>
+        <Button disabled={!waitingMe || act.pending} onClick={() => act.run("accept")}>
           제안 수락
         </Button>
       </CtaBar>
+
+      {asking && (
+        <ConfirmSheet
+          title={`${v.workerName}님 제안을 거절할까요?`}
+          description="거절한 제안은 다시 수락할 수 없어요."
+          confirmLabel="거절하기"
+          onConfirm={() => {
+            setAsking(false);
+            void act.run("reject");
+          }}
+          onClosed={() => setAsking(false)}
+        />
+      )}
     </Screen>
   );
 }

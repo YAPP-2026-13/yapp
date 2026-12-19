@@ -1,16 +1,20 @@
 // S06 대타 지원 · A03 입찰 등록 — Figma 35:493
 import { useState } from "react";
+// GET /shifts/:id → POST /shifts/:id/bids {amount?, message} → 내 지원(A05)으로
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Button, Chip, CtaBar, Dot, Input, Screen, SectionDivider } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import type { ApplyShift } from "../mocks/shift.ts";
+import { Pending } from "./_pending.tsx";
 import heroMoney from "../assets/icons/s06-hero-money.svg";
 import radioOn from "../assets/icons/s06-radio-on.svg";
-import { findShift, findShiftDetail } from "../mocks/data.ts";
-import { applyTo } from "../mocks/demo.ts";
 import "./S06.css";
 
 const MAX = 100_000;
 const STEP = 1_000;
-const QUICK_STEPS = [5_000, 10_000, 15_000]; // 첫 추가 보상에 더하는 금액
+const QUICK = [25_000, 30_000, 35_000];
 
 const won = (n: number) => n.toLocaleString("ko-KR");
 const clamp = (n: number) => Math.max(0, Math.min(MAX, Math.round(n / STEP) * STEP));
@@ -18,23 +22,27 @@ const clamp = (n: number) => Math.max(0, Math.min(MAX, Math.round(n / STEP) * ST
 type Mode = "asis" | "propose";
 
 export default function S06() {
+  const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
+  const q = useQuery(() => api.applyShift(shiftId), [shiftId]);
+  if (!q.data) return <Pending q={q} title="보상 제안하기" />;
+  return <ApplyForm SHIFT={q.data} />;
+}
+
+function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
   const navigate = useNavigate();
-  const { shiftId } = useParams({ strict: false }) as { shiftId?: string };
-  const shift = findShift(shiftId);
-  const { base, extra: firstExtra, workHours } = findShiftDetail(shiftId);
-  const [mode, setMode] = useState<Mode>("propose");
-  const [amount, setAmount] = useState(firstExtra + 10_000);
+  const [mode, setMode] = useState<Mode>(SHIFT.negotiable ? "propose" : "asis");
+  const [amount, setAmount] = useState(isMock() ? 30_000 : clamp(SHIFT.firstExtra + 5_000));
   const [reason, setReason] = useState("");
+  const submit = useAction(async () => {
+    if (isMock()) return navigate({ to: "/deals" });
+    const bid = await api.apply(SHIFT.id, { amount: mode === "asis" ? undefined : amount, message: reason.trim() || null });
+    navigate({ to: `/bids/${bid.id}/negotiate` });
+  });
 
-  const extra = mode === "asis" ? firstExtra : amount;
-  const total = base + extra;
-  const hourly = Math.round(total / workHours / 100) * 100;
+  const extra = mode === "asis" ? SHIFT.firstExtra : amount;
+  const total = SHIFT.base + extra;
+  const hourly = Math.round(total / SHIFT.workHours / 100) * 100;
   const pct = (amount / MAX) * 100;
-
-  const submit = () => {
-    applyTo(shift.id, extra);
-    navigate({ to: "/deals" });
-  };
 
   return (
     <Screen>
@@ -52,16 +60,16 @@ export default function S06() {
 
         <section className="s06-summary">
           <div className="ds-meta t-heading-s c-strong">
-            <span>{shift.store}</span>
+            <span>{SHIFT.store}</span>
             <Dot />
-            <span>{shift.category}</span>
+            <span>{SHIFT.category}</span>
           </div>
           <div className="ds-meta t-body-xs c-neutral">
-            <span>{shift.time}</span>
+            <span>{SHIFT.time}</span>
             <Dot />
-            <span>{shift.breakTime}</span>
+            <span>{SHIFT.breakTime}</span>
             <Dot />
-            <span>{shift.location} {shift.distance}</span>
+            <span>{SHIFT.place}</span>
           </div>
         </section>
 
@@ -72,11 +80,11 @@ export default function S06() {
               <Dot />
               <span>사장님 지급</span>
             </div>
-            <p className="t-heading-m c-strong">{won(base)}원</p>
+            <p className="t-heading-m c-strong">{won(SHIFT.base)}원</p>
           </div>
           <div className="stat">
             <p className="t-label-xs-md c-alt">첫 추가 보상</p>
-            <p className="t-heading-m c-strong">+{won(firstExtra)}원</p>
+            <p className="t-heading-m c-strong">+{won(SHIFT.firstExtra)}원</p>
           </div>
         </div>
 
@@ -89,19 +97,19 @@ export default function S06() {
             <span className="txt">
               <strong className="t-heading-s c-strong">제시된 보상으로 지원하기</strong>
               <span className="ds-meta t-body-xs c-alt">
-                <span>추가 보상 +{won(firstExtra)}원</span>
+                <span>추가 보상 +{won(SHIFT.firstExtra)}원</span>
                 <Dot />
-                <span>총 {won(base + firstExtra)}원</span>
+                <span>총 {won(SHIFT.base + SHIFT.firstExtra)}원</span>
               </span>
             </span>
           </button>
-          <button type="button" role="radio" aria-checked={mode === "propose"} className={`s06-option${mode === "propose" ? " on" : ""}`} onClick={() => setMode("propose")}>
+          {SHIFT.negotiable && <button type="button" role="radio" aria-checked={mode === "propose"} className={`s06-option${mode === "propose" ? " on" : ""}`} onClick={() => setMode("propose")}>
             <Radio on={mode === "propose"} />
             <span className="txt">
               <strong className="t-heading-s c-strong">보상 제안하기</strong>
               <span className="t-body-xs c-alt">경험, 이동 거리, 근무 시간을 고려해 금액을 정해요</span>
             </span>
-          </button>
+          </button>}
         </section>
 
         <SectionDivider />
@@ -136,7 +144,7 @@ export default function S06() {
               </div>
             </div>
             <div className="ds-chips">
-              {QUICK_STEPS.map((s) => firstExtra + s).map((q) => (
+              {QUICK.map((q) => (
                 <Chip key={q} label={`+${won(q)}`} selected={amount === q} onClick={() => setAmount(q)} />
               ))}
             </div>
@@ -145,18 +153,18 @@ export default function S06() {
         )}
 
         <section className="s06-breakdown">
-          <Row label="기본 급여" value={[`${won(base)}원`, "사장님 지급"]} />
+          <Row label="기본 급여" value={[`${won(SHIFT.base)}원`, "사장님 지급"]} />
           <Row label="추가 보상" value={[`+${won(extra)}원`, "요청자 지급"]} />
           <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />
-          <Row label="시간당 환산" value={[`약 ${won(hourly)}원 (휴게 제외 ${workHours}시간)`]} />
+          <Row label="시간당 환산" value={[`약 ${won(hourly)}원 (휴게 제외 ${+SHIFT.workHours.toFixed(1)}시간)`]} />
         </section>
 
         <Input label="제안 사유 (선택)" placeholder="예) 카페 마감 경력 2년이에요." value={reason} onChange={(e) => setReason(e.target.value)} />
         <p className="t-body-xs c-alt">확정 전까지 수정·철회할 수 있고, 요청자가 직접 골라요.</p>
       </main>
 
-      <CtaBar>
-        <Button disabled={mode === "propose" && amount === 0} onClick={submit}>
+      <CtaBar hint={submit.error ?? undefined}>
+        <Button disabled={submit.pending || (mode === "propose" && amount === 0)} onClick={() => submit.run()}>
           {mode === "asis" ? "이 조건으로 지원하기" : `추가 보상 ${won(amount)}원 제안하기`}
         </Button>
       </CtaBar>

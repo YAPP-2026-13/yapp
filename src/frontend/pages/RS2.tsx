@@ -1,10 +1,40 @@
 // RS2 내 이력서 상세 — Figma 80:1764 (업무 경험 여러 건을 타임라인으로)
-import { Link } from "@tanstack/react-router";
-import { AppBar, Badge, Screen } from "../ds/index.ts";
-import { MY_RESUME as R } from "../mocks/resume.ts";
+// GET /resumes/me (없으면 등록 안내) · 삭제 = DELETE /resumes/me
+import { Link, useNavigate } from "@tanstack/react-router";
+import { AppBar, Badge, Body, Button, Empty, Screen } from "../ds/index.ts";
+import { workersApi } from "../lib/api.workers.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { Pending } from "./_pending.tsx";
 import "./RS.css";
 
 export default function RS2() {
+  const navigate = useNavigate();
+  const q = useQuery(() => workersApi.myResume(), []);
+  const remove = useAction(async () => {
+    if (!window.confirm("이력서를 삭제할까요? 다시 등록할 수 있어요.")) return;
+    await workersApi.deleteResume();
+    navigate({ to: "/my" });
+  });
+  if (q.data === undefined) return <Pending q={q} title="내 이력서" />;
+  const R = q.data;
+  if (!R)
+    return (
+      <Screen>
+        <AppBar title="내 이력서" back />
+        <Body>
+          <Empty
+            title="아직 등록한 이력서가 없어요"
+            description="이력서를 등록하면 사장님이 경력을 보고 먼저 제안할 수 있어요."
+            action={
+              <Button block={false} onClick={() => navigate({ to: "/my/resume/new" })}>
+                이력서 등록하기
+              </Button>
+            }
+          />
+        </Body>
+      </Screen>
+    );
+
   return (
     <Screen>
       <AppBar title="내 이력서" back />
@@ -32,8 +62,8 @@ export default function RS2() {
         <section className="rs-card">
           <p className="t-heading-s c-strong">업무 경험</p>
           <ol className="rs-timeline">
-            {R.experiences.map((e) => (
-              <li key={e.place + e.period}>
+            {R.experiences.map((e, i) => (
+              <li key={i}>
                 <div className="ds-row" style={{ gap: 6, flexWrap: "wrap" }}>
                   <strong className="t-heading-s c-strong">{e.place}</strong>
                   <Badge tone="outline">{e.field}</Badge>
@@ -60,6 +90,10 @@ export default function RS2() {
         <Link to="/my/resume/edit" className="rs-edit-btn t-heading-s">
           이력서 수정하기
         </Link>
+        <button type="button" className="rs-remove t-body-xs" style={{ alignSelf: "center" }} disabled={remove.pending} onClick={() => void remove.run()}>
+          {remove.pending ? "삭제 중…" : "이력서 삭제"}
+        </button>
+        {remove.error && <p className="t-body-xs c-alt" style={{ textAlign: "center" }}>{remove.error}</p>}
       </main>
     </Screen>
   );

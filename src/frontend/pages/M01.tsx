@@ -1,17 +1,21 @@
 // M01 시세 상세 — Figma 214:3207 (S01 시세 카드에서 진입)
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Button, CtaBar, Screen } from "../ds/index.ts";
+import { marketApi } from "../lib/api.market.ts";
+import { useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
 import { MarketCard } from "./S01.tsx";
 import "./M01.css";
 
-// 목 데이터 (API 연결 전)
-const TABLES = [
-  { title: "분야별 평균 총보상", rows: [["카페", "95,000원", "▲ 8%"], ["음식점", "87,000원", "▲ 15%"], ["판매", "90,000원", "▲ 5%"], ["물류", "110,000원", "▲ 21%"]] },
-  { title: "지역별 평균 총보상", rows: [["성수동", "98,000원", "▲ 12%"], ["건대입구", "92,000원", "▲ 6%"], ["홍대입구", "101,000원", "▲ 18%"]] },
-];
+// 위 시세 카드와 아래 분야·지역별 표 모두 GET /market/stats (표는 byCategory·byRegion). market stats.updated 오면 다시 부른다.
 
 export default function M01() {
   const navigate = useNavigate();
+  const tables = useQuery(() => marketApi.tables(), []);
+  useTopic("market", (e) => {
+    if (e.event === "stats.updated") tables.reload();
+  });
+  const TABLES = tables.data ?? [];
   return (
     <Screen bg="alt">
       <AppBar title="크리스마스 대타 시세" back />
@@ -20,6 +24,7 @@ export default function M01() {
         {TABLES.map((t) => (
           <section key={t.title} className="m01-table">
             <h2 className="t-heading-s c-strong">{t.title}</h2>
+            {t.rows.length === 0 && <p className="t-body-xs c-alt">{t.empty}</p>}
             {t.rows.map(([k, v, ch]) => (
               <div key={k} className="row">
                 <span className="t-body-s c-normal k">{k}</span>

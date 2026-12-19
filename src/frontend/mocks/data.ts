@@ -17,6 +17,8 @@ export const SHIFTS: Shift[] = [
     total: "95,000원",
     applicants: "지원자 4명",
     bidInfo: ["비공개 입찰", "협상 가능"],
+    lat: 37.5436,
+    lng: 127.0561,
   },
   {
     id: "r2",
@@ -33,6 +35,8 @@ export const SHIFTS: Shift[] = [
     total: "87,000원",
     applicants: "지원자 2명",
     bidInfo: ["비공개 입찰", "협상 가능"],
+    lat: 37.541,
+    lng: 127.0703,
   },
   {
     id: "r3",
@@ -49,81 +53,10 @@ export const SHIFTS: Shift[] = [
     total: "90,000원",
     applicants: "지원자 7명",
     bidInfo: ["비공개 입찰"],
+    lat: 37.5427,
+    lng: 127.0525,
   },
 ];
-
-/** 없는 id로 들어오면 Figma 예시(카페 소복)를 보여준다 */
-export const findShift = (id?: string) => SHIFTS.find((s) => s.id === id) ?? SHIFTS[0]!;
-
-/** 대타 상세(S03)·지원(S06)에만 쓰는 값. r1은 Figma 예시, r2·r3은 목록 값에 맞춰 채웠다 */
-export type ShiftDetail = {
-  address: string;
-  remaining: string;
-  auctionEnd: string;
-  confirmBy: string;
-  base: number;
-  extra: number;
-  /** 휴게를 뺀 근무 시간 */
-  workHours: number;
-  work: [label: string, value: string][];
-};
-const DETAILS: Record<string, ShiftDetail> = {
-  r1: {
-    address: "서울 성동구 성수이로 00",
-    remaining: "3시간 12분",
-    auctionEnd: "12/24 22:00",
-    confirmBy: "12/25 08:00",
-    base: 75_000,
-    extra: 20_000,
-    workHours: 7,
-    work: [
-      ["근무일", "12월 25일 (금)"],
-      ["시간", "10:00 – 18:00"],
-      ["휴게", "1시간"],
-      ["업무", "음료 제조, 포스 계산"],
-      ["필요한 경력", "카페 6개월 이상"],
-      ["복장과 준비물", "검정 상의, 보건증"],
-      ["유의사항", "오픈 30분 전 도착"],
-    ],
-  },
-  r2: {
-    address: "서울 광진구 능동로 00",
-    remaining: "5시간 12분",
-    auctionEnd: "12/25 00:00",
-    confirmBy: "12/25 12:00",
-    base: 52_000,
-    extra: 35_000,
-    workHours: 4.5,
-    work: [
-      ["근무일", "12월 25일 (금)"],
-      ["시간", "17:00 – 22:00"],
-      ["휴게", "30분"],
-      ["업무", "주문, 서빙, 테이블 정리"],
-      ["필요한 경력", "음식점 3개월 이상"],
-      ["복장과 준비물", "검정 바지, 보건증"],
-      ["유의사항", "근무 10분 전 도착"],
-    ],
-  },
-  r3: {
-    address: "서울 성동구 연무장길 00",
-    remaining: "12시간 12분",
-    auctionEnd: "12/25 07:00",
-    confirmBy: "12/25 10:00",
-    base: 80_000,
-    extra: 10_000,
-    workHours: 7,
-    work: [
-      ["근무일", "12월 25일 (금)"],
-      ["시간", "12:00 – 20:00"],
-      ["휴게", "1시간"],
-      ["업무", "굿즈 판매, 포스 계산"],
-      ["필요한 경력", "무관"],
-      ["복장과 준비물", "편한 신발"],
-      ["유의사항", "유니폼은 현장에서 지급"],
-    ],
-  },
-};
-export const findShiftDetail = (id?: string) => DETAILS[findShift(id).id]!;
 
 export const MARKET = {
   average: "98,000원",
@@ -142,4 +75,33 @@ export const MARKET = {
     { label: "21시", h: 24, low: 39 },
   ],
   now: { value: "98", h: 24, low: 48 },
+};
+
+export type MarketView = typeof MARKET;
+
+/** M01 표 (서버에 분야·지역별 집계가 아직 없어서 목 데이터만 쓴다) */
+export const MARKET_TABLES = [
+  { title: "분야별 평균 총보상", rows: [["카페", "95,000원", "▲ 8%"], ["음식점", "87,000원", "▲ 15%"], ["판매", "90,000원", "▲ 5%"], ["물류", "110,000원", "▲ 21%"]] },
+  { title: "지역별 평균 총보상", rows: [["성수동", "98,000원", "▲ 12%"], ["건대입구", "92,000원", "▲ 6%"], ["홍대입구", "101,000원", "▲ 18%"]] },
+];
+
+/** S01L 목록 (목: 4번째는 r1 복사본) */
+export const SHIFTS_ALL = [...SHIFTS, { ...SHIFTS[0]!, id: "r1" }];
+export const SHIFTS_TOTAL = 128;
+
+/** 마이 (요청자): 내가 올린 대타 */
+export type MyShiftRow = { id: string; store: string; time: string; status: string; applicants: string };
+export const MY_SHIFTS: MyShiftRow[] = [
+  { id: "r1", store: "카페 소복 성수점", time: "12/25 10:00–18:00", status: "모집 중", applicants: "지원자 4명" },
+];
+
+/** A07-b·c·d 결과 화면 */
+export type ResultView = { store: string; time: string; firstExtra: string; applicants: string; closedAt: string; lastOffer: string };
+export const RESULT_VIEW: ResultView = {
+  store: "카페 소복 성수점",
+  time: "12/25 10:00 – 18:00",
+  firstExtra: "+20,000원",
+  applicants: "0명",
+  closedAt: "12/24 22:00",
+  lastOffer: "+35,000원",
 };

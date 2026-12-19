@@ -1,100 +1,66 @@
 // C02 채팅방 — Figma 69:1210 (거래 확정 후 1:1 채팅)
-import { useEffect, useRef, useState, type ReactNode } from "react";
+// GET /chat/rooms/:id(+/messages: 최신 50개·읽음 처리, 위에서 "이전 메시지 보기" = ?before) · POST 보내기 · chat:<roomId> message.created 실시간 수신
+// 빠른 답장 칩은 칩 글자를 그대로 보낸다. "거래 상세"는 내 역할에 맞는 거래 화면으로 (lib/api.chat.ts dealDetailPath).
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Button, ChatBubble, Chip, Icon, Meta, Screen } from "../ds/index.ts";
-import { CharAvatar, InitialAvatar } from "./_charAvatar.tsx";
+import { useChatRoom } from "../lib/api.chat.ts";
+import { useMe } from "../lib/session.ts";
+import { Pending } from "./_pending.tsx";
+import { CharAvatar } from "./_charAvatar.tsx";
 import addIcon from "../assets/icons/c02-add.svg";
 import sendIcon from "../assets/icons/c02-arrow-send.svg";
-import { confirmedApplicant } from "../mocks/demo.ts";
-import { BASE_PAY } from "../mocks/people.ts";
 import "./C02.css";
-
-type Message = { id: number; from: "me" | "other"; text: string; time: string };
-
-type Room = { name: string; avatar: ReactNode; store: string; time: string; total: string; pay: string; opened: string; messages: Message[] };
-
-const won = (n: number) => n.toLocaleString("ko-KR");
-
-/** c2는 직접 제안한 사장님, 나머지는 내 대타로 확정된 근무자와의 채팅 */
-const findRoom = (id?: string): Room => {
-  if (id === "c2")
-    return {
-      name: "윈터마켓 팝업 사장님",
-      avatar: <InitialAvatar initial="윈" size={28} />,
-      store: "윈터마켓 팝업스토어",
-      time: "12/25 12:00 – 20:00",
-      total: "90,000",
-      pay: "기본 80,000 + 추가 10,000 (예치 완료)",
-      opened: "12/24 15:10",
-      messages: [
-        { id: 1, from: "other", text: "안녕하세요! 제안 수락해\n주셔서 감사해요.", time: "15:12" },
-        { id: 2, from: "me", text: "안녕하세요! 따로 챙겨갈\n준비물이 있을까요?", time: "15:20" },
-        { id: 3, from: "other", text: "유니폼은 현장에서 드릴게요.", time: "15:24" },
-      ],
-    };
-  const who = confirmedApplicant();
-  return {
-    name: who.name,
-    avatar: <CharAvatar character={who.character} size={28} />,
-    store: "카페 소복 성수점",
-    time: "12/25 10:00 – 18:00",
-    total: won(BASE_PAY + who.extra),
-    pay: `기본 ${won(BASE_PAY)} + 추가 ${won(who.extra)} (예치 완료)`,
-    opened: "12/24 16:40",
-    messages: [
-      { id: 1, from: "other", text: `안녕하세요! 내일 대타 맡은\n${who.name}이에요.`, time: "16:42" },
-      { id: 2, from: "me", text: "감사해요! 오픈 30분 전인\n9시 30분까지 와주시면 돼요.", time: "16:45" },
-      { id: 3, from: "other", text: "복장은 검정 상의면 될까요?", time: "16:46" },
-      { id: 4, from: "me", text: "네, 앞치마는 매장에 있어요.\n매니저님께도 말해둘게요.", time: "16:47" },
-      { id: 5, from: "other", text: "오픈 30분 전에 도착할게요!", time: "16:48" },
-    ],
-  };
-};
 
 const QUICK = ["근무 정보", "매장 위치", "근무 완료 확인"];
 
-const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-
 export default function C02() {
-  const { roomId } = useParams({ strict: false }) as { roomId?: string };
-  return <ChatRoom key={roomId} room={findRoom(roomId)} />;
-}
-
-function ChatRoom({ room }: { room: Room }) {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<Message[]>(room.messages);
+  const { roomId = "c1" } = useParams({ strict: false }) as { roomId?: string };
+  const { me } = useMe();
+  const room = useChatRoom(roomId, me?.id);
+  const messages = room.data?.messages ?? [];
   const [draft, setDraft] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
+  // 새 메시지(맨 뒤)가 바뀔 때만 아래로. 이전 기록을 앞에 붙일 때는 그대로 둔다.
+  const lastId = messages.at(-1)?.id;
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+  }, [lastId]);
 
   const send = (text: string) => {
-    const t = text.trim();
-    if (!t) return;
-    setMessages((m) => [...m, { id: Date.now(), from: "me", text: t, time: now() }]);
+    if (!text.trim()) return;
     setDraft("");
+    setSendError(null);
+    room.send(text).catch((e: Error) => {
+      setSendError(e.message || "메시지를 보내지 못했어요.");
+      setDraft(text);
+    });
   };
+
+  if (!room.data) return <Pending q={room} title="채팅" />;
+  const H = room.data.header;
 
   return (
     <Screen>
-      <AppBar title={room.name} back />
+      <AppBar title={H.partnerName} back />
 
       <div className="c02-pin">
         <div className="ds-row" style={{ gap: 12 }}>
           <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 4, alignItems: "flex-start" }}>
-            <span className="c02-badge t-label-xs-md">거래 확정</span>
+            <span className="c02-badge t-label-xs-md">{H.badge}</span>
             <div className="ds-stack" style={{ gap: 2 }}>
-              <p className="t-heading-s c-strong">{room.store}</p>
-              <p className="t-heading-s c-strong">{room.time}</p>
+              <p className="t-heading-s c-strong">{H.store}</p>
+              <p className="t-heading-s c-strong">{H.time}</p>
             </div>
             <div className="ds-stack" style={{ gap: 2 }}>
-              <p className="t-body-xs c-alt">총 보상 {room.total}원</p>
-              <p className="t-body-xs c-alt">{room.pay}</p>
+              <p className="t-body-xs c-alt">{H.total}</p>
+              {H.breakdown && <p className="t-body-xs c-alt">{H.breakdown}</p>}
             </div>
           </div>
-          <Button variant="secondary" block={false} onClick={() => navigate({ to: "/deals" })}>
+          <Button variant="secondary" block={false} onClick={() => navigate({ to: H.detailTo ?? "/deals" })}>
             거래 상세
           </Button>
         </div>
@@ -107,11 +73,16 @@ function ChatRoom({ room }: { room: Room }) {
       </div>
 
       <div className="c02-messages">
+        {room.data.hasMore && (
+          <button type="button" className="c02-older t-label-xs-md c-alt" onClick={() => void room.loadOlder()}>
+            이전 메시지 보기
+          </button>
+        )}
         <div className="c02-system">
-          <Meta items={[room.opened, "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
+          <Meta items={[H.openedAt, "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
         </div>
         {messages.map((m) => (
-          <ChatBubble key={m.id} from={m.from} message={m.text} time={m.time} avatar={room.avatar} />
+          <ChatBubble key={m.id} from={m.from} message={m.text} time={m.time} avatar={<CharAvatar character={H.partnerCharacter} size={28} />} />
         ))}
         <div ref={endRef} className="c02-end" />
       </div>
@@ -125,9 +96,10 @@ function ChatRoom({ room }: { room: Room }) {
       >
         <div className="c02-quick">
           {QUICK.map((q) => (
-            <Chip key={q} label={q} />
+            <Chip key={q} label={q} onClick={() => send(q)} />
           ))}
         </div>
+        {sendError && <p className="t-body-xs" style={{ color: "var(--status-negative, #e5484d)" }}>{sendError}</p>}
         <div className="ds-row" style={{ gap: 8 }}>
           <button type="button" className="c02-icon-btn" aria-label="첨부">
             <img src={addIcon} width={24} height={24} alt="" />

@@ -2,6 +2,10 @@
 import { useRef, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomSheet, Button, ChipGroup, Field, Input, MultiChipGroup, ToggleRow } from "../ds/index.ts";
+import { api, type ShiftQuery } from "../lib/api.ts";
+import { useMyLocation } from "../lib/geo.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useQuery } from "../lib/query.ts";
 import cancelIcon from "../assets/icons/s02-cancel.svg";
 import thumbIcon from "../assets/icons/s02-range-thumb.svg";
 import S01 from "./S01.tsx";
@@ -20,6 +24,16 @@ const TIMES = ["오전", "오후", "저녁", "종일"];
 const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"];
 const CAREERS = ["무관", "6개월 이상", "1년 이상"];
 const SORTS = ["총 보상 높은 순", "시급순", "마감 임박순", "가까운 순"];
+const DISTANCES = ["전체", "1km", "3km", "5km"];
+
+/** 시간대 칩 → 슬라이더 범위 */
+const TIME_RANGE: Record<string, [number, number]> = { 오전: [6, 12], 오후: [12, 20], 저녁: [18, 24], 종일: [6, 24] };
+const CAREER_MONTHS: Record<string, number | undefined> = { 무관: undefined, "6개월 이상": 6, "1년 이상": 12 };
+const SORT_KEY: Record<string, ShiftQuery["sort"]> = { "총 보상 높은 순": "total", 시급순: "hourly", "마감 임박순": "deadline", "가까운 순": "distance" };
+/** 긴급 = 경매 마감이 6시간 안 */
+export const URGENT_HOURS = 6;
+const PAY_MIN = 30000;
+const PAY_MAX = 150000;
 
 const DEFAULTS = {
   time: ["오후"],
@@ -28,6 +42,9 @@ const DEFAULTS = {
   pay: [50000, 120000] as [number, number],
   career: ["무관"],
   sort: ["총 보상 높은 순"],
+  distance: ["전체"],
+  extra: true,
+  urgent: true,
 };
 
 const won = (n: number) => n.toLocaleString("ko-KR");
@@ -44,7 +61,41 @@ export default function S02() {
   const [minTotal, setMinTotal] = useState("");
   const [career, setCareer] = useState(DEFAULTS.career);
   const [sort, setSort] = useState(DEFAULTS.sort);
-  const [resetKey, setResetKey] = useState(0);
+  const [region, setRegion] = useState("");
+  const [distance, setDistance] = useState(DEFAULTS.distance);
+  const [extra, setExtra] = useState(DEFAULTS.extra);
+  const [urgent, setUrgent] = useState(DEFAULTS.urgent);
+  const { here } = useMyLocation();
+  const pickTime = (v: string[]) => {
+    setTime(v);
+    if (v[0] && TIME_RANGE[v[0]]) setHours(TIME_RANGE[v[0]]!);
+  };
+
+  // 모든 조건을 서버(GET /shifts)가 거른다. "대타 N건 보기"도 같은 조건으로 센다.
+  const radiusKm = distance[0] && distance[0] !== "전체" ? Number(distance[0].replace("km", "")) : undefined;
+  const sortKey = SORT_KEY[sort[0] ?? ""] ?? "latest";
+  const wholeDay = hours[0] <= 6 && hours[1] >= 24;
+  const query: ShiftQuery = {
+    region: region.trim() || undefined,
+    category: categories.join(",") || undefined,
+    minTotal: Number(minTotal.replace(/[^0-9]/g, "")) || undefined,
+    startHour: wholeDay ? undefined : hours[0],
+    endHour: wholeDay ? undefined : hours[1],
+    minBase: pay[0] > PAY_MIN ? pay[0] : undefined,
+    maxBase: pay[1] < PAY_MAX ? pay[1] : undefined,
+    hasExtra: extra || undefined,
+    career: CAREER_MONTHS[career[0] ?? "무관"],
+    urgentHours: urgent ? URGENT_HOURS : undefined,
+    near: radiusKm || sortKey === "distance" ? `${here.lat.toFixed(5)},${here.lng.toFixed(5)}` : undefined,
+    radiusKm,
+    sort: sortKey,
+  };
+  const count = useQuery(() => api.shiftCount(query), [JSON.stringify(query)]);
+  const apply = (close: () => void) => {
+    if (isMock()) return close();
+    const search = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined && v !== ""));
+    router.navigate({ to: "/shifts", search: search as never });
+  };
 
   const reset = () => {
     setTime(DEFAULTS.time);
@@ -54,7 +105,10 @@ export default function S02() {
     setMinTotal("");
     setCareer(DEFAULTS.career);
     setSort(DEFAULTS.sort);
-    setResetKey((k) => k + 1); // ToggleRow(비제어)도 처음 상태로
+    setRegion("");
+    setDistance(DEFAULTS.distance);
+    setExtra(DEFAULTS.extra);
+    setUrgent(DEFAULTS.urgent);
   };
 
   return (
@@ -79,20 +133,26 @@ export default function S02() {
           <Button variant="secondary" block={false} className="s02-reset" onClick={reset}>
             초기화
           </Button>
-          <Button onClick={close}>대타 128건 보기</Button>
+          <Button onClick={() => apply(close)}>대타 {count.data ?? "-"}건 보기</Button>
         </>
       )}
     >
-      <Input label="지역" placeholder="성수동, 화양동 외 1곳 (3km 이내)" />
+      <Field label="지역">
+        <Input placeholder="성수동, 화양동 외 1곳 (3km 이내)" value={region} onChange={(e) => setRegion(e.target.value)} />
+        <ChipGroup options={DISTANCES} value={distance} onChange={setDistance} />
+      </Field>
 
       <Field label="근무 시간 (12/25)">
-        <ChipGroup options={TIMES} value={time} onChange={setTime} />
+        <ChipGroup options={TIMES} value={time} onChange={pickTime} />
         <RangeSlider
           min={6}
           max={24}
           step={1}
           value={hours}
-          onChange={setHours}
+          onChange={(v) => {
+            setHours(v);
+            setTime([]);
+          }}
           label={`${hh(hours[0])} – ${hh(hours[1])}`}
           hint={`${hours[1] - hours[0]}시간`}
           minLabel="06:00"
@@ -124,14 +184,14 @@ export default function S02() {
           value={minTotal}
           onChange={(e) => setMinTotal(e.target.value)}
         />
-        <ToggleRow key={`extra-${resetKey}`} label="추가 보상 있는 대타만" defaultOn />
+        <ToggleRow label="추가 보상 있는 대타만" on={extra} onChange={setExtra} />
       </Field>
 
       <Field label="경력">
         <ChipGroup options={CAREERS} value={career} onChange={setCareer} />
       </Field>
 
-      <ToggleRow key={`urgent-${resetKey}`} label="긴급 요청만 보기" description="바로 근무 가능한 요청" defaultOn />
+      <ToggleRow label="긴급 요청만 보기" description={`경매가 ${URGENT_HOURS}시간 안에 마감되는 요청`} on={urgent} onChange={setUrgent} />
 
       <Field label="정렬">
         <ChipGroup options={SORTS} value={sort} onChange={setSort} />

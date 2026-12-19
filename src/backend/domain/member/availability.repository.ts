@@ -65,7 +65,7 @@ export class AvailabilityRepository {
   }
 
   /** 공개된 근무 가능 시간. 시간 조건은 요청 범위를 다 덮는 사람만. */
-  listPublic(q: ListWorkersQuery): Availability[] {
+  listPublic(q: Omit<ListWorkersQuery, "sort" | "page" | "limit">): Availability[] {
     const where = ["is_public = 1"];
     const params: Record<string, string | number> = {};
     if (q.date) {
@@ -84,6 +84,7 @@ export class AvailabilityRepository {
       where.push("start_hour <= $startHour");
       params.startHour = q.startHour;
     }
+    if (q.urgent) where.push("arrival_minutes IS NOT NULL");
     if (q.endHour !== undefined) {
       where.push("end_hour >= $endHour");
       params.endHour = q.endHour;

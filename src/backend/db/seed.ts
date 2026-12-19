@@ -119,18 +119,18 @@ export async function seed(db: Database, now: Date = new Date()): Promise<void> 
     // ── 대타 경매 ──
     const insShift = db.query(
       `INSERT INTO shifts (id, requester_id, store_name, address, region, category, work_date, start_time, end_time,
-         break_minutes, tasks, required_experience, base_pay, extra_pay, max_extra, negotiable, auction_deadline,
-         confirm_by, early_confirm, notes, status, created_at, updated_at)
-       VALUES ($id, $requesterId, $store, $address, $region, $category, $date, $start, $end, $break, $tasks, $req,
-         $base, $extra, $max, $negotiable, $deadline, $confirmBy, $early, $notes, $status, $at, $at)`,
+         break_minutes, tasks, required_experience, required_months, base_pay, extra_pay, max_extra, negotiable, auction_deadline,
+         confirm_by, early_confirm, notes, lat, lng, status, created_at, updated_at)
+       VALUES ($id, $requesterId, $store, $address, $region, $category, $date, $start, $end, $break, $tasks, $req, $reqMonths,
+         $base, $extra, $max, $negotiable, $deadline, $confirmBy, $early, $notes, $lat, $lng, $status, $at, $at)`,
     );
     const shift = (s: Record<string, string | number | null>) =>
-      insShift.run({ req: null, max: null, notes: null, negotiable: 1, early: 1, status: "open", date: "2026-12-25", at: t0, ...s });
-    shift({ id: "r1", requesterId: "u1", store: "카페 소복 성수점", address: "서울 성동구 성수이로 00", region: "성수동", category: "카페", start: "10:00", end: "18:00", break: 60, tasks: "음료 제조, 포스 계산, 마감 청소", req: "카페 6개월 이상", base: 75000, extra: 20000, max: 35000, deadline: at(3), confirmBy: at(13), notes: "검정 상의, 앞치마는 매장에 있어요" });
-    shift({ id: "r2", requesterId: "u2", store: "파스타공방 건대점", address: "서울 광진구 아차산로 00", region: "화양동", category: "음식점", start: "17:00", end: "22:00", break: 30, tasks: "홀 서빙, 테이블 정리", base: 52000, extra: 35000, max: 45000, deadline: at(5), confirmBy: at(15) });
-    shift({ id: "r3", requesterId: "u2", store: "윈터마켓 팝업스토어", address: "서울 성동구 연무장길 00", region: "성수동", category: "판매", start: "12:00", end: "20:00", break: 60, tasks: "굿즈 판매, 포스 계산", base: 80000, extra: 10000, negotiable: 0, deadline: at(12), confirmBy: at(20) });
+      insShift.run({ req: null, reqMonths: null, max: null, notes: null, lat: null, lng: null, negotiable: 1, early: 1, status: "open", date: "2026-12-25", at: t0, ...s });
+    shift({ id: "r1", requesterId: "u1", store: "카페 소복 성수점", address: "서울 성동구 성수이로 00", region: "성수동", lat: 37.5436, lng: 127.0561, category: "카페", start: "10:00", end: "18:00", break: 60, tasks: "음료 제조, 포스 계산, 마감 청소", req: "카페 6개월 이상", reqMonths: 6, base: 75000, extra: 20000, max: 35000, deadline: at(3), confirmBy: at(13), notes: "검정 상의, 앞치마는 매장에 있어요" });
+    shift({ id: "r2", requesterId: "u2", store: "파스타공방 건대점", address: "서울 광진구 아차산로 00", region: "화양동", lat: 37.541, lng: 127.0703, category: "음식점", start: "17:00", end: "22:00", break: 30, tasks: "홀 서빙, 테이블 정리", base: 52000, extra: 35000, max: 45000, deadline: at(5), confirmBy: at(15) });
+    shift({ id: "r3", requesterId: "u2", store: "윈터마켓 팝업스토어", address: "서울 성동구 연무장길 00", region: "성수동", lat: 37.5427, lng: 127.0525, category: "판매", start: "12:00", end: "20:00", break: 60, tasks: "굿즈 판매, 포스 계산", base: 80000, extra: 10000, negotiable: 0, deadline: at(12), confirmBy: at(20) });
     // 이미 낙찰된 지난 거래 (채팅방 c1)
-    shift({ id: "r4", requesterId: "u1", store: "카페 소복 성수점", address: "서울 성동구 성수이로 00", region: "성수동", category: "카페", date: "2026-12-24", start: "18:00", end: "22:00", break: 0, tasks: "마감, 정산", base: 45000, extra: 15000, deadline: at(-3), confirmBy: at(-1), status: "won" });
+    shift({ id: "r4", requesterId: "u1", store: "카페 소복 성수점", address: "서울 성동구 성수이로 00", region: "성수동", lat: 37.5436, lng: 127.0561, category: "카페", date: "2026-12-24", start: "18:00", end: "22:00", break: 0, tasks: "마감, 정산", base: 45000, extra: 15000, deadline: at(-3), confirmBy: at(-1), status: "won" });
 
     // ── 지원과 협상 ──
     const insBid = db.query(
@@ -214,6 +214,21 @@ export async function seed(db: Database, now: Date = new Date()): Promise<void> 
     noti.run("w5", "offer.received", "윤하늘님이 하루오븐 베이커리 근무를 제안했어요.", "/deals", "o2", at(-0.5));
     noti.run("w5", "offer.countered", "카페 소복 성수점 대타에 새로운 보상 제안(25,000원)이 도착했어요.", "/bids/b1/negotiate", "b1", at(-3.5));
     noti.run("w5", "deal.won", "카페 소복 성수점 대타 거래가 확정됐어요! 채팅을 시작해 보세요.", "/chat/c1", "d1", at(-2));
+
+    // ── M01 시세 표 (분야·지역별, 지난 24시간 대비) + 승인 시각 ──
+    db.run("UPDATE bids SET approved_at = updated_at WHERE owner_approval = 'approved'");
+    const past = [
+      { id: "h1", workerId: "w1", store: "모카하우스 성수", region: "성수동", category: "카페", base: 70000, extra: 18000 },
+      { id: "h2", workerId: "w2", store: "건대 국밥집", region: "화양동", category: "음식점", base: 60000, extra: 20000 },
+      { id: "h3", workerId: "w3", store: "성수 굿즈샵", region: "성수동", category: "판매", base: 72000, extra: 12000 },
+      { id: "h4", workerId: "w4", store: "연말 플리마켓", region: "성수동", category: "행사", base: 80000, extra: 15000 },
+      { id: "h5", workerId: "w1", store: "홍대 브런치카페", region: "서교동", category: "카페", base: 68000, extra: 22000 },
+    ];
+    for (const p of past) {
+      shift({ id: p.id, requesterId: "u2", store: p.store, address: "서울", region: p.region, category: p.category, date: "2026-12-23", start: "10:00", end: "17:00", break: 60, tasks: null, base: p.base, extra: p.extra, deadline: at(-34), confirmBy: at(-30), status: "won", at: at(-40) });
+      bid({ id: `b-${p.id}`, shiftId: p.id, workerId: p.workerId, amount: p.extra, agreed: p.extra, approval: "approved", status: "won", at: at(-36) });
+      insDeal.run({ id: `d-${p.id}`, source: "auction", shiftId: p.id, bidId: `b-${p.id}`, offerId: null, requesterId: "u2", workerId: p.workerId, store: p.store, date: "2026-12-23", start: "10:00", end: "17:00", base: p.base, extra: p.extra, at: at(-30) });
+    }
   })();
 }
 

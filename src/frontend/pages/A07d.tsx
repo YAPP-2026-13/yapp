@@ -1,11 +1,19 @@
 // A07d 경매 종료 · 낙찰 실패 (근무자) — Figma 57:1203
 import { useNavigate } from "@tanstack/react-router";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
+import { RESULT_VIEW } from "../mocks/data.ts";
+import { Pending } from "./_pending.tsx";
 import { Button, Dot, InfoRow } from "../ds/index.ts";
 import heroPerson from "../assets/img/hero-person.svg";
 import { A07Result, ResultCard } from "./_A07Result.tsx";
 
 export default function A07d() {
   const navigate = useNavigate();
+  // 실제 모드: 가장 최근 미선정된 내 지원 (없으면 목 값으로 안내)
+  const q = useQuery(() => api.result("lost"), []);
+  if (q.data === undefined) return <Pending q={q} title="경매 결과" back={false} />;
+  const r = q.data ?? RESULT_VIEW;
   return (
     <A07Result
       hero={heroPerson}
@@ -13,15 +21,15 @@ export default function A07d() {
       title="이번에는 다른 지원자가 선택됐어요."
       subtitle={
         <>
-          <span>카페 소복 성수점</span>
+          <span>{r.store}</span>
           <Dot />
-          <span>12/25 10:00 – 18:00</span>
+          <span>{r.time}</span>
         </>
       }
       actions={<Button onClick={() => navigate({ to: "/" })}>다른 대타 찾기</Button>}
     >
       <ResultCard title="내 제안">
-        <InfoRow label="마지막 제안" value="+35,000원" />
+        <InfoRow label="마지막 제안" value={r.lastOffer} />
         <InfoRow label="상태" value="제안 종료" />
         <p className="t-body-xs c-alt">다른 지원자의 정보와 제안 금액은 공개되지 않아요.</p>
       </ResultCard>

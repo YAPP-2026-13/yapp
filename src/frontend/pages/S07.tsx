@@ -1,26 +1,54 @@
 // S07 지원자 목록 · A04 지원자 리스팅 — Figma 36:379
+// GET /shifts/:id + /shifts/:id/bids?sort. shift:<id> 이벤트(새 지원·철회·역제안·사장님 승인)가 오면 다시 부른다.
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, ChipGroup, CtaBar, Icon, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, ChipGroup, CtaBar, Empty, Icon, Meta, Screen } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
+import type { Applicant } from "../mocks/bids.ts";
+import { CHAR_CROP } from "./_charAvatar.tsx";
+import { Pending } from "./_pending.tsx";
 import soloGroupIcon from "../assets/icons/solo-group.svg";
 import waitingPersonIcon from "../assets/icons/waiting-person.svg";
 import confirmIcon from "../assets/icons/confirm.svg";
 import infoIcon from "../assets/icons/info-filled.svg";
-import { CharAvatar } from "./_charAvatar.tsx";
-import { approvedIds, selectApplicant } from "../mocks/demo.ts";
-import { APPLICANTS, type Applicant } from "../mocks/people.ts";
+import avatarSheet from "../assets/img/avatar-characters.png";
 import "./S07.css";
 
 const SORTS = ["추가 보상 낮은 순", "경력순", "최근 지원 순", "승인 완료 순"];
 
-const ORDER = ["a4", "a2", "a1", "a3"]; // 추가 보상 낮은 순
-const LIST = ORDER.map((id) => APPLICANTS.find((a) => a.id === id)!);
+/** WF/Avatar Character — 캐릭터 시트 한 장을 잘라 쓴다 (Figma crop 값 그대로) */
+type Crop = { left: number; top: number };
+export const CROPS = Object.fromEntries(Object.entries(CHAR_CROP).map(([k, [left, top]]) => [k, { left, top }])) as Record<keyof typeof CHAR_CROP, Crop> & {
+  rudolph: Crop;
+};
+CROPS.rudolph = CROPS.reindeer;
+
+const SORT_KEY: Record<string, "amount" | "latest" | "approved"> = {
+  "추가 보상 낮은 순": "amount",
+  경력순: "latest",
+  "최근 지원 순": "latest",
+  "승인 완료 순": "approved",
+};
+
+export function CharacterAvatar({ crop, size }: { crop: Crop; size: number }) {
+  return (
+    <span className="s07-avatar" style={{ width: size, height: size }}>
+      <img src={avatarSheet} alt="" style={{ left: `${crop.left}%`, top: `${crop.top}%` }} />
+    </span>
+  );
+}
 
 export default function S07() {
   const navigate = useNavigate();
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
-  const approved = approvedIds(["a2"]);
   const [sort, setSort] = useState([SORTS[0]!]);
+  const q = useQuery(() => api.applicants(shiftId, SORT_KEY[sort[0]!] ?? "latest"), [shiftId, sort[0]]);
+  useTopic(useMe().me ? `shift:${shiftId}` : null, () => q.reload());
+  const v = q.data;
+  if (!v) return <Pending q={q} title="지원자 목록" />;
 
   return (
     <Screen>
@@ -28,23 +56,23 @@ export default function S07() {
       <Body>
         <section className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6 }}>
-            <Badge tone="mint">경매 진행 중</Badge>
-            <Badge>마감까지 3시간</Badge>
+            <Badge tone="mint">{v.statusBadge}</Badge>
+            <Badge>{v.deadline}</Badge>
           </div>
-          <Meta items={["카페 소복 성수점", "12/25 10:00 – 18:00"]} className="t-heading-m c-strong" />
+          <Meta items={v.title} className="t-heading-m c-strong" />
           <div className="ds-stack" style={{ gap: 2 }}>
-            <Meta items={["기본 급여 75,000", "최초 추가 보상 +20,000", "협상 가능"]} className="t-body-xs c-alt" />
-            <p className="t-body-xs c-alt">마감 12/24 22:00</p>
+            <Meta items={v.terms} className="t-body-xs c-alt" />
+            <p className="t-body-xs c-alt">{v.deadlineAt}</p>
           </div>
         </section>
 
         <section className="ds-card s07-stats">
           <div className="s07-funnel">
-            <Stat icon={soloGroupIcon} value={`${LIST.length}명`} label="지원자" />
+            <Stat icon={soloGroupIcon} value={`${v.counts.total}명`} label="지원자" />
             <Icon name="chevron-right" size={18} />
-            <Stat icon={waitingPersonIcon} value={`${LIST.length - approved.length}명`} label="승인 대기" />
+            <Stat icon={waitingPersonIcon} value={`${v.counts.pending}명`} label="승인 대기" />
             <Icon name="chevron-right" size={18} />
-            <Stat icon={confirmIcon} value={`${approved.length}명`} label="사장님 승인" done />
+            <Stat icon={confirmIcon} value={`${v.counts.approved}명`} label="사장님 승인" done />
           </div>
           <div className="s07-caption">
             <img src={infoIcon} width={18} height={18} alt="" />
@@ -57,8 +85,9 @@ export default function S07() {
         </div>
 
         <div className="ds-stack" style={{ gap: 12 }}>
-          {LIST.map((a) => (
-            <ApplicantCard key={a.id} a={a} approved={approved.includes(a.id)} shiftId={shiftId} />
+          {v.applicants.length === 0 && <Empty title="아직 지원자가 없어요" description="새 지원이 오면 바로 여기에 보여요." />}
+          {v.applicants.map((a) => (
+            <ApplicantCard key={a.id} a={a} shiftId={shiftId} />
           ))}
         </div>
 
@@ -84,37 +113,30 @@ function Stat({ icon, value, label, done = false }: { icon: string; value: strin
 }
 
 /** WF/Bid Card — 사장님 승인(Approved)일 때만 선택하기가 켜진다. */
-function ApplicantCard({ a, approved, shiftId }: { a: Applicant; approved: boolean; shiftId: string }) {
+function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
   const navigate = useNavigate();
   const detail = `/applicants/${a.id}`;
   return (
     <article className="ds-card s07-card">
       <Link to={detail} className="s07-head">
-        <CharAvatar character={a.character} size={40} />
+        <CharacterAvatar crop={CROPS[a.avatar]} size={40} />
         <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <p className="t-heading-s c-strong">{a.name}</p>
           <Meta items={a.meta} className="t-body-xs c-alt" />
         </div>
-        {approved ? <Badge tone="mint">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}
+        {a.approved ? <Badge tone="mint">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}
       </Link>
       <div className="s07-offer">
         <span className="t-label-xs-md">희망 추가 보상</span>
-        <span className="t-heading-m amount">+{a.extra.toLocaleString("ko-KR")}원</span>
+        <span className="t-heading-m amount">{a.offer}</span>
       </div>
-      <Meta items={approved ? [...a.notes, "사장님 승인 완료"] : a.notes} className="t-body-xs c-neutral" />
+      <Meta items={a.notes} className="t-body-xs c-neutral" />
       <div className="s07-actions">
         <Button variant="secondary" onClick={() => navigate({ to: detail })}>
           보상 협상
         </Button>
-        {approved ? (
-          <Button
-            onClick={() => {
-              selectApplicant(a.id);
-              navigate({ to: `/shifts/${shiftId}/select` });
-            }}
-          >
-            선택하기
-          </Button>
+        {a.approved ? (
+          <Button onClick={() => navigate({ to: `/shifts/${shiftId}/select` })}>선택하기</Button>
         ) : (
           <Button variant="secondary" disabled>
             승인 대기
