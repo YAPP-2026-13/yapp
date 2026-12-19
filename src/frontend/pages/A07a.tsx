@@ -2,9 +2,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Button, InfoRow, Meta } from "../ds/index.ts";
 import heroGift from "../assets/img/hero-gift.svg";
-import { A07Result, CheckStep, ResultCard } from "./_A07Result.tsx";
+import { A07Result, ResultCard, StepCard } from "./_A07Result.tsx";
 
-const CONDITIONS = ["사장님 승인", "대타 선택", "지원자 동의", "추가 보상 예치", "근무 시간 확인"];
+const CONDITIONS = ["사장님 승인", "대타 선택", "근무 시간 확인", "지원자 동의", "추가 보상 예치"].map((label) => ({ label }));
 
 export default function A07a() {
   const navigate = useNavigate();
@@ -58,11 +58,7 @@ export default function A07a() {
         <InfoRow label="총 보상" value="103,000원" />
       </ResultCard>
 
-      <ResultCard title="최종 낙찰 조건" gap={10}>
-        {CONDITIONS.map((c) => (
-          <CheckStep key={c} label={c} />
-        ))}
-      </ResultCard>
+      <StepCard title="확정 단계를 모두 마쳤어요" steps={CONDITIONS} />
 
       <p className="t-body-xs c-alt">이 경매의 다른 지원과 겹치는 시간의 제안은 자동으로 종료됐어요.</p>
     </A07Result>

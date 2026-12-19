@@ -24,16 +24,6 @@ export default function S01() {
 
         <MarketCard />
 
-        <div className="s01-filters">
-          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
-            <Icon name="tune" />
-          </button>
-          <Chip label="성수동 외 2" selected />
-          <Chip label="12/25 오후" />
-          <Chip label="카페" />
-          <Chip label="총 보상순" />
-        </div>
-
         <Card tone="red" className="s01-emergency">
           <div className="ds-row" style={{ gap: 10 }}>
             <Icon name="lightning" size={20} />
@@ -44,6 +34,16 @@ export default function S01() {
             <Icon name="chevron-right-20" size={20} />
           </div>
         </Card>
+
+        <div className="s01-filters">
+          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
+            <Icon name="tune" />
+          </button>
+          <Chip label="성수동 외 2" selected />
+          <Chip label="12/25 오후" />
+          <Chip label="카페" />
+          <Chip label="총 보상순" />
+        </div>
 
         <SectionTitle title="곧 마감되는 대타" action="전체보기" onAction={() => navigate({ to: "/shifts" })} />
         {SHIFTS.map((s) => (

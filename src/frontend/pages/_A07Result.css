@@ -1,4 +1,4 @@
-/* A07 경매 결과 공통 + CheckStep / StripeBar / StatusBadge (S12·S13도 사용) */
+/* A07 경매 결과 공통 + StepCard / StripeBar / StatusBadge (S12·S13도 사용) */
 .a07-screen { flex: 1; display: flex; flex-direction: column; }
 .a07-screen.celebrate {
   /* Figma Gradient/Celebration — lime-200 → lime-50 → gold-5 → red-50 */
@@ -25,12 +25,18 @@
 .a07-badge-strong { background: var(--surface-green-strong, #b7efd9); color: var(--tag-green-text); }
 .a07-badge-muted { background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); }
 
-/* WF/Check Step */
-.a07-step { display: flex; align-items: center; gap: 12px; width: 100%; }
+/* 근무 확정 단계 카드 + WF/Check Step (단계마다 아래 여백 16px이 있어 카드 아래 여백은 2px) */
+.ds-card.a07-steps { gap: 14px; padding-bottom: 2px; }
+.a07-steps-count { color: var(--accent-green-default); }
+.a07-steps-note { padding-bottom: 14px; }
+.a07-step { display: flex; gap: 20px; width: 100%; }
+.a07-step .rail { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .a07-step .dot { width: 22px; height: 22px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; }
 .a07-step .dot.done { background: var(--status-positive, #046e43); }
 .a07-step .dot.pending { background: var(--background-normal-normal); border: 1.5px solid var(--line-normal-strong); }
-.a07-step .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.a07-step .connector { flex: 1; width: 2px; border-radius: 1px; background: var(--line-normal-neutral); }
+.a07-step.done .connector { background: var(--status-positive, #046e43); }
+.a07-step .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-bottom: 16px; }
 
 /* WF/Stripe Bar — 28° 기운 줄무늬 (폭 4.65px, 가로 간격 10px) */
 .a07-stripe { display: block; height: 6px; border-radius: var(--radius-rounded); }

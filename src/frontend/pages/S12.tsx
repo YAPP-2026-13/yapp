@@ -4,16 +4,24 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Body, Button, ChipGroup, CtaBar, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import moneySafeHero from "../assets/icons/money-safe-hero.svg";
 import checkDark from "../assets/icons/check-dark.svg";
-import { CheckStep, StripeBar } from "./_A07Result.tsx";
+import { StepCard, StripeBar, type Step } from "./_A07Result.tsx";
 import "./S12.css";
 
 const STEPS = ["승인", "최종 선택", "합의와 예치", "근무 확정"];
 const CURRENT_STEP = 2; // 0부터. "합의와 예치"
 
+const CONDITIONS: Step[] = [
+  { label: "사장님 승인", meta: ["12/24 15:10", "사장님의 OK를 받았어요"] },
+  { label: "대타 선택", meta: ["12/24 16:02", "김하린"] },
+  { label: "근무 시간 확인", meta: ["겹치는 확정 근무 없음"] },
+  { label: "지원자 동의", meta: ["12/24 16:20"] },
+  { label: "추가 보상 예치", meta: ["지금 내 차례", "28,000원 예치"], state: "current" },
+];
+
 const METHODS = ["카드", "계좌이체", "간편결제"];
 
 const AGREEMENTS = [
-  { id: "terms", label: "근무 조건에 동의해요 (근무자와 요청자 모두 동의 필요)", required: true },
+  { id: "terms", label: "근무 조건에 동의해요 (양측 모두 동의 필요)", required: true },
   { id: "policy", label: "취소와 정산 정책을 확인했어요", required: true },
   { id: "alarm", label: "알림 수신에 동의해요 (선택)", required: false },
 ];
@@ -42,15 +50,7 @@ export default function S12() {
           <h2 className="t-heading-l c-strong">추가 보상을 예치하면 대타 근무가 확정돼요</h2>
         </div>
 
-        <section className="ds-card" style={{ gap: 10 }}>
-          <p className="t-heading-s c-strong">근무 확정 조건</p>
-          <CheckStep label="사장님 승인" meta={["12/24 15:10", "사장님의 OK를 받았어요"]} />
-          <CheckStep label="대타 선택" meta={["12/24 16:02", "김하린"]} />
-          <CheckStep label="지원자 동의" meta={["12/24 16:20"]} />
-          <CheckStep label="추가 보상 예치" meta={["지금", "28,000원"]} state="current" />
-          <CheckStep label="근무 시간 확인" meta={["겹치는 확정 근무 없음"]} />
-          <p className="t-body-xs c-alt">모든 조건이 충족되면 근무가 확정돼요.</p>
-        </section>
+        <StepCard title="근무 확정까지 1단계 남았어요" caption="추가 보상을 예치하면 바로 확정돼요." steps={CONDITIONS} />
 
         <section className="ds-card" style={{ gap: 8 }}>
           <p className="t-heading-s c-strong">근무 계약 요약</p>

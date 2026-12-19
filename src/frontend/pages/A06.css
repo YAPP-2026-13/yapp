@@ -12,13 +12,6 @@
 .a06-row .v { flex: 1; color: var(--text-normal-strong); }
 .a06-row .v.hl { color: var(--accent-green-default); }
 
-/* WF/Check Step */
-.a06-step { display: flex; align-items: center; gap: 12px; }
-.a06-step .dot { width: 22px; height: 22px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
-.a06-step .dot.done { background: var(--status-positive, #046e43); }
-.a06-step .dot.pending { background: var(--background-normal-normal); border: 1.5px solid var(--line-normal-strong); }
-.a06-step .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-
 /* 동의 체크박스 */
 .a06-agree { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .a06-agree input { position: absolute; opacity: 0; pointer-events: none; }
