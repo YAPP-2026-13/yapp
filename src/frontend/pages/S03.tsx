@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionDivider, SectionTitle, SpeechBubble } from "../ds/index.ts";
 import mapArt from "../assets/img/s03-location-map.svg";
 import locationWhite from "../assets/icons/s03-location-white.svg";
+import clock from "../assets/icons/clock-alarm.svg";
 import soloGroup from "../assets/icons/s03-solo-group.svg";
 import "./S03.css";
 
@@ -86,14 +87,14 @@ export default function S03() {
                 <img src={soloGroup} width={24} height={24} alt="" />
               </span>
               <p className="t-heading-l c-strong">{SHIFT.applicants}</p>
-              <p className="t-label-xs-md c-alt">지원자</p>
+              <p className="t-label-xs-md c-neutral">지원자</p>
             </div>
             <div className="stat">
               <span className="tile">
-                <Icon name="money-candle" className="s03-candle" />
+                <img src={clock} width={24} height={24} alt="" />
               </span>
               <p className="t-heading-l c-strong">{SHIFT.remaining}</p>
-              <p className="t-label-xs-md c-alt">경매 마감까지</p>
+              <p className="t-label-xs-md c-neutral">경매 마감까지</p>
             </div>
           </div>
           <InfoRow label="경매 마감" value={SHIFT.auctionEnd} />

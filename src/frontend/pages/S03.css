@@ -24,4 +24,3 @@
 .s03-stats { display: flex; gap: 8px; }
 .s03-stats .stat { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
 .s03-stats .tile { width: 40px; height: 40px; border-radius: var(--radius-lg); background: var(--background-normal-normal); display: flex; align-items: center; justify-content: center; }
-.s03-candle { width: 20px !important; height: 35px !important; }
