@@ -1,5 +1,8 @@
 .ds-body.s01-body { padding-top: 12px; }
-.s01-market-link { display: block; color: inherit; }
+.s01-market-link { display: block; height: 100%; color: inherit; }
+/* 옆으로 넘기는 두 카드의 높이를 같게 */
+.s01-market-link .s01-market { height: 100%; }
+.s01-market-link .s01-market-box { flex: 1; justify-content: space-between; }
 .s01-filters { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 2px 24px 2px 0; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
 .s01-filters::-webkit-scrollbar { display: none; }
 .s01-filters .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex: none; }
@@ -27,3 +30,12 @@
 .s01-plot .now-tag { padding: 1px 5px; border-radius: 4px; background: var(--accent-lime-default); color: var(--text-normal-strong); font-weight: 700; }
 .s01l-map-toggle { margin-left: auto; margin-right: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line-normal-neutral, #e1e2e4); border-radius: 999px; background: var(--background-normal-normal, #fff); cursor: pointer; }
 .s01l-map-toggle[aria-pressed="true"] { background: var(--accent-lime-default, #dfff73); border-color: transparent; }
+
+/* 보상 트리 카드 */
+.s01-tree { position: relative; height: 100%; }
+.s01-tree .cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.s01-tree .s01-market-box { flex: 1; align-items: center; justify-content: center; }
+.s01-tree .money-tree { position: relative; z-index: 2; }
+.s01-tree .copy { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.s01-tree .slogan { font-size: 32px; line-height: 1.34; font-weight: 600; letter-spacing: -.024em; white-space: nowrap; }
+.s01-tree .slogan em { font-style: normal; color: var(--accent-lime-default); }

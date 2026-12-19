@@ -1,0 +1,16 @@
+/* 화면 양옆 여백(16px)까지 넓혀서, 넘길 때 카드가 화면 끝까지 지나가게 한다 */
+.carousel { margin: 0 -16px; min-width: 0; }
+.carousel .track { position: relative; display: flex; gap: 16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; overscroll-behavior-x: contain; scrollbar-width: none; }
+.carousel .track::-webkit-scrollbar { display: none; }
+.carousel .track.moving { scroll-snap-type: none; user-select: none; }
+.carousel .track.moving:active { cursor: grabbing; }
+.carousel .slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+/* 점은 6px, 누르는 자리는 24px 높이 */
+.carousel .dots { display: flex; justify-content: center; margin: 4px 0 -8px; }
+.carousel .dots button { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 3px; border: 0; background: none; cursor: pointer; }
+/* --p = 지금 넘긴 정도(0~1), --on = 이 점이 켜진 정도. 손을 따라 길이와 색이 함께 바뀐다 */
+.carousel .dots button::before {
+  --on: max(0, 1 - max(var(--p, 0) - var(--i), var(--i) - var(--p, 0)));
+  content: ""; width: calc(6px + 12px * var(--on)); height: 6px; border-radius: var(--radius-rounded);
+  background: color-mix(in srgb, var(--accent-green-default) calc(100% * var(--on)), var(--text-normal-assistive));
+}
