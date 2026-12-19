@@ -1,0 +1,9 @@
+.signup-hero { display: flex; flex-direction: column; gap: 16px; }
+.signup-hero .progress { display: flex; align-items: center; gap: 10px; }
+.signup-hero .progress .a07-stripe { flex: 1; min-width: 0; }
+.signup-hero .progress > span:last-child { flex: none; }
+.signup-hero .title-row { display: flex; align-items: center; gap: 12px; }
+.signup-hero .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.signup-hero h1 { line-height: 1.34; letter-spacing: -.02em; }
+/* 회원가입 하단 버튼 위에는 선이 없다 */
+.signup-body + .ds-cta { border-top: 0; }
