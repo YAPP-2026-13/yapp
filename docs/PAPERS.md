@@ -2,7 +2,7 @@
 
 작성 2026-12-19 · 기준 문서 `docs/PRD.md` v0.1, `docs/PRIOR_ART.md`
 
-Consensus 검색과 웹 검색으로 찾았다. 서지 정보(제목·저자·연도·학술지·DOI)는 Crossref 또는 출판사·저장소 페이지에서 확인한 것만 적었다. "발견"은 초록 기준 요약이고 원문 전체를 읽지는 않았다. 확인이 덜 된 항목은 표시해 두었다. 논문 20편.
+Consensus 검색과 웹 검색으로 찾았다. 서지 정보(제목·저자·연도·학술지·DOI)는 Crossref 또는 출판사·저장소 페이지에서 확인한 것만 적었다. "발견"은 초록 기준 요약이고 원문 전체를 읽지는 않았다. 확인이 덜 된 항목은 표시해 두었다. 논문 21편. 초록 원문과 해석 표는 `docs/PAPERS_ABSTRACTS.md`.
 
 ---
 
@@ -61,7 +61,7 @@ Consensus 검색과 웹 검색으로 찾았다. 서지 정보(제목·저자·�
 ### 2-3. Auctions versus Posted Prices in Online Markets
 - 저자·연도·학술지: Liran Einav, Chiara Farronato, Jonathan Levin, Neel Sundaresan · 2018 · *Journal of Political Economy* 126(1), 178–215
 - DOI: [10.1086/695529](https://doi.org/10.1086/695529)
-- 발견: eBay에서 경매가 줄고 고정가가 늘어난 원인을 분석해, 판매자 쪽 변화보다 구매자들이 경매를 덜 선호하게 된 수요 변화가 컸음을 보였다.
+- 발견: eBay에서 경매가 줄고 고정가가 늘어난 원인을 분석해, 판매자 경험·품목 구성 변화가 아니라 판매 확률 하락과 경매에 대한 상대 수요 하락이 원인이며 그중 상대 수요 하락이 더 중요하다고 추정했다.
 - 우리 설계와의 관계: **리스크.** 사용자는 협상 피로를 싫어한다. "제안 허용 안 함"(고정가 모드)을 기본값 후보로 두고, 경매는 원하는 사람만 쓰게 하는 근거다.
 
 ### 2-4. Effect of Auction Design on Bidder Entry: Evidence from An Online Labor Market
