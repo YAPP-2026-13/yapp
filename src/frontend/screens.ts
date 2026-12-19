@@ -3,6 +3,7 @@
 export type ScreenMeta = { id: string; name: string; path: string; figma: string; group: string };
 
 export const SCREENS: ScreenMeta[] = [
+  { id: "LND", name: "랜딩", path: "/welcome", figma: "", group: "로그인·회원가입" },
   { id: "L01", name: "로그인", path: "/login", figma: "132:2741", group: "로그인·회원가입" },
   { id: "L02", name: "회원가입 · 계정 만들기", path: "/signup", figma: "138:2790", group: "로그인·회원가입" },
   { id: "L03", name: "회원가입 · 역할 선택", path: "/signup/role", figma: "138:2839", group: "로그인·회원가입" },

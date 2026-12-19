@@ -3,7 +3,7 @@
 .tut-shade { position: absolute; background: #0a1f16c7; animation: tut-fade .35s ease both; transition: all .45s cubic-bezier(.22, 1, .36, 1); }
 .tut-dim { position: absolute; inset: 0; background: #0a1f16c7; animation: tut-fade .35s ease both; }
 .tut-hole {
-  position: absolute; border-radius: 20px; pointer-events: none;
+  position: absolute; border-radius: 20px; cursor: default; /* 강조된 곳을 눌러도 화면이 넘어가지 않게 클릭을 막는다 */
   box-shadow: 0 0 0 3px var(--accent-lime-default), 0 0 24px 6px #dcff7366;
   transition: top .45s cubic-bezier(.22, 1, .36, 1), left .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1);
   animation: tut-fade .35s ease both, tut-glow 2s ease-in-out .4s infinite;

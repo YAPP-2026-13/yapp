@@ -1,0 +1,50 @@
+/* LND 랜딩 — 모바일은 한 줄, 넓은 화면(900px~)은 좌우 두 칸 */
+.lnd { position: relative; min-height: 100dvh; overflow: hidden; background: var(--gradient-home); display: flex; justify-content: center; }
+.lnd-wrap { position: relative; width: 100%; max-width: 430px; display: flex; flex-direction: column; padding: 0 16px 32px; }
+
+.lnd-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lnd-snow span { position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 0 6px #ffffffaa; animation: lnd-fall linear infinite; }
+@keyframes lnd-fall { to { transform: translate(24px, 110vh); } }
+
+.lnd-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 48px 4px 28px; animation: lnd-up .6s ease-out both; }
+.lnd-brand { font-size: 15px; font-weight: 800; letter-spacing: .08em; color: var(--text-primary-normal); }
+.lnd-art { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 110px; width: 260px; }
+.lnd-art .glow { position: absolute; inset: -40px 0 auto; width: 260px; height: 200px; opacity: .8; }
+.lnd-art .c { position: relative; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 6px 16px #02623c26; background: #fff; animation: lnd-bob 2.8s ease-in-out infinite; }
+.lnd-art .c1 { transform: rotate(-10deg); margin-right: -10px; animation-delay: -.4s; }
+.lnd-art .c2 { z-index: 1; margin-bottom: 22px; animation-delay: -1.2s; }
+.lnd-art .c2 > span { width: 84px !important; height: 84px !important; }
+.lnd-art .c3 { transform: rotate(10deg); margin-left: -10px; animation-delay: -2s; }
+@keyframes lnd-bob { 50% { translate: 0 -6px; } }
+
+.lnd-hero h1 { line-height: 1.4; }
+.lnd-hero mark { background: linear-gradient(transparent 58%, var(--accent-lime-default) 58%); color: inherit; padding: 0 2px; }
+.lnd-sub { line-height: 1.6; }
+
+.lnd-ticker { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: var(--radius-rounded); background: #ffffffb3; border: 1px solid #ffffff; color: var(--text-normal-neutral); backdrop-filter: blur(4px); }
+.lnd-ticker b { color: var(--accent-green-default); font-weight: 700; }
+.lnd-ticker .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-normal-assistive); margin: 0 3px; }
+
+.lnd-side { display: flex; flex-direction: column; gap: 20px; }
+.lnd-values { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lnd-values li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius-2xl); background: var(--background-normal-normal); box-shadow: 0 8px 24px #02623c14; animation: lnd-up .55s ease-out both; }
+.lnd-values .ic { width: 48px; height: 48px; flex: none; border-radius: var(--radius-xl); background: var(--accent-lime-lighten); border: 1px solid var(--accent-lime-default); display: flex; align-items: center; justify-content: center; }
+.lnd-cta { display: flex; flex-direction: column; gap: 10px; animation: lnd-up .6s .6s ease-out both; }
+.lnd-cta .ds-btn { height: 54px; }
+
+@keyframes lnd-up { from { opacity: 0; transform: translateY(14px); } }
+
+@media (min-width: 900px) {
+  .lnd { align-items: center; }
+  .lnd-wrap { max-width: 1040px; flex-direction: row; align-items: center; gap: 64px; padding: 48px 40px; }
+  .lnd-hero { flex: 1.1; align-items: flex-start; text-align: left; padding: 0; }
+  .lnd-hero h1 { font-size: 40px; }
+  .lnd-sub { font-size: 17px; }
+  .lnd-art { justify-content: flex-start; }
+  .lnd-side { flex: 1; padding: 28px; border-radius: 24px; background: #ffffff80; backdrop-filter: blur(6px); border: 1px solid #ffffff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lnd-snow span { animation: none; display: none; }
+  .lnd-art .c, .lnd-hero, .lnd-values li, .lnd-cta { animation: none; }
+}

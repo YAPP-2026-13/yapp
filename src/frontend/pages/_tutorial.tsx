@@ -14,13 +14,16 @@ const STEPS: Step[] = [
 ];
 
 const KEY = "tutorial-done";
+// 인앱 브라우저·사생활 보호 모드에서 저장소가 막혀도 홈이 멈추지 않게
+const seen = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
+const markSeen = () => { try { localStorage.setItem(KEY, "1"); } catch {} };
 
 export function Tutorial() {
   const [i, setI] = useState<number | null>(() => {
     if (new URLSearchParams(location.search).get("tutorial") === "1") return 0;
     // 화면 확인 보드(iframe)·목 모드에서는 띄우지 않는다
     if (window.self !== window.top || isMock()) return null;
-    return localStorage.getItem(KEY) ? null : 0;
+    return seen() ? null : 0;
   });
   const [rect, setRect] = useState<DOMRect | null>(null);
   const step = i === null ? null : STEPS[i];
@@ -48,16 +51,27 @@ export function Tutorial() {
     return () => { removeEventListener("resize", measure); removeEventListener("scroll", measure, true); };
   }, [i, measure]);
 
+  // Esc로 닫기
+  useEffect(() => {
+    if (i === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { markSeen(); setI(null); } };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [i]);
+
   if (i === null || !step) return null;
-  const done = () => { localStorage.setItem(KEY, "1"); setI(null); };
+  const done = () => { markSeen(); setI(null); };
   const next = () => (i + 1 < STEPS.length ? setI(i + 1) : done());
   const last = i === STEPS.length - 1;
 
   // 말풍선은 가리킨 곳 아래(공간이 없으면 위)에, 가로는 화면(앱 틀) 안에 둔다
   const pad = 8;
   const below = rect ? rect.bottom + 180 < innerHeight : true;
+  // 데스크톱에서는 가운데 휴대폰 틀(.ds-screen) 안에 가둔다
+  const frame = document.querySelector(".ds-screen")?.getBoundingClientRect();
+  const minLeft = (frame?.left ?? 0) + 12, maxLeft = (frame?.right ?? innerWidth) - 12 - Math.min(340, innerWidth - 24);
   const bubbleStyle = rect
-    ? { top: below ? rect.bottom + pad + 10 : undefined, bottom: below ? undefined : innerHeight - rect.top + pad + 10, left: Math.max(12, Math.min(rect.left, innerWidth - 352)) }
+    ? { top: below ? rect.bottom + pad + 10 : undefined, bottom: below ? undefined : innerHeight - rect.top + pad + 10, left: Math.max(minLeft, Math.min(rect.left, maxLeft)) }
     : undefined;
 
   return (

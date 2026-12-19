@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { useMe } from "./lib/session.ts";
 import { isMock } from "./lib/mockMode.ts";
+import Landing from "./pages/Landing.tsx";
 import { SCREENS } from "./screens.ts";
 import Screens from "./pages/Screens.tsx";
 import Confirm from "./pages/Confirm.tsx";
@@ -46,18 +47,19 @@ import C02 from "./pages/C02.tsx";
 
 const PAGES: Record<string, FC> = {
   L01, L02, L03, S01, S01B, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16,
-  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My, RS1, RS1E: RS1, RS2, N01, M01, S01L,
+  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My, RS1, RS1E: RS1, RS2, N01, M01, S01L, LND: Landing,
 };
 
-// 로그인 없이 볼 수 있는 화면: 로그인·회원가입, 사장님 승인 링크, 화면 확인 보드·목록. 목 모드(?mock=1)는 전부 열어 둔다.
-const PUBLIC = [/^\/login/, /^\/signup/, /^\/approve\//, /^\/confirm/, /^\/screens/];
+// 로그인 없이 볼 수 있는 화면: 랜딩, 로그인·회원가입, 사장님 승인 링크, 화면 확인 보드·목록. 목 모드(?mock=1)는 전부 열어 둔다.
+const PUBLIC = [/^\/welcome/, /^\/login/, /^\/signup/, /^\/approve\//, /^\/confirm/, /^\/screens/];
 
 function AuthGate() {
   const { pathname, href } = useLocation();
   const { me, loaded } = useMe();
   if (isMock() || PUBLIC.some((r) => r.test(pathname))) return <Outlet />;
   if (!loaded) return null;
-  if (!me) return <Navigate to="/login" search={{ next: href } as never} replace />;
+  // 처음 홈으로 들어온 사람은 랜딩을, 다른 화면 주소로 들어온 사람은 로그인을 본다
+  if (!me) return pathname === "/" ? <Navigate to="/welcome" replace /> : <Navigate to="/login" search={{ next: href } as never} replace />;
   return <Outlet />;
 }
 
