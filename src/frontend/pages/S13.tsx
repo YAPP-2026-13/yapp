@@ -1,6 +1,6 @@
 // S13 내 거래 — Figma 38:675
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, Link } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, Icon, InfoRow, Screen, SectionTitle } from "../ds/index.ts";
 import calendarRed from "../assets/icons/calendar-red.svg";
 import groupIcon from "../assets/icons/group.svg";
@@ -93,7 +93,7 @@ export default function S13() {
 
   return (
     <Screen>
-      <AppBar title="내 거래" action={<Icon name="alarm" alt="알림" />} />
+      <AppBar title="내 거래" action={<Link to="/notifications" aria-label="알림" style={{ display: "flex" }}><Icon name="alarm" alt="알림" /></Link>} />
       <Body gap={16} className="s13 a07-info96">
         <ChipGroup scroll options={[...TABS]} value={[tab]} onChange={(v) => setTab(v[0] as TabName)} />
 
