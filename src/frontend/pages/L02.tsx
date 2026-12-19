@@ -4,10 +4,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, Input, Screen } from "../ds/index.ts";
 
 const FIELDS = [
-  { key: "loginId", label: "아이디", placeholder: "아이디를 입력하세요" },
-  { key: "password", label: "비밀번호", placeholder: "비밀번호를 입력하세요", type: "password" },
+  { key: "loginId", label: "아이디", placeholder: "아이디를 입력해 주세요" },
+  { key: "password", label: "비밀번호", placeholder: "비밀번호를 입력해 주세요", type: "password" },
   { key: "name", label: "이름", placeholder: "홍길동" },
-  { key: "age", label: "나이", placeholder: "숫자만 입력", inputMode: "numeric" as const },
+  { key: "age", label: "나이", placeholder: "숫자만 입력해 주세요", inputMode: "numeric" as const },
   { key: "birthDate", label: "생년월일", placeholder: "YYYY.MM.DD", type: "date" },
   { key: "phone", label: "전화번호", placeholder: "010-0000-0000", type: "tel", inputMode: "tel" as const },
 ];

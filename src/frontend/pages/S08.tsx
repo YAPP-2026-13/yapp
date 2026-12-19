@@ -129,7 +129,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
           {offers.map((o, i) => (
             <OfferCard key={i} offer={o} />
           ))}
-          <p className="t-body-xs c-alt">양측 모두 볼 수 있고, 새 제안이 오면 이전 제안은 만료돼요.</p>
+          <p className="t-body-xs c-alt">협상 내역은 양쪽 모두 볼 수 있어요.<br />새 제안이 오면 이전 제안은 만료돼요.</p>
         </section>
 
         <section className="ds-card s08-counter">
@@ -138,7 +138,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
               <img src={auctionVector} width={16} height={18} alt="" />
             </span>
             <p className="t-heading-s c-strong" style={{ flex: 1 }}>
-              역제안 보내기
+              금액 다시 제안하기
             </p>
             <span className="ds-row" style={{ gap: 4 }}>
               <Icon name="christmas-clock" size={18} />
@@ -147,7 +147,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
           </div>
 
           <div className="s08-summary">
-            <SpeechBubble label={`${v.workerName}님 제안을 수락하면`} tail="left" />
+            <SpeechBubble label={`${v.workerName} 님 제안을 수락하면`} tail="left" />
             <div className="s08-metrics">
               <div className="metric">
                 <span className="t-label-xs-md">기본 급여</span>
@@ -186,7 +186,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
             <Chip label="−1,000" onClick={() => setAmount(Math.max(0, draft - 1000))} />
             <Chip label="+1,000" onClick={() => setAmount(draft + 1000)} />
             <Chip label="+3,000" onClick={() => setAmount(draft + 3000)} />
-            <Chip label="희망가로 맞추기" onClick={() => setAmount(hope)} />
+            <Chip label="희망 금액으로 맞추기" onClick={() => setAmount(hope)} />
           </div>
 
           <div className="s08-delta">
@@ -200,7 +200,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
             </div>
           </div>
 
-          <Input label="제안 사유 (선택)" placeholder="예) 오픈 준비까지 해주시면 좋겠어요." value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Input label="제안 사유 (선택)" placeholder="예) 오픈 준비까지 부탁해요." value={reason} onChange={(e) => setReason(e.target.value)} />
           <div className="s08-chips">
             {REASONS.map((r) => (
               <Chip key={r} label={r} selected={reason === r} onClick={() => setReason(reason === r ? "" : r)} />
@@ -212,26 +212,26 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
         hint={
           act.error ??
           (v.agreed !== null
-            ? `+${won(v.agreed)}원에 합의했어요. 사장님 승인 뒤 최종 선택할 수 있어요.`
+            ? `+${won(v.agreed)}원에 합의했어요. 사장님이 승인하면 최종 선택할 수 있어요.`
             : mine && !isMock()
-              ? `${v.workerName}님의 응답을 기다리고 있어요.`
-              : "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.")
+              ? `${v.workerName} 님의 응답을 기다리고 있어요.`
+              : "수락하면 추가 보상이 정해져요. 사장님 승인과 최종 선택을 마치면 근무가 확정돼요.")
         }
       >
         <Button variant="secondary" disabled={act.pending || !waitingMe} onClick={() => setAsking(true)}>
-          제안 거절
+          거절하기
         </Button>
         <Button variant="secondary" disabled={act.pending || amount === null || (!isMock() && (!v.active || mine))} onClick={() => act.run("counter")}>
           다시 제안하기
         </Button>
         <Button disabled={!waitingMe || act.pending} onClick={() => act.run("accept")}>
-          제안 수락
+          수락하기
         </Button>
       </CtaBar>
 
       {asking && (
         <ConfirmSheet
-          title={`${v.workerName}님 제안을 거절할까요?`}
+          title={`${v.workerName} 님 제안을 거절할까요?`}
           description="거절한 제안은 다시 수락할 수 없어요."
           confirmLabel="거절하기"
           onConfirm={() => {

@@ -70,7 +70,7 @@ export class AvailabilityService {
     const start = hourOf(startTime);
     const end = hourOf(endTime);
     if (start < a.startHour || end > a.endHour || end <= start) {
-      throw conflict(`근무자가 가능한 시간(${a.startHour}시–${a.endHour}시) 안에서만 제안할 수 있어요.`, "OUTSIDE_AVAILABILITY");
+      throw conflict(`근무자가 일할 수 있는 시간(${a.startHour}시–${a.endHour}시) 안에서 제안해 주세요.`, "OUTSIDE_AVAILABILITY");
     }
   }
 }

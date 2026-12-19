@@ -40,7 +40,7 @@ export class ApprovalService {
   /** 토큰 검사: 없으면 404, 끊겼거나 만료됐으면 410 */
   verify(token: string): ApprovalLink {
     const link = this.repo.findByToken(token);
-    if (!link) throw notFound("잘못된 승인 링크예요.", "APPROVAL_TOKEN_INVALID");
+    if (!link) throw notFound("승인 링크가 맞지 않아요. 요청자에게 링크를 다시 받아 주세요.", "APPROVAL_TOKEN_INVALID");
     if (link.revokedAt) throw gone("더 이상 쓸 수 없는 승인 링크예요. 요청자에게 새 링크를 받아 주세요.", "APPROVAL_TOKEN_REVOKED");
     if (link.expiresAt <= iso(this.now())) throw gone("승인 링크가 만료됐어요. 요청자에게 새 링크를 받아 주세요.", "APPROVAL_TOKEN_EXPIRED");
     return link;

@@ -43,11 +43,11 @@ function RS1Form({ editing, init }: { editing: boolean; init: Resume }) {
       <AppBar title={editing ? "이력서 수정" : "이력서 등록"} back />
       <main className="ds-body rs-body">
         <div className="ds-stack" style={{ gap: 6 }}>
-          <h1 className="t-heading-l c-strong">{editing ? "이력서를 고쳐볼까요?" : "어떤 일을 해봤나요?"}</h1>
+          <h1 className="t-heading-l c-strong">{editing ? "이력서를 고쳐 볼까요?" : "어떤 일을 해 봤나요?"}</h1>
           <p className="t-body-s c-alt">
-            이력서를 한 번 등록해 두면
+            {editing ? "바꿀 부분만 고쳐 주세요." : "이력서를 한 번 등록해 두면"}
             <br />
-            근무 가능 시간을 올릴 때마다 다시 쓸 수 있어요.
+            {editing ? "근무 가능 시간을 올릴 때 고친 이력서를 써요." : "근무 가능 시간을 올릴 때마다 다시 쓸 수 있어요."}
           </p>
         </div>
 
@@ -94,17 +94,17 @@ function RS1Form({ editing, init }: { editing: boolean; init: Resume }) {
         </Field>
 
         <Field label="한 줄 소개 (선택)">
-          <textarea className="rs-textarea t-body-s" rows={2} placeholder="사장님께 하고 싶은 말" value={intro} onChange={(e) => setIntro(e.target.value)} />
+          <textarea className="rs-textarea t-body-s" rows={2} placeholder="사장님에게 하고 싶은 말" value={intro} onChange={(e) => setIntro(e.target.value)} />
         </Field>
 
         <div className="rs-hint">
           <p className="t-heading-s c-normal">등록한 이력서는 어디서 보나요?</p>
-          <p className="t-body-s c-neutral">마이페이지에서 등록한 이력서를 다시 볼 수 있어요.</p>
+          <p className="t-body-s c-neutral">마이 탭에서 언제든 다시 볼 수 있어요.</p>
         </div>
       </main>
       <CtaBar hint={save.error ?? undefined}>
         <Button disabled={!ready || save.pending} onClick={() => void save.run()}>
-          {save.pending ? "저장 중…" : editing ? "수정 완료" : "이력서 등록하기"}
+          {save.pending ? "저장 중…" : editing ? "저장하기" : "이력서 등록하기"}
         </Button>
       </CtaBar>
     </Screen>

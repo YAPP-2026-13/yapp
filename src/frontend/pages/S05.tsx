@@ -68,7 +68,7 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
         <section className="s05-intro">
           <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
             <h2 className="t-heading-l c-strong">크리스마스에 언제 일할 수 있나요?</h2>
-            <p className="t-body-s c-alt">조건에 맞는 대타를 먼저 보여주고, 사장님과 알바생의 직접 제안도 받을 수 있어요.</p>
+            <p className="t-body-s c-alt">조건에 맞는 대타를 먼저 보여드려요.<br />사장님과 알바생에게 직접 제안도 받을 수 있어요.</p>
           </div>
           <Icon name="money-candle" className="s05-candle" />
         </section>
@@ -90,7 +90,7 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
             </div>
           </div>
           <Button variant="text" block={false} className="s05-resume-btn" onClick={() => navigate({ to: resume ? "/my/resume" : "/my/resume/new" })}>
-            {resume ? "이력서 보기" : "이력서 등록"}
+            {resume ? "이력서 보기" : "이력서 등록하기"}
           </Button>
         </section>
 
@@ -156,7 +156,7 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
           <ChipGroup options={["일반 근무", "대기 근무", "모두 가능"]} value={workType} onChange={setWorkType} />
         </Field>
 
-        <Field label="긴급 대응 (호출 후 도착)">
+        <Field label="부르면 얼마나 걸리나요?">
           <ChipGroup options={["15분", "30분", "1시간", "어려움"]} value={urgent} onChange={setUrgent} />
         </Field>
 
@@ -165,7 +165,7 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
 
       <CtaBar hint={save.error ?? undefined}>
         <Button disabled={!ready || save.pending || range[1] <= range[0]} onClick={() => void save.run()}>
-          {save.pending ? "저장 중…" : "등록하기"}
+          {save.pending ? "저장 중…" : "가능 시간 등록하기"}
         </Button>
       </CtaBar>
     </Screen>

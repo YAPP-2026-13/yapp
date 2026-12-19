@@ -4,10 +4,10 @@ import type { Character } from "../pages/_charAvatar.tsx";
 export type WorkerRow = { id: string; name: string; character: Character; meta: string[]; pay: string; note: string };
 
 export const WORKERS: WorkerRow[] = [
-  { id: "w1", name: "정우진", character: "elf", meta: ["10–20시", "성수동 3km", "카페"], pay: "시급 13,000~", note: "30분 내 도착 가능" },
+  { id: "w1", name: "정우진", character: "elf", meta: ["10–20시", "성수동 3km", "카페"], pay: "시급 13,000~", note: "30분 안에 도착 가능" },
   { id: "w2", name: "한유나", character: "santa", meta: ["12–18시", "건대 5km", "음식점"], pay: "총 90,000~", note: "대기 가능" },
   { id: "w3", name: "윤재희", character: "penguin", meta: ["종일", "성수동 1km", "행사"], pay: "시급 12,000~", note: "일반 근무" },
-  { id: "w4", name: "오태민", character: "gingerman", meta: ["17–22시", "화양동 3km", "카페"], pay: "시급 14,000~", note: "15분 내 도착 가능" },
+  { id: "w4", name: "오태민", character: "gingerman", meta: ["17–22시", "화양동 3km", "카페"], pay: "시급 14,000~", note: "15분 안에 도착 가능" },
 ];
 export const WORKERS_TOTAL = 24;
 
@@ -31,7 +31,7 @@ export const WORKER_DETAIL: WorkerDetail = {
   name: "정우진",
   character: "elf",
   stats: ["신뢰도 4.7", "완료 거래 8건", "취소 0건"],
-  badges: [{ label: "30분 내 도착 가능", tone: "red" }, { label: "대기 가능" }],
+  badges: [{ label: "30분 안에 도착 가능", tone: "red" }, { label: "대기 가능" }],
   dateLabel: "12/25",
   range: [10, 20],
   rangeMeta: ["10:00 – 20:00", "최소 4시간"],
@@ -41,7 +41,7 @@ export const WORKER_DETAIL: WorkerDetail = {
     { label: "경력", values: ["카페 1년", "보건증"] },
     { label: "희망 보상", values: ["시급 13,000원 이상"] },
     { label: "근무 방식", values: ["일반 근무", "대기 모두 가능"] },
-    { label: "긴급 대응", values: ["호출 후 30분 내 도착"] },
+    { label: "긴급 대응", values: ["부르면 30분 안에 도착"] },
   ],
   wantedTotal: 104000,
   wantedText: "8시간",

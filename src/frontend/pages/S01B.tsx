@@ -74,7 +74,7 @@ export default function S01B() {
             </p>
           </div>
           <Button variant="secondary" onClick={() => navigate({ to: "/availability" })}>
-            근무 가능 시간 등록
+            가능 시간 등록하기
           </Button>
         </div>}
       </main>

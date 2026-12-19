@@ -347,7 +347,7 @@ export type Offer = {
 };
 export { signedWon };
 export function OfferCard({ offer: o }: { offer: Offer }) {
-  const status = o.status === "expired" ? "만료" : o.status === "accepted" ? "합의됨" : o.from === "other" ? "응답 필요" : "상대 응답 대기";
+  const status = o.status === "expired" ? "만료" : o.status === "accepted" ? "합의했어요" : o.from === "other" ? "응답 필요" : "상대 답을 기다려요";
   return (
     <article className={cx("ds-offer", o.from, o.status)}>
       <div className="head">
@@ -591,7 +591,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
       <p className="t-body-s c-strong">{message}</p>
       {onRetry && (
         <Button variant="secondary" block={false} onClick={onRetry}>
-          다시 시도
+          다시 불러오기
         </Button>
       )}
     </Card>

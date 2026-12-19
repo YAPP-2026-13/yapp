@@ -263,10 +263,10 @@ const toApplyShift = (s: ShiftView): ApplyShift => ({
 const applicantNotes = (b: BidView): string[] => {
   const applied = `${mdhm(b.createdAt)} 지원`;
   if (b.status === "won") return ["낙찰"];
-  if (b.ownerApproval === "approved") return [applied, "사장님 승인 완료"];
-  if (b.ownerApproval === "rejected") return [applied, "사장님 거절"];
-  if (b.turn === "requester") return ["보상 협상 중", `제안 ${b.offerCount}회`, "내 응답 대기"];
-  if (b.turn === "worker") return ["보상 협상 중", `제안 ${b.offerCount}회`, "지원자 응답 대기"];
+  if (b.ownerApproval === "approved") return [applied, "사장님이 승인했어요"];
+  if (b.ownerApproval === "rejected") return [applied, "사장님이 거절했어요"];
+  if (b.turn === "requester") return ["보상 협상 중", `제안 ${b.offerCount}회`, "내 응답을 기다려요"];
+  if (b.turn === "worker") return ["보상 협상 중", `제안 ${b.offerCount}회`, "지원자 응답을 기다려요"];
   return [applied];
 };
 
@@ -326,7 +326,7 @@ const toBidForRequester = (d: BidDetailView, worker: WorkerDetailView | null): B
     basePay: d.shift.basePay,
     offers: toOffers(d, "requester", d.worker.name),
     deadline: d.shift.biddingOpen ? `마감 ${remaining(d.shift.auctionDeadline)} 전` : "경매 마감",
-    validUntil: `${mdhm(d.shift.auctionDeadline)}까지 유효해요`,
+    validUntil: `${mdhm(d.shift.auctionDeadline)}까지 쓸 수 있어요`,
     active,
     agreed: d.agreedAmount,
   };
@@ -342,7 +342,7 @@ const toBidForWorker = (d: BidDetailView): BidForWorker => ({
   workHours: workHours(d.shift.startTime, d.shift.endTime, d.shift.breakMinutes),
   auctionEnd: mdhm(d.shift.auctionDeadline),
   deadline: d.shift.biddingOpen ? deadlineLabel(d.shift.auctionDeadline) : "경매 마감",
-  statusBadge: d.status === "withdrawn" ? "지원 철회" : d.status === "lost" ? "미선정" : d.status === "won" ? "낙찰" : SHIFT_STATUS_LABEL[d.shift.status],
+  statusBadge: d.status === "withdrawn" ? "지원 취소" : d.status === "lost" ? "미선정" : d.status === "won" ? "낙찰" : SHIFT_STATUS_LABEL[d.shift.status],
   offers: toOffers(d, "worker", "대타 요청자"),
   active: d.status === "active" && d.shift.biddingOpen,
   agreed: d.agreedAmount,
@@ -413,7 +413,7 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
       info: { icon: "coin", items: [`총 보상 ${won(deal?.totalPay ?? s.totalPay)}원`] },
       step: 4,
       progressLabel: "4/4 단계",
-      status: { icon: "moneySafe", strong: `${deal?.worker.name ?? "근무자"}님과 확정`, text: "채팅으로 근무 정보를 나눠요" },
+      status: { icon: "moneySafe", strong: `${deal?.worker.name ?? "근무자"} 님과 확정했어요`, text: "채팅으로 근무 정보를 나눠요" },
       action: deal ? { label: "근무 정보 보기", to: `/result/won?deal=${deal.id}` } : undefined,
     };
   }
@@ -425,7 +425,7 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
       info: { icon: "group", items: [`지원자 ${s.applicantCount}명`] },
       step: 3,
       progressLabel: "3/4 단계",
-      status: { icon: "moneySafe", strong: `${deal.worker.name}님 선택`, text: workerOk ? "근무자가 동의했어요. 예치만 남았어요" : "근무자 동의를 기다리고 있어요" },
+      status: { icon: "moneySafe", strong: `${deal.worker.name} 님을 선택했어요`, text: workerOk ? "근무자가 동의했어요. 예치만 남았어요" : "근무자 동의를 기다리고 있어요" },
       action: { label: deal.requesterAgreedAt ? "확정 대기 보기" : "예치하고 확정하기", to: `/shifts/${s.id}/confirm` },
       needsMe: !deal.requesterAgreedAt,
     };
@@ -436,7 +436,7 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
     info: { icon: "group", items: [`지원자 ${s.applicantCount}명`] },
     step: s.applicantCount ? 1 : 0,
     progressLabel: s.applicantCount ? "1/4 단계" : "지원 대기",
-    status: { icon: "clockAlarm", strong: s.biddingOpen ? `${deadlineLabel(s.auctionDeadline)}` : "최종 선택을 해 주세요" },
+    status: { icon: "clockAlarm", strong: s.biddingOpen ? `${deadlineLabel(s.auctionDeadline)}` : "지원자를 최종 선택해 주세요" },
     action: { label: "지원자 보기", to: `/shifts/${s.id}/applicants` },
     needsMe: !s.biddingOpen && s.applicantCount > 0,
   };
@@ -449,12 +449,12 @@ const dealCardFromBid = (b: BidDetailView, deal: DealView | undefined): DealCard
   if (b.status === "withdrawn" || b.status === "lost") {
     return {
       ...base,
-      badge: b.status === "lost" ? "미선정" : "철회",
+      badge: b.status === "lost" ? "미선정" : "지원 취소",
       cancelled: true,
       info: offer,
       step: 0,
-      progressLabel: b.status === "lost" ? "종료" : "철회",
-      status: { icon: "crossCircle", strong: b.status === "lost" ? "다른 지원자가 선택됐어요" : "지원을 철회했어요" },
+      progressLabel: b.status === "lost" ? "종료" : "취소",
+      status: { icon: "crossCircle", strong: b.status === "lost" ? "다른 지원자가 선택됐어요" : "지원을 취소했어요" },
       action: b.status === "lost" ? { label: "결과 보기", to: "/result/lost" } : undefined,
     };
   }
@@ -465,7 +465,7 @@ const dealCardFromBid = (b: BidDetailView, deal: DealView | undefined): DealCard
     return { ...base, badge: "최종 선택됨", info: offer, step: 3, progressLabel: "3/4 단계", status: { icon: "moneySafe", strong: "최종 선택됐어요", text: "조건을 확인해 주세요" }, action: { label: "최종 확인하기", to: `/bids/${b.id}/final` }, needsMe: !deal?.workerAgreedAt };
   }
   if (b.ownerApproval === "approved") {
-    return { ...base, badge: "승인 완료", info: offer, step: 2, progressLabel: "2/4 단계", status: { icon: "clockAlarm", strong: "사장님의 OK를 받았어요", text: "최종 선택을 기다려요" }, action: { label: "협상 보기", to: `/bids/${b.id}/negotiate` } };
+    return { ...base, badge: "승인 완료", info: offer, step: 2, progressLabel: "2/4 단계", status: { icon: "clockAlarm", strong: "사장님이 승인했어요", text: "최종 선택을 기다려요" }, action: { label: "협상 보기", to: `/bids/${b.id}/negotiate` } };
   }
   const myTurn = b.turn === "worker";
   return {
@@ -474,7 +474,7 @@ const dealCardFromBid = (b: BidDetailView, deal: DealView | undefined): DealCard
     info: offer,
     step: 1,
     progressLabel: "1/4 단계",
-    status: { icon: "clockAlarm", strong: myTurn ? "새로운 보상 제안이 도착했어요" : "사장님 승인을 기다리고 있어요" },
+    status: { icon: "clockAlarm", strong: myTurn ? "새 보상 제안이 왔어요" : "사장님 승인을 기다리고 있어요" },
     action: { label: "협상 보기", to: `/bids/${b.id}/negotiate` },
     needsMe: myTurn,
   };
@@ -487,11 +487,11 @@ const dealCardFromOffer = (o: OfferView, meId: string): DealCardData => {
   const who = role === "worker" ? o.requester.name : o.worker.name;
   // 요청자 = 보낸 제안(취소), 근무자 = 받은 제안(수락·거절)
   const tab = role === "requester" ? ("보낸 제안" as const) : ("받은 제안" as const);
-  const base = { id: `o-${o.id}`, tab, store: o.storeName, time, info: { icon: "coin" as const, items: [`총 보상 ${won(o.totalPay)}원`, `${who}님`] } };
+  const base = { id: `o-${o.id}`, tab, store: o.storeName, time, info: { icon: "coin" as const, items: [`총 보상 ${won(o.totalPay)}원`, `${who} 님`] } };
   if (o.status === "pending") {
     return role === "worker"
-      ? { ...base, badge: "제안 도착", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who}님이 근무를 제안했어요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "respond", action: { label: "수락하기" }, needsMe: true }
-      : { ...base, badge: "응답 대기", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who}님의 응답을 기다려요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "cancel" };
+      ? { ...base, badge: "제안 도착", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who} 님이 근무를 제안했어요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "respond", action: { label: "수락하기" }, needsMe: true }
+      : { ...base, badge: "응답 대기", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who} 님의 응답을 기다려요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "cancel" };
   }
   if (o.status === "accepted") {
     return { ...base, badge: "확정", step: 4, progressLabel: "4/4 단계", status: { icon: "clockAlarm", strong: "제안이 수락돼 확정됐어요" }, action: o.dealId ? { label: "근무 정보 보기", to: `/result/won?deal=${o.dealId}` } : undefined };
@@ -508,7 +508,7 @@ const dealCardConfirmed = (d: DealView): DealCardData => ({
   info: { icon: "coin", items: [`총 보상 ${won(d.totalPay)}원`] },
   step: 4,
   progressLabel: "4/4 단계",
-  status: { icon: "clockAlarm", strong: `${d.myRole === "worker" ? d.requester.name : d.worker.name}님과 확정`, text: "1시간 전에 알려드려요" },
+  status: { icon: "clockAlarm", strong: `${d.myRole === "worker" ? d.requester.name : d.worker.name} 님과 확정했어요`, text: "1시간 전에 알려드려요" },
   action: { label: "근무 정보 보기", to: `/result/won?deal=${d.id}` },
 });
 
@@ -587,7 +587,7 @@ const toWorkerRow = (w: WorkerSummaryView): WorkerRow => {
     character: toCharacter(w.character),
     meta: [hoursText(a), [a.areas[0], a.distanceKm ? `${a.distanceKm}km` : ""].filter(Boolean).join(" ") || "지역 무관", a.fields[0] ?? "분야 무관"],
     pay: payText(a),
-    note: a.arrivalMinutes !== null ? `${ARRIVAL(a.arrivalMinutes)} 내 도착 가능` : WORK_TYPE[a.workType],
+    note: a.arrivalMinutes !== null ? `${ARRIVAL(a.arrivalMinutes)} 안에 도착 가능` : WORK_TYPE[a.workType],
   };
 };
 
@@ -597,7 +597,7 @@ const toWorkerDetail = (w: WorkerDetailView): WorkerDetail => {
   const hours = a.endHour - a.startHour;
   const wantedTotal = a.payType === "hourly" ? a.minPay * Math.min(hours, 8) : a.minPay;
   const badges: WorkerDetail["badges"] = [];
-  if (a.arrivalMinutes !== null) badges.push({ label: `${ARRIVAL(a.arrivalMinutes)} 내 도착 가능`, tone: "red" });
+  if (a.arrivalMinutes !== null) badges.push({ label: `${ARRIVAL(a.arrivalMinutes)} 안에 도착 가능`, tone: "red" });
   if (a.workType !== "normal") badges.push({ label: "대기 가능" });
   return {
     id: w.id,
@@ -614,7 +614,7 @@ const toWorkerDetail = (w: WorkerDetailView): WorkerDetail => {
       { label: "경력", values: [...(r?.experiences.slice(0, 2).map((e) => `${e.field} ${e.duration}`) ?? []), ...(r?.documents.slice(0, 1) ?? [])] },
       { label: "희망 보상", values: [`${a.payType === "hourly" ? "시급" : "총"} ${won(a.minPay)}원 이상`] },
       { label: "근무 방식", values: [WORK_TYPE[a.workType]] },
-      { label: "긴급 대응", values: [a.arrivalMinutes === null ? "어려움" : `호출 후 ${ARRIVAL(a.arrivalMinutes)} 내 도착`] },
+      { label: "긴급 대응", values: [a.arrivalMinutes === null ? "어려움" : `부르면 ${ARRIVAL(a.arrivalMinutes)} 안에 도착`] },
     ].filter((c) => c.values.length),
     wantedTotal: a.minPay ? wantedTotal : null,
     wantedText: a.payType === "hourly" ? `${Math.min(hours, 8)}시간` : "총 보상",

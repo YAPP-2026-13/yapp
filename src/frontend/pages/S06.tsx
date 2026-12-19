@@ -95,7 +95,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
           <button type="button" role="radio" aria-checked={mode === "asis"} className={`s06-option${mode === "asis" ? " on" : ""}`} onClick={() => setMode("asis")}>
             <Radio on={mode === "asis"} />
             <span className="txt">
-              <strong className="t-heading-s c-strong">제시된 보상으로 지원하기</strong>
+              <strong className="t-heading-s c-strong">이 보상 그대로 지원하기</strong>
               <span className="ds-meta t-body-xs c-alt">
                 <span>추가 보상 +{won(SHIFT.firstExtra)}원</span>
                 <Dot />
@@ -107,7 +107,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
             <Radio on={mode === "propose"} />
             <span className="txt">
               <strong className="t-heading-s c-strong">보상 제안하기</strong>
-              <span className="t-body-xs c-alt">경험, 이동 거리, 근무 시간을 고려해 금액을 정해요</span>
+              <span className="t-body-xs c-alt">경험, 이동 거리, 근무 시간을 생각해 금액을 정해요</span>
             </span>
           </button>}
         </section>
@@ -148,7 +148,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
                 <Chip key={q} label={`+${won(q)}`} selected={amount === q} onClick={() => setAmount(q)} />
               ))}
             </div>
-            <p className="t-body-xs c-alt">1,000원 단위로 제안해요. 다른 지원자는 볼 수 없어요.</p>
+            <p className="t-body-xs c-alt">1,000원 단위로 제안할 수 있어요.<br />내 제안 금액은 요청자에게만 보여요.</p>
           </section>
         )}
 
@@ -156,11 +156,11 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
           <Row label="기본 급여" value={[`${won(SHIFT.base)}원`, "사장님 지급"]} />
           <Row label="추가 보상" value={[`+${won(extra)}원`, "요청자 지급"]} />
           <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />
-          <Row label="시간당 환산" value={[`약 ${won(hourly)}원 (휴게 제외 ${+SHIFT.workHours.toFixed(1)}시간)`]} />
+          <Row label="시급" value={[`약 ${won(hourly)}원 (휴게 제외 ${+SHIFT.workHours.toFixed(1)}시간)`]} />
         </section>
 
         <Input label="제안 사유 (선택)" placeholder="예) 카페 마감 경력 2년이에요." value={reason} onChange={(e) => setReason(e.target.value)} />
-        <p className="t-body-xs c-alt">확정 전까지 수정·철회할 수 있고, 요청자가 직접 골라요.</p>
+        <p className="t-body-xs c-alt">확정 전까지 금액을 바꾸거나 지원을 취소할 수 있어요.<br />요청자가 금액만 보지 않고 직접 골라요.</p>
       </main>
 
       <CtaBar hint={submit.error ?? undefined}>

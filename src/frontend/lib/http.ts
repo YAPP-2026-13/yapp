@@ -31,11 +31,11 @@ export async function http<T>(method: string, path: string, body?: unknown, opts
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "NETWORK_ERROR", "서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.");
+    throw new ApiError(0, "NETWORK_ERROR", "서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
   }
   const json = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
   if (!res.ok) {
-    const err = new ApiError(res.status, json?.error?.code ?? "HTTP_ERROR", json?.error?.message ?? "요청을 처리할 수 없어요.");
+    const err = new ApiError(res.status, json?.error?.code ?? "HTTP_ERROR", json?.error?.message ?? "요청을 처리하지 못했어요. 다시 시도해 주세요.");
     if (res.status === 401 && !opts.quiet) onUnauthorized?.();
     throw err;
   }

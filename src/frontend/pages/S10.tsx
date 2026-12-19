@@ -46,8 +46,12 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
       <AppBar title="사장님 승인" bell={false} />
       <Body gap={24}>
         <div className="ds-stack" style={{ gap: 6 }}>
-          <p className="t-heading-l c-strong">대타 승인 요청이 도착했어요</p>
-          <p className="t-body-s c-alt">{v.requesterName}님이 {v.time.split(" ")[0]} 근무 대타를 구하고 있어요. 함께 일해도 괜찮은 분을 모두 승인해주세요.</p>
+          <p className="t-heading-l c-strong">대타 승인 요청이 왔어요</p>
+          <p className="t-body-s c-alt">
+            {v.requesterName} 님이 {v.time.split(" ")[0]} 근무를 대신할 사람을 찾고 있어요.
+            <br />
+            함께 일해도 괜찮은 분을 모두 승인해 주세요.
+          </p>
         </div>
 
         <div className="s10-work">
@@ -73,7 +77,7 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
           <div className="s10-head">
             <h2 className="t-heading-m c-strong">지원자 {APPLICANTS.length}명</h2>
             <button className="t-body-xs c-alt" onClick={() => setChecked(allChecked ? [] : APPLICANTS.map((a) => a.id))}>
-              {allChecked ? "선택 해제" : "전체 선택"}
+              {allChecked ? "선택 해제" : "모두 선택"}
             </button>
           </div>
           {APPLICANTS.length === 0 && <Empty title="아직 지원자가 없어요" description="지원자가 생기면 이 링크에 자동으로 추가돼요." />}
@@ -92,15 +96,15 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
           })}
         </section>
 
-        <p className="t-body-xs c-alt">추가 보상과 연락처는 비공개예요. 조건이 바뀌면 다시 요청해요.</p>
+        <p className="t-body-xs c-alt">추가 보상 금액과 연락처는 사장님에게 보이지 않아요.<br />근무 조건이 바뀌면 다시 승인을 요청할게요.</p>
       </Body>
 
       <CtaBar hint={decide.error ?? (result === "approved" ? `${checked.length}명을 승인했어요. 요청자에게 알려드릴게요.` : result === "rejected" ? "모든 지원자를 거절했어요" : undefined)}>
         <Button variant="secondary" className="s10-reject" disabled={result !== null || decide.pending || APPLICANTS.length === 0} onClick={() => decide.run("rejected")}>
-          전체 거절
+          모두 거절하기
         </Button>
         <Button disabled={checked.length === 0 || result !== null || decide.pending} onClick={() => decide.run("approved")}>
-          {result === "approved" ? "승인 완료" : `${checked.length}명 승인하기`}
+          {result === "approved" ? "승인했어요" : `${checked.length}명 승인하기`}
         </Button>
       </CtaBar>
     </Screen>

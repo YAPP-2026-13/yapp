@@ -1,0 +1,32 @@
+/* 처음 안내: 어두운 배경 + 가리킨 곳만 밝게 + 말풍선 */
+.tut { position: fixed; inset: 0; z-index: 1000; }
+.tut-shade { position: absolute; background: #0a1f16c7; animation: tut-fade .35s ease both; transition: all .45s cubic-bezier(.22, 1, .36, 1); }
+.tut-dim { position: absolute; inset: 0; background: #0a1f16c7; animation: tut-fade .35s ease both; }
+.tut-hole {
+  position: absolute; border-radius: 20px; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--accent-lime-default), 0 0 24px 6px #dcff7366;
+  transition: top .45s cubic-bezier(.22, 1, .36, 1), left .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1);
+  animation: tut-fade .35s ease both, tut-glow 2s ease-in-out .4s infinite;
+}
+.tut-bubble {
+  position: absolute; width: min(340px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 14px;
+  border-radius: var(--radius-xl); background: var(--background-normal-normal); color: var(--text-normal-strong);
+  box-shadow: 0 20px 50px -16px #0008;
+  animation: tut-pop .45s cubic-bezier(.22, 1, .36, 1) .1s both;
+}
+.tut-bubble.center { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; animation-name: tut-pop-center; }
+.tut-bubble.center .tut-actions { justify-content: center; }
+.tut-count { align-self: flex-start; padding: 2px 8px; border-radius: 10px; background: var(--accent-lime-default); color: var(--text-normal-strong); }
+.tut-bubble.center .tut-count { align-self: center; }
+.tut-body { color: var(--text-normal-neutral); }
+.tut-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.tut-skip { border: 0; background: none; padding: 10px 8px; color: var(--text-normal-alternative); cursor: pointer; margin-right: auto; }
+.tut-bubble.center .tut-skip { margin-right: 0; }
+.tut-next { border: 0; border-radius: var(--radius-lg); padding: 11px 20px; background: var(--fill-primary-normal-normal); color: var(--static-white); cursor: pointer; transition: transform .15s; }
+.tut-next:active { transform: scale(.96); }
+@keyframes tut-fade { from { opacity: 0; } }
+@keyframes tut-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes tut-pop-center { from { opacity: 0; transform: translate(-50%, -46%) scale(.97); } }
+@keyframes tut-glow { 50% { box-shadow: 0 0 0 3px var(--accent-lime-default), 0 0 34px 10px #dcff7399; } }
+@media (prefers-reduced-motion: reduce) { .tut *, .tut-hole { animation: none !important; transition: none !important; } }

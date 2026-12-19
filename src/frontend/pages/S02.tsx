@@ -177,7 +177,7 @@ export default function S02() {
           maxLabel="150,000원+"
         />
         <Input
-          label="총 보상 최소"
+          label="최소 총 보상"
           placeholder="90,000"
           suffix="원 이상"
           inputMode="numeric"

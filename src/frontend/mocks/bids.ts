@@ -34,8 +34,8 @@ export const APPLICANTS_VIEW: ApplicantsView = {
   counts: { total: 4, pending: 3, approved: 1 },
   applicants: [
     { id: "a2", name: "정우진", meta: ["판매 6개월", "신뢰도 4.6"], approved: false, offer: "+22,000원", notes: ["12/19 13:40 지원"], avatar: "elf" },
-    { id: "a3", name: "박도윤", meta: ["음식점 1년", "신뢰도 4.9"], approved: true, offer: "+25,000원", notes: ["12/19 14:10 지원", "사장님 승인 완료"], avatar: "snowman" },
-    { id: "a1", name: "김하린", meta: ["카페 2년", "바리스타", "신뢰도 4.8"], approved: false, offer: "+28,000원", notes: ["보상 협상 중", "제안 4회", "내 응답 대기"], avatar: "reindeer" },
+    { id: "a3", name: "박도윤", meta: ["음식점 1년", "신뢰도 4.9"], approved: true, offer: "+25,000원", notes: ["12/19 14:10 지원", "사장님이 승인했어요"], avatar: "snowman" },
+    { id: "a1", name: "김하린", meta: ["카페 2년", "바리스타", "신뢰도 4.8"], approved: false, offer: "+28,000원", notes: ["보상 협상 중", "제안 4회", "내 응답을 기다려요"], avatar: "reindeer" },
     { id: "a4", name: "최서연", meta: ["카페 3개월", "신규"], approved: false, offer: "+35,000원", notes: ["12/19 16:05 지원"], avatar: "penguin" },
   ],
 };
@@ -84,7 +84,7 @@ export const BID_FOR_REQUESTER: BidForRequester = {
     { from: "other", status: "pending", who: "김하린", at: "15:32", kind: "새 제안", amount: 28000, delta: "내 제안과 +3,000원 차이", request: "오픈 준비도 같이 할게요." },
   ],
   deadline: "마감 3시간 전",
-  validUntil: "12/24 22:00까지 유효해요",
+  validUntil: "12/24 22:00까지 쓸 수 있어요",
   active: true,
   agreed: null,
 };

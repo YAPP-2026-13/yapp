@@ -34,10 +34,10 @@ export default function M01() {
             ))}
           </section>
         ))}
-        <p className="t-body-xs c-alt">확정된 거래의 기본 급여 + 추가 보상 기준, 1시간마다 갱신돼요</p>
+        <p className="t-body-xs c-alt">총보상 = 기본 급여 + 추가 보상 · 확정된 거래로 1시간마다 계산해요</p>
       </main>
       <CtaBar>
-        <Button onClick={() => navigate({ to: "/shifts/new" })}>이 시세로 대타 등록하기</Button>
+        <Button onClick={() => navigate({ to: "/shifts/new" })}>이 시세로 대타 구하기</Button>
       </CtaBar>
     </Screen>
   );

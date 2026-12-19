@@ -45,13 +45,13 @@ export default function S09() {
         <div className="s09-flow">
           <Step icon={soloIcon} label="대타 요청자" />
           <Connector />
-          <Step icon={paperPlaneIcon} label="링크 전송" current />
+          <Step icon={paperPlaneIcon} label="링크 보내기" current />
           <Connector />
           <Step icon={confirmIcon} label="사장님 승인" />
         </div>
 
         <div className="ds-stack" style={{ gap: 6 }}>
-          <p className="t-heading-l c-strong">사장님께 대타 승인을 받아볼까요?</p>
+          <p className="t-heading-l c-strong">사장님에게 대타 승인을 받아볼까요?</p>
           <p className="t-body-s c-alt">앱 설치 없이 지원자를 확인하고 여러 명을 승인할 수 있어요.</p>
         </div>
 
@@ -59,14 +59,14 @@ export default function S09() {
           <img src={linkIcon} width={20} height={20} alt="" />
           <p className="t-body-s c-strong">{LINK}</p>
           <Button variant="secondary" block={false} className="s09-copy" onClick={copy}>
-            {copied ? "복사됨" : "복사"}
+            {copied ? "복사했어요" : "복사"}
           </Button>
         </div>
 
         <div className="s09-share">
           <ShareButton tone="kakao" icon={kakaoIcon} label="카카오톡" onClick={copy} />
-          <ShareButton tone="sms" icon={smsIcon} label="문자" href={`sms:?&body=${encodeURIComponent(`대타 승인 요청 ${v.url}`)}`} />
-          <ShareButton tone="link" icon={linkButtonIcon} label={copied ? "복사됨" : "링크 복사"} onClick={copy} />
+          <ShareButton tone="sms" icon={smsIcon} label="문자" href={`sms:?&body=${encodeURIComponent(`사장님, 대타 승인을 부탁드려요. ${v.url}`)}`} />
+          <ShareButton tone="link" icon={linkButtonIcon} label={copied ? "복사했어요" : "링크 복사"} onClick={copy} />
         </div>
 
         <section className="s09-info">
@@ -78,7 +78,7 @@ export default function S09() {
 
         <div className="s09-status">
           <span className="ds-badge t-label-xs-md s09-badge">승인 대기 {v.pendingCount}명</span>
-          <p className="t-body-xs c-alt">링크는 {v.validUntil}까지 유효해요</p>
+          <p className="t-body-xs c-alt">링크는 {v.validUntil}까지 쓸 수 있어요</p>
         </div>
       </Body>
       <CtaBar hint="새 지원자가 생기면 같은 링크에 자동으로 추가돼요">

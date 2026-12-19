@@ -43,12 +43,12 @@ export class OfferAppService {
       let shift = null;
       if (input.shiftId) {
         shift = this.shifts.get(input.shiftId);
-        if (shift.requesterId !== user.id) throw forbidden("내 대타 공고가 아니에요.", "NOT_SHIFT_OWNER");
+        if (shift.requesterId !== user.id) throw forbidden("내가 올린 대타에서만 할 수 있어요.", "NOT_SHIFT_OWNER");
       }
       const date = shift?.date ?? input.date!;
       this.availability.assertWithin(input.workerId, date, input.startTime, input.endTime);
       const offer = this.offers.create(user.id, input, shift);
-      out.notify({ userId: offer.workerId, kind: "offer.received", text: `${user.name}님이 ${offer.storeName} 근무를 제안했어요.`, link: "/deals", refId: offer.id });
+      out.notify({ userId: offer.workerId, kind: "offer.received", text: `${user.name} 님이 ${offer.storeName} 근무를 제안했어요.`, link: "/deals", refId: offer.id });
       return offer;
     });
     out.flush();
@@ -86,7 +86,7 @@ export class OfferAppService {
         }
         out.emit(topics.shift(accepted.shiftId), "deal.confirmed", { shiftId: accepted.shiftId, dealId: deal.id });
       }
-      out.notify({ userId: accepted.requesterId, kind: "offer.accepted", text: `${user.name}님이 ${accepted.storeName} 근무 제안을 수락했어요!`, link: `/chat/${room.id}`, refId: deal.id });
+      out.notify({ userId: accepted.requesterId, kind: "offer.accepted", text: `${user.name} 님이 ${accepted.storeName} 근무 제안을 수락했어요. 채팅으로 인사해 보세요.`, link: `/chat/${room.id}`, refId: deal.id });
       out.emit(topics.market, "stats.updated", null);
       return accepted;
     });
@@ -98,7 +98,7 @@ export class OfferAppService {
     const out = this.events.batch();
     const offer = this.tx(() => {
       const o = this.offers.reject(this.offers.get(id), user.id);
-      out.notify({ userId: o.requesterId, kind: "offer.rejected", text: `${user.name}님이 ${o.storeName} 근무 제안을 거절했어요.`, refId: o.id });
+      out.notify({ userId: o.requesterId, kind: "offer.rejected", text: `${user.name} 님이 ${o.storeName} 근무 제안을 거절했어요.`, refId: o.id });
       return o;
     });
     out.flush();
@@ -109,7 +109,7 @@ export class OfferAppService {
     const out = this.events.batch();
     const offer = this.tx(() => {
       const o = this.offers.cancel(this.offers.get(id), user.id);
-      out.notify({ userId: o.workerId, kind: "offer.canceled", text: `${user.name}님이 ${o.storeName} 근무 제안을 취소했어요.`, link: "/deals", refId: o.id });
+      out.notify({ userId: o.workerId, kind: "offer.canceled", text: `${user.name} 님이 ${o.storeName} 근무 제안을 취소했어요.`, link: "/deals", refId: o.id });
       return o;
     });
     out.flush();

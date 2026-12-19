@@ -102,7 +102,7 @@ export const DEAL_CARDS: DealCardData[] = [
     info: { icon: "group", items: ["지원자 4명", "승인 2명"] },
     step: 3,
     progressLabel: "3/4 단계",
-    status: { icon: "moneySafe", strong: "김하린님 선택", text: "조건 합의와 예치가 남았어요" },
+    status: { icon: "moneySafe", strong: "김하린 님을 선택했어요", text: "조건 합의와 예치가 남았어요" },
     action: { label: "예치하고 확정하기", to: "/shifts/r1/confirm" },
     needsMe: true,
   },
@@ -138,7 +138,7 @@ export const DEAL_CARDS: DealCardData[] = [
     time: "12/25 08:00 – 12:00",
     step: 0,
     progressLabel: "취소",
-    status: { icon: "crossCircle", strong: "요청자 취소", text: "예치금 환불 완료" },
+    status: { icon: "crossCircle", strong: "요청자 취소", text: "예치금을 돌려드렸어요" },
   },
 ];
 
@@ -146,9 +146,9 @@ export const DEAL_CARDS: DealCardData[] = [
 export type RecentNoti = { id: string; when: string; text: string; to?: string };
 export const RECENT_NOTIS: RecentNoti[] = [
   { id: "1", when: "방금", text: "최종 선택됐어요. 조건을 확인해 주세요.", to: "/bids/b1/final" },
-  { id: "2", when: "10분 전", text: "사장님의 OK를 받았어요!" },
-  { id: "3", when: "32분 전", text: "새로운 보상 제안이 도착했어요.", to: "/bids/b1/negotiate" },
-  { id: "4", when: "1시간 전", text: "새로운 대타 지원자가 있어요." },
+  { id: "2", when: "10분 전", text: "사장님이 승인했어요" },
+  { id: "3", when: "32분 전", text: "새 보상 제안이 왔어요.", to: "/bids/b1/negotiate" },
+  { id: "4", when: "1시간 전", text: "새 지원자가 있어요." },
 ];
 
 /** A06: 근무자가 아직 동의하기 전 */

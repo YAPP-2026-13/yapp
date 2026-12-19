@@ -2,7 +2,7 @@ import type { ShiftService } from "../../domain/auction/index.ts";
 import { topics } from "../../realtime/realtime.ts";
 import type { Events } from "./events.ts";
 
-const LABEL = { unsold: "유찰됐어요", expired: "확정 기한이 지나 거래가 만료됐어요" } as Record<string, string>;
+const LABEL = { unsold: "지원자 없이 마감됐어요", expired: "확정 기한이 지나 거래가 만료됐어요" } as Record<string, string>;
 
 /**
  * 기한이 지난 경매를 정리하고(유찰·만료) shift.closed 와 알림을 보낸다.

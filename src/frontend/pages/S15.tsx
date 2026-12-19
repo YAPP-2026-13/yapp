@@ -74,7 +74,7 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
       <AppBar title="근무 제안" back />
       <Body gap={24}>
         <div className="s15-to">
-          <p className="t-heading-s c-strong">{w.name}님에게 제안해요</p>
+          <p className="t-heading-s c-strong">{w.name} 님에게 제안해요</p>
           <Meta items={[`가능 ${w.rangeMeta[0]}`, ...w.conditions.filter((c) => c.label === "희망 보상").flatMap((c) => c.values.map((v) => `희망 ${v}`))]} className="t-body-xs c-alt" />
         </div>
 
@@ -94,8 +94,8 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
           <button type="button" role="radio" aria-checked={shift === "new"} className={shift === "new" ? "s15-option on" : "s15-option"} onClick={() => setShift("new")}>
             <Radio on={shift === "new"} />
             <span className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <span className="t-heading-s c-strong">새 근무 조건 작성</span>
-              <span className="t-body-xs c-alt">사장님이 직접 인력을 찾을 때</span>
+              <span className="t-heading-s c-strong">새 근무 조건 쓰기</span>
+              <span className="t-body-xs c-alt">사장님이 직접 사람을 찾을 때</span>
             </span>
           </button>
         </section>
@@ -118,7 +118,7 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
           <Input label="시작" placeholder={shift === "mine" && mineShift ? mineShift.start : "10:00"} inputMode="numeric" value={start} onChange={(e) => setStart(e.target.value)} />
           <Input label="종료" placeholder={shift === "mine" && mineShift ? mineShift.end : "18:00"} inputMode="numeric" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
-        <p className="t-body-xs c-alt">근무자가 가능한 시간 안에서만 고를 수 있어요.</p>
+        <p className="t-body-xs c-alt">근무자가 일할 수 있는 시간 안에서 골라 주세요.</p>
 
         <div className="s15-pay">
           <InfoRow
@@ -150,7 +150,7 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
 
       <CtaBar hint={submit.error ?? (sent ? "제안을 보냈어요. 근무자가 수락하면 알려드릴게요" : "근무자가 수락하고 사장님이 승인하면 거래가 확정돼요")}>
         <Button disabled={!ready || sent || submit.pending} onClick={() => submit.run()}>
-          {sent ? "제안 완료" : "제안 보내기"}
+          {sent ? "제안을 보냈어요" : "제안 보내기"}
         </Button>
       </CtaBar>
     </Screen>

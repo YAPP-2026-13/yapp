@@ -54,7 +54,7 @@ export default function A07b() {
         <p className="t-heading-s c-strong">조건을 바꿔 다시 모집해 보세요.</p>
         <div className="ds-stack t-body-xs c-alt" style={{ gap: 2 }}>
           <p>성수동 카페</p>
-          <p>진행 중인 경매의 평균 추가 보상 +32,000원 (가상 데이터)</p>
+          <p>진행 중인 경매의 평균 추가 보상 +32,000원 (예시 데이터)</p>
         </div>
       </section>
     </A07Result>
