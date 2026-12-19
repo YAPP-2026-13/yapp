@@ -1,5 +1,5 @@
 import { store } from '../store.js';
-import { won, nav, toast } from '../ui.js';
+import { won, nav, toast, loadAi } from '../ui.js';
 import { setup, esc, uid, emptyState, MIN_HOURLY } from './s05.js';
 
 export const title = '대타 지원';
@@ -24,6 +24,7 @@ export default function render(root, params) {
     <form class="cx-stack" id="cx-application">
       <section class="cx-card"><h2>어떤 조건으로 지원할까요?</h2><div class="cx-option-group"><label class="cx-choice"><input type="radio" name="offerMode" value="accept" ${initialProposal === initialExtra || !request.negotiable ? 'checked' : ''}><span class="cx-choice-body"><strong>조건 그대로 수락</strong><span class="cx-muted cx-small">추가 보상 ${won(initialExtra)} 포함, 총 ${won(Number(request.basePay) + initialExtra)}</span></span></label>
         <label class="cx-choice"><input type="radio" name="offerMode" value="propose" ${initialProposal !== initialExtra && request.negotiable ? 'checked' : ''} ${request.negotiable ? '' : 'disabled'}><span class="cx-choice-body"><strong>추가 보상 제안</strong><span class="cx-muted cx-small">${request.negotiable ? '받고 싶은 추가 보상의 전체 금액을 입력해요' : '이 요청은 추가 보상 협상을 받지 않아요'}</span></span></label></div>
+        ${request.negotiable ? '<div class="cx-ai" id="cx-ai" hidden><button type="button" class="cx-btn cx-btn--ai" id="cx-ai-suggest">✨ AI 제안 금액 추천</button><div class="cx-ai-result" id="cx-ai-result" aria-live="polite" hidden></div></div>' : ''}
         <label class="cx-field" id="cx-proposal-field"><span>희망 추가 보상 (원)</span><input type="number" name="proposedExtra" min="0" max="100000000" step="1" inputmode="numeric" value="${esc(initialProposal)}"><span class="cx-muted cx-small">기본 급여에 이 금액을 더해 총보상을 계산해요.</span></label>
         <label class="cx-field"><span>요청자에게 한마디 <span class="cx-muted">선택</span></span><textarea name="message" maxlength="500" placeholder="업무 경험이나 근무 가능 여부를 알려주세요.">${esc(previous?.message || '')}</textarea></label>
       </section>
@@ -48,6 +49,36 @@ export default function render(root, params) {
   form.oninput = updateTotal;
   form.onchange = updateTotal;
   updateTotal();
+  // ✨ AI 제안 금액: ai.js를 동적으로 불러오고, 없거나 실패하면 버튼을 숨긴 채 둔다.
+  const aiBox = page.querySelector('#cx-ai');
+  if (aiBox) loadAi().then(ai => {
+    if (!ai || typeof ai.suggestExtra !== 'function' || !page.isConnected) return;
+    aiBox.hidden = false;
+    const button = aiBox.querySelector('#cx-ai-suggest');
+    const result = aiBox.querySelector('#cx-ai-result');
+    button.onclick = async () => {
+      button.disabled = true;
+      button.textContent = 'AI가 계산하는 중…';
+      try {
+        const suggestion = await ai.suggestExtra(request);
+        if (!page.isConnected) return;
+        const amount = Math.max(0, Math.round(Number(suggestion?.amount) || 0));
+        const chance = Math.round(Number(suggestion?.fillChance) || 0);
+        form.elements.offerMode.value = 'propose';
+        proposedInput.value = amount;
+        updateTotal();
+        result.innerHTML = `<div class="cx-row"><span>AI 제안 추가 보상</span><strong>${won(amount)}</strong></div><div class="cx-chip-row"><span class="cx-pill ${chance >= 75 ? 'cx-pill--up' : chance >= 55 ? 'cx-pill--gold' : 'cx-pill--down'}">선택될 확률 약 ${chance}%</span><span class="cx-chip">범위 ${won(suggestion?.low)} – ${won(suggestion?.high)}</span></div><p class="cx-muted cx-small">${esc(suggestion?.reason || '')}</p><p class="cx-muted cx-small">${esc(suggestion?.source || 'AI 추천(시뮬레이션)')} · 추천 금액을 입력칸에 넣었어요. 직접 고칠 수 있어요.</p>`;
+        result.hidden = false;
+        button.textContent = '✨ AI 제안 금액 다시 추천';
+      } catch (error) {
+        console.warn('[s06] AI 추천 실패', error);
+        aiBox.hidden = true;
+        toast('AI 추천을 불러오지 못했어요.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+    };
+  });
   form.onsubmit = event => {
     event.preventDefault();
     const extra = getExtra();

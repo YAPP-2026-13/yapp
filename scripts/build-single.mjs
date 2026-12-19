@@ -108,9 +108,13 @@ try {
   const cssFiles = new Map(await Promise.all(cssNames.map(async name => [name, await readFile(path.join(publicDir, 'css', name), 'utf8')])));
   // Build against a fresh snapshot, leaving the other workers' source files untouched.
   await cp(path.join(publicDir, 'js'), path.join(temporaryDir, 'js'), { recursive: true });
-  const screenFiles = (await readdir(path.join(temporaryDir, 'js', 'screens'), { withFileTypes: true }))
+  const jsFilesIn = async dir => (await readdir(dir, { withFileTypes: true }))
     .filter(entry => entry.isFile() && entry.name.endsWith('.js'))
     .map(entry => entry.name).sort();
+  // Read both folders so new files (start.js, ai.js, ...) are bundled and checked without editing this list.
+  const coreFiles = await jsFilesIn(path.join(temporaryDir, 'js'));
+  const screenFiles = await jsFilesIn(path.join(temporaryDir, 'js', 'screens'));
+  if (!coreFiles.includes('app.js')) throw new Error('public/js/app.js is missing.');
   if (!screenFiles.length) throw new Error('No screen modules found in public/js/screens.');
   const args = ['--yes', ESBUILD, 'js/app.js', '--bundle', '--format=iife', '--platform=browser', '--target=es2020', '--charset=utf8', '--define:import.meta.url=location.href', '--metafile=meta.json', '--outfile=bundle.js', '--log-level=warning'];
   // Windows executes the fixed npx command through cmd; no project/user text is interpolated.
@@ -124,10 +128,10 @@ try {
   const meta = JSON.parse(await readFile(path.join(temporaryDir, 'meta.json'), 'utf8'));
   const inputs = Object.keys(meta.inputs).map(name => name.replaceAll('\\', '/'));
   // esbuild expands app.js's dynamic screen import to a bundled module map.
-  // Validate every discovered screen, including named routes such as start.js.
-  const expected = ['js/app.js', 'js/store.js', 'js/ui.js', ...screenFiles.map(name => `js/screens/${name}`)];
+  // Validate every discovered module: js/*.js (app, store, ui, ai ...) and every screen, including start.js.
+  const expected = [...coreFiles.map(name => `js/${name}`), ...screenFiles.map(name => `js/screens/${name}`)];
   const missing = expected.filter(name => !inputs.includes(name));
-  if (missing.length) throw new Error(`Missing bundled modules: ${missing.join(', ')}`);
+  if (missing.length) throw new Error(`Missing bundled modules (not imported from js/app.js?): ${missing.join(', ')}`);
   if (Object.values(meta.outputs).some(output => output.imports.length)) throw new Error('Bundle still has external imports.');
   new Script(bundled); // Reject a bundle that cannot run as a classic script.
 
