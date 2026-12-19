@@ -1,10 +1,22 @@
-import { store } from '../store.js';
+import { store, nowIso } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 
+// S05 근무 가능 시간 등록 — 피그마 와이어프레임 v0.2 (노드 35:353). 아래 도우미는 S06 S10 S14 S15도 쓴다.
 export const title = '근무 가능 시간 등록';
 export const MIN_HOURLY = 10320;
+export const MAIN_DATE = '2026-12-25';
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 export const uid = prefix => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+export const maskName = name => `${[...String(name || '근무자')][0]}○○`;
+export const hh = hour => `${String(hour).padStart(2, '0')}:00`;
+export function dayLabel(date) {
+  const d = new Date(`${date}T00:00`);
+  return Number.isNaN(d.getTime()) ? String(date || '') : `${d.getMonth() + 1}/${d.getDate()} (${'일월화수목금토'[d.getDay()]})`;
+}
+// store.set 안에서 알림 추가 (store.notify와 같은 꼴: 최신이 앞, 현지 시각)
+export function notify(state, to, text) {
+  state.notifications.unshift({ id: store.uid('n'), to, text, at: nowIso(), read: false });
+}
 
 export function setup(root) {
   if (!document.querySelector('link[data-codex-screens]')) {
@@ -42,93 +54,118 @@ export function slotRanges(slots = []) {
   });
 }
 
+// '10:00 – 18:00' 꼴 (여러 구간은 쉼표). 없으면 ''.
+export function rangesText(slots, date = MAIN_DATE) {
+  const day = slotRanges(slots).find(item => item.date === date);
+  return day ? day.ranges.map(range => `${hh(range.start)} – ${hh(range.end)}`).join(', ') : '';
+}
+
 export function slotsHtml(slots) {
   const days = slotRanges(slots);
-  return days.length ? `<div class="cx-timeline">${days.map(day => `<div class="cx-time-row"><strong>${esc(day.date.slice(5).replace('-', '/'))}</strong><div class="cx-slot-list">${day.ranges.map(range => `<span>${String(range.start).padStart(2, '0')}:00 – ${String(range.end).padStart(2, '0')}:00</span>`).join('')}</div></div>`).join('')}</div>` : '<p class="cx-muted">등록된 가능 시간이 없어요.</p>';
+  return days.length ? days.map(day => `<p class="cx-num">${esc(dayLabel(day.date))} ${day.ranges.map(range => `${hh(range.start)} – ${hh(range.end)}`).join(', ')}</p>`).join('') : '<p class="cx-sub">등록된 가능 시간이 없어요.</p>';
 }
 
 export function emptyState(page, message, back = 's01') {
-  page.innerHTML = `<section class="cx-card cx-result"><div class="cx-eyebrow">SOLO EXCHANGE</div><h1>${esc(message)}</h1><p class="cx-muted">목록에서 다시 선택해 주세요.</p><button class="cx-btn" type="button">목록으로 돌아가기</button></section>`;
+  page.innerHTML = `<section class="cx-result"><h1>${esc(message)}</h1><p class="cx-sub">목록에서 다시 선택해 주세요.</p><button class="cx-btn" type="button">목록으로 돌아가기</button></section>`;
   page.querySelector('button').onclick = () => nav(back);
 }
+
+const chip = (type, name, value, label, checked) => `<label class="cx-chip"><input type="${type}" name="${name}" value="${esc(value)}" ${checked ? 'checked' : ''}><span>${esc(label)}</span></label>`;
+const section = (label, body) => `<section class="cx-section"><h2 class="cx-label">${label}</h2>${body}</section>`;
 
 export default function render(root) {
   const page = setup(root);
   const state = store.get();
   const existing = currentWorker(state);
-  const selected = new Set(existing?.slots || ['2026-12-25T18', '2026-12-25T19', '2026-12-25T20', '2026-12-25T21']);
-  const categories = ['카페', '음식점', '판매', '행사', '편의점', '기타'];
-  let activeDate = '2026-12-25';
+  // S06 지원 때 자동으로 생긴 기록(draft)이나 시간이 없는 기록은 처음 등록처럼 기본값으로 시작한다 (QA #13).
+  const fresh = !existing || existing.draft || !(existing.slots || []).length;
+  const selected = new Set(fresh ? [18, 19, 20, 21].map(hour => `${MAIN_DATE}T${hour}`) : existing.slots);
+  const pick = (value, options, fallback) => options.includes(value) ? value : fallback;
+  const minHours = existing?.minHours === 0 ? 0 : [4, 2, 1].find(hours => (Number(existing?.minHours) || 2) >= hours) || 1;
+  const radius = [10, 5, 3, 1].find(km => (Number(existing?.radiusKm) || 3) >= km) || 1;
+  const baseCategories = ['카페', '음식점', '판매', '행사', '기타'];
+  const myCategories = fresh && !existing?.categories?.length ? ['카페'] : (existing?.categories || []);
+  const categories = [...baseCategories, ...myCategories.filter(category => !baseCategories.includes(category))];
+  const regions = String(existing?.region || '').split(/\s*·\s*/).filter(Boolean);
+  const payType = existing?.payType === 'total' ? 'total' : 'hourly';
+  const minPay = fresh ? '' : payType === 'total' ? existing?.minTotal : existing?.minHourly;
+  const arrive = pick(Number(existing?.arriveMin ?? 30), [15, 30, 60, 0], 30);
+  const isPublic = fresh ? true : existing.public !== false;
+
   page.innerHTML = `
-    <header class="cx-hero"><div class="cx-eyebrow">12월 24일 · 25일</div><h1>근무 가능한 시간</h1><p class="cx-muted">가능한 시간과 조건을 등록하고 근무 제안을 받아보세요.</p></header>
-    <form class="cx-stack" id="cx-availability">
-      <section class="cx-card"><div class="cx-section-head"><h2 class="cx-section-label"><span class="cx-number">01</span>근무 가능한 시간</h2><span class="cx-chip cx-chip--red" id="cx-slot-count" aria-live="polite"></span></div>
-        <div class="cx-date-tabs" role="tablist" aria-label="근무 날짜">${['24', '25'].map(day => `<button type="button" class="cx-date-tab" id="cx-tab-${day}" role="tab" aria-selected="${day === '25'}" aria-controls="cx-day-${day}" data-date="2026-12-${day}">12/${day} ${day === '24' ? '목 · 이브' : '금 · 크리스마스'}</button>`).join('')}</div>
-        <p class="cx-muted cx-small">한 칸은 1시간이에요. 여러 시간을 선택할 수 있어요.</p>
-        ${['24', '25'].map(day => `<div role="tabpanel" id="cx-day-${day}" aria-labelledby="cx-tab-${day}" ${day === '24' ? 'hidden' : ''}><div class="cx-hours">${Array.from({ length: 24 }, (_, hour) => { const value = `2026-12-${day}T${String(hour).padStart(2, '0')}`; return `<label class="cx-hour"><input type="checkbox" name="slots" value="${value}" aria-label="12월 ${day}일 ${hour}시부터 ${hour + 1}시까지" ${selected.has(value) ? 'checked' : ''}><span>${String(hour).padStart(2, '0')}:00</span></label>`; }).join('')}</div></div>`).join('')}
-        <div class="cx-row"><button type="button" class="cx-text-btn" id="cx-evening">이 날짜 18–22시 선택</button><button type="button" class="cx-text-btn" id="cx-clear-day">이 날짜 선택 해제</button></div>
-        <label class="cx-field"><span>최소 근무 시간</span><select name="minHours">${[1, 2, 3, 4, 6, 8].map(hours => `<option value="${hours}" ${(existing?.minHours || 2) === hours ? 'selected' : ''}>${hours}시간 이상</option>`).join('')}</select></label>
-      </section>
-      <section class="cx-card"><h2 class="cx-section-label"><span class="cx-number">02</span>활동 지역과 업무</h2>
-        <div class="cx-grid2"><label class="cx-field"><span>희망 지역</span><input name="region" value="${esc(existing?.region || '서울 마포구')}" placeholder="예: 서울 마포구" required maxlength="60"></label><label class="cx-field"><span>이동 가능 거리</span><select name="radiusKm">${[1, 3, 5, 10, 20, 30].map(km => `<option value="${km}" ${(existing?.radiusKm || 5) === km ? 'selected' : ''}>${km}km 이내</option>`).join('')}</select></label></div>
-        <fieldset><legend>업무 유형 · 여러 개 선택 가능</legend><div class="cx-grid2">${categories.map(category => `<label class="cx-choice"><input type="checkbox" name="categories" value="${category}" ${(existing?.categories || ['카페']).includes(category) ? 'checked' : ''}><span>${category}</span></label>`).join('')}</div></fieldset>
-        <label class="cx-field"><span>관련 경력 (년)</span><input name="expYears" type="number" min="0" max="60" step="0.5" value="${esc(existing?.expYears ?? 0)}" required></label>
-        <label class="cx-field"><span>경력 소개 <span class="cx-muted">선택</span></span><textarea name="experience" maxlength="500" placeholder="예: 개인 카페에서 1년간 음료 제조와 마감을 담당했어요.">${esc(existing?.experience || '')}</textarea></label>
-        <label class="cx-field"><span>보유 자격 <span class="cx-muted">선택</span></span><input name="certs" maxlength="200" value="${esc((existing?.certs || []).join(', '))}" placeholder="예: 바리스타 2급, 보건증"><span class="cx-muted cx-small">여러 자격은 쉼표로 구분해 주세요.</span></label>
-      </section>
-      <section class="cx-card"><h2 class="cx-section-label"><span class="cx-number">03</span>희망 근무 조건</h2>
-        <label class="cx-field"><span>최소 희망 시급 (원)</span><input name="minHourly" type="number" min="10320" max="10000000" step="1" value="${esc(Math.max(MIN_HOURLY, existing?.minHourly || 12000))}" inputmode="numeric" required aria-describedby="cx-wage-help"><span class="cx-muted cx-small" id="cx-wage-help">최저 시급 ${won(MIN_HOURLY)} 이상으로 입력해 주세요.</span></label>
-        <fieldset><legend>근무 방식</legend><div class="cx-option-group">${[['normal', '일반 근무', '정해진 시간에 매장에서 근무해요'], ['standby', '대기 근무', '호출에 대비해 약속한 시간 동안 대기해요'], ['both', '모두 가능', '일반 근무와 대기 제안을 모두 받아요']].map(([value, label, description]) => `<label class="cx-choice"><input type="radio" name="mode" value="${value}" ${(existing?.mode || 'normal') === value ? 'checked' : ''}><span class="cx-choice-body"><strong>${label}</strong><span class="cx-muted cx-small">${description}</span></span></label>`).join('')}</div></fieldset>
-        <label class="cx-field"><span>긴급 호출 후 도착 가능 시간</span><select name="arriveMin">${[15, 30, 60, 90, 120].map(minutes => `<option value="${minutes}" ${(existing?.arriveMin || 30) === minutes ? 'selected' : ''}>${minutes}분 이내</option>`).join('')}</select></label>
-      </section>
-      <section class="cx-card cx-card--soft"><label class="cx-check-row"><input type="checkbox" name="public" ${existing?.public === false ? '' : 'checked'}><span><strong>내 근무 조건 공개하기</strong><br><span class="cx-muted cx-small">공개하면 사업주와 대타 요청자가 직접 제안을 보낼 수 있어요.</span></span></label></section>
+    <header class="cx-head"><h1>크리스마스에 일할 수 있는 시간을 알려주세요</h1><p class="cx-sub">조건에 맞는 대타를 먼저 보여주고, 사장님·알바생의 직접 제안도 받을 수 있어요.</p></header>
+    <form class="cx-form" id="cx-availability" novalidate>
+      ${section('근무 가능 시간 (12/25 · 여러 개 선택)', `<div class="cx-hours">${Array.from({ length: 18 }, (_, index) => { const hour = index + 6; const value = `${MAIN_DATE}T${String(hour).padStart(2, '0')}`; return `<label class="cx-hour"><input type="checkbox" name="slots" value="${value}" aria-label="12월 25일 ${hour}시부터 ${hour + 1}시까지" ${selected.has(value) ? 'checked' : ''}><span>${hour}시</span></label>`; }).join('')}</div><p class="cx-note cx-num" id="cx-slot-summary" aria-live="polite"></p>`)}
+      ${section('최소 근무 시간', `<div class="cx-chips">${[[1, '1시간'], [2, '2시간'], [4, '4시간'], [0, '상관없음']].map(([value, label]) => chip('radio', 'minHours', value, label, value === minHours)).join('')}</div>`)}
+      ${section('활동 지역', `<div class="cx-input"><input name="regionInput" placeholder="성수동 · 건대입구" maxlength="30" aria-label="활동 지역"><button type="button" class="cx-input-btn" id="cx-region-add">추가</button></div><div class="cx-chips" id="cx-regions"></div>`)}
+      ${section('이동 거리', `<div class="cx-chips">${[1, 3, 5, 10].map(km => chip('radio', 'radiusKm', km, `${km}km`, km === radius)).join('')}</div>`)}
+      ${section('업무 유형', `<div class="cx-chips">${categories.map(category => chip('checkbox', 'categories', category, category, myCategories.includes(category))).join('')}</div>`)}
+      ${section('업무 경험', `<div class="cx-input"><input name="experience" maxlength="200" placeholder="예) 카페 바리스타 2년, 보건증 있음" value="${esc(existing?.experience || '')}" aria-label="업무 경험"></div>`)}
+      ${section('희망 보상 (최소 수락 금액)', `<div class="cx-chips">${chip('radio', 'payType', 'hourly', '시급', payType === 'hourly')}${chip('radio', 'payType', 'total', '총보상', payType === 'total')}</div><div class="cx-input"><input name="minPay" type="number" inputmode="numeric" min="${MIN_HOURLY}" max="10000000" step="1" placeholder="13,000" value="${esc(minPay || '')}" aria-label="희망 보상" aria-describedby="cx-pay-help"><span class="cx-input-suffix">원 이상</span></div><p class="cx-note" id="cx-pay-help">최저 시급 ${won(MIN_HOURLY)} 이상으로 입력해 주세요.</p>`)}
+      ${section('근무 방식', `<div class="cx-chips">${[['normal', '일반'], ['standby', '대기'], ['both', '모두 가능']].map(([value, label]) => chip('radio', 'mode', value, label, (existing?.mode || 'normal') === value)).join('')}</div>`)}
+      ${section('긴급 대응 (호출 후 도착)', `<div class="cx-chips">${[[15, '15분'], [30, '30분'], [60, '1시간'], [0, '어려움']].map(([value, label]) => chip('radio', 'arriveMin', value, label, value === arrive)).join('')}</div>`)}
+      <label class="cx-toggle-row"><span class="cx-section" style="gap:2px"><span class="cx-label">프로필 공개</span><span class="cx-note">기존 알바생·사장님이 직접 근무를 제안할 수 있어요</span></span><input type="checkbox" class="cx-switch" name="public" role="switch" ${isPublic ? 'checked' : ''}></label>
       <p class="cx-error" role="alert" id="cx-form-error"></p>
-      <button class="cx-btn" type="submit">근무 가능 시간 등록하기 <span aria-hidden="true">→</span></button>
+      <div class="cx-bottom"><button class="cx-btn" type="submit">등록하기</button></div>
     </form>`;
 
   const form = page.querySelector('form');
-  const updateCount = () => { page.querySelector('#cx-slot-count').textContent = `${selected.size}시간 선택`; };
-  const syncSlots = () => {
-    form.querySelectorAll('[name=slots]').forEach(input => { input.checked = selected.has(input.value); });
-    updateCount();
+  const regionList = [...regions];
+  const drawRegions = () => {
+    page.querySelector('#cx-regions').innerHTML = regionList.map((region, index) => `<button type="button" class="cx-chip" aria-pressed="true" data-region="${index}" aria-label="${esc(region)} 지우기">${esc(region)} ×</button>`).join('');
+    page.querySelectorAll('[data-region]').forEach(button => { button.onclick = () => { regionList.splice(Number(button.dataset.region), 1); drawRegions(); }; });
   };
-  page.querySelectorAll('[data-date]').forEach(button => {
-    button.onclick = () => {
-      activeDate = button.dataset.date;
-      page.querySelectorAll('[data-date]').forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));
-      ['24', '25'].forEach(day => { page.querySelector(`#cx-day-${day}`).hidden = !activeDate.endsWith(day); });
-    };
-  });
+  const addRegion = () => {
+    const input = form.elements.regionInput;
+    const value = input.value.trim();
+    if (value && !regionList.includes(value)) regionList.push(value);
+    input.value = '';
+    drawRegions();
+  };
+  page.querySelector('#cx-region-add').onclick = addRegion;
+  form.elements.regionInput.onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); addRegion(); } };
+  drawRegions();
+
+  const summary = () => {
+    const text = rangesText([...selected]);
+    const hours = [...selected].filter(slot => slot.startsWith(MAIN_DATE)).length;
+    page.querySelector('#cx-slot-summary').textContent = text ? `선택: ${text} (${hours}시간)` : '선택한 시간이 없어요.';
+  };
   form.querySelectorAll('[name=slots]').forEach(input => input.onchange = () => {
     if (input.checked) selected.add(input.value); else selected.delete(input.value);
-    updateCount();
+    summary();
   });
-  page.querySelector('#cx-evening').onclick = () => { [18, 19, 20, 21].forEach(hour => selected.add(`${activeDate}T${hour}`)); syncSlots(); };
-  page.querySelector('#cx-clear-day').onclick = () => { [...selected].filter(slot => slot.startsWith(activeDate)).forEach(slot => selected.delete(slot)); syncSlots(); };
-  updateCount();
+  summary();
+
   form.onsubmit = event => {
     event.preventDefault();
     const data = new FormData(form);
-    const minHours = Number(data.get('minHours'));
-    const minHourly = Number(data.get('minHourly'));
-    const region = data.get('region').trim();
+    if (form.elements.regionInput.value.trim()) addRegion();
+    const minHoursValue = Number(data.get('minHours'));
+    const type = data.get('payType');
+    const pay = Number(data.get('minPay'));
     const chosenCategories = data.getAll('categories');
     let error = '';
     if (!selected.size) error = '근무 가능한 시간을 한 칸 이상 선택해 주세요.';
-    else if (!slotRanges([...selected]).some(day => day.ranges.some(range => range.end - range.start >= minHours))) error = `최소 근무 시간에 맞게 ${minHours}시간 이상 연속으로 선택해 주세요.`;
-    else if (!region) error = '희망 지역을 입력해 주세요.';
+    else if (minHoursValue && !slotRanges([...selected]).some(day => day.ranges.some(range => range.end - range.start >= minHoursValue))) error = `최소 근무 시간에 맞게 ${minHoursValue}시간 이상 이어서 선택해 주세요.`;
+    else if (!regionList.length) error = '활동 지역을 입력하고 추가를 눌러 주세요.';
     else if (!chosenCategories.length) error = '업무 유형을 한 개 이상 선택해 주세요.';
-    else if (!Number.isFinite(minHourly) || minHourly < MIN_HOURLY) error = `희망 시급은 ${won(MIN_HOURLY)} 이상이어야 해요.`;
+    else if (!Number.isFinite(pay) || pay < MIN_HOURLY) error = `희망 보상은 ${won(MIN_HOURLY)} 이상이어야 해요.`;
     if (error) { page.querySelector('#cx-form-error').textContent = error; return; }
+    const experience = data.get('experience').trim();
+    const years = Number(experience.match(/(\d+(?:\.\d+)?)\s*년/)?.[1] || 0) + Number(experience.match(/(\d+)\s*개월/)?.[1] || 0) / 12;
     const worker = {
-      id: state.me.id, userId: state.me.id, name: state.me.name, region,
-      radiusKm: Number(data.get('radiusKm')), categories: chosenCategories,
-      expYears: Number(data.get('expYears')), experience: data.get('experience').trim(),
-      certs: data.get('certs').split(',').map(cert => cert.trim()).filter(Boolean),
-      slots: [...selected].sort(), minHours, minHourly, mode: data.get('mode'),
-      arriveMin: Number(data.get('arriveMin')), trust: existing?.trust ?? 0,
-      public: data.has('public')
+      ...(existing || {}),
+      id: existing?.id || state.me.id, userId: state.me.id, name: existing?.name || state.me.name,
+      region: regionList.join(' · '), radiusKm: Number(data.get('radiusKm')), categories: chosenCategories,
+      experience, expYears: years ? Math.round(years * 10) / 10 : (existing?.expYears ?? 0), certs: existing?.certs || [],
+      slots: [...selected].sort(), minHours: minHoursValue, payType: type,
+      minHourly: type === 'hourly' ? pay : Math.max(MIN_HOURLY, Number(existing?.minHourly) || MIN_HOURLY),
+      minTotal: type === 'total' ? pay : undefined,
+      mode: data.get('mode'), arriveMin: Number(data.get('arriveMin')), trust: existing?.trust ?? 0,
+      public: form.elements.public.checked
     };
+    delete worker.draft;
     form.querySelector('[type=submit]').disabled = true;
     store.set(next => {
       const index = next.workers.findIndex(item => item.id === worker.id);

@@ -1,11 +1,13 @@
-import { store, DEAL_STEPS, DEAL_END } from '../store.js';
+import { store, nowIso, workHours, DEAL_STEPS, DEAL_END } from '../store.js';
 import { won, nav, toast, loadAi } from '../ui.js';
-import { setup, esc, uid, emptyState, MIN_HOURLY } from './s05.js';
+import { setup, esc, uid, emptyState, notify, dayLabel, MIN_HOURLY } from './s05.js';
 
-export const title = '대타 지원';
+// S06 보상 제안하기 (A03) — 피그마 와이어프레임 v0.2 (노드 35:493)
+export const title = '보상 제안하기';
 // 상태 이름은 store.js(DEAL_STEPS·DEAL_END)를 따른다: 근무 확정(confirmed) 이후 단계와 취소·만료는 지원 마감.
 const stepKeys = DEAL_STEPS.map(step => step.key);
 const closedStatuses = [...stepKeys.slice(stepKeys.indexOf('confirmed')), ...Object.keys(DEAL_END)];
+const plus = amount => `+${won(amount)}`;
 
 export default function render(root, params) {
   const page = setup(root);
@@ -14,44 +16,74 @@ export default function render(root, params) {
   if (!request) { emptyState(page, '대타 요청을 찾을 수 없어요'); return; }
   const workerId = state.me.id;
   const previous = state.applications.find(item => item.requestId === request.id && item.workerId === workerId);
+  const base = Number(request.basePay) || 0;
   const initialExtra = Number(request.extraPay) || 0;
   const initialProposal = previous?.proposedExtra ?? initialExtra;
   const deadlinePassed = request.deadline && new Date(request.deadline).getTime() <= Date.now();
   const closed = closedStatuses.includes(request.status) || deadlinePassed;
   const locked = closed || previous?.selected || previous?.agreed;
+  const breakMin = Number(request.breakMin) || 0;
+  const breakText = breakMin ? (breakMin % 60 ? `${breakMin}분` : `${breakMin / 60}시간`) : '없음';
+  const hours = workHours(request.start, request.end, breakMin);
+  const sliderMax = Math.max(100000, Math.ceil((initialExtra * 2) / 10000) * 10000);
+  const quick = [5000, 10000, 15000].map(step => initialExtra + step);
+  const proposing0 = request.negotiable && initialProposal !== initialExtra;
+
   page.innerHTML = `
-    <header class="cx-hero"><div class="cx-eyebrow">크리스마스 대타</div><h1>${previous ? '지원 조건 변경' : '대타 지원'}</h1><p class="cx-muted">기본 급여는 그대로, 추가 보상을 협의할 수 있어요.</p></header>
-    <section class="cx-card"><div class="cx-chip-row"><span class="cx-chip">${esc(request.category)}</span><span class="cx-chip ${request.negotiable ? 'cx-chip--green' : ''}">${request.negotiable ? '보상 협상 가능' : '제시 조건으로 지원'}</span></div><h2>${esc(request.shop)}</h2><p class="cx-muted">${esc(request.address)}</p><div class="cx-row"><span>근무 일시</span><strong>${esc(request.date?.slice(5).replace('-', '/'))} · ${esc(request.start)}–${esc(request.end)}</strong></div><div class="cx-row"><span>휴게시간</span><strong>${Number(request.breakMin) || 0}분</strong></div><div class="cx-divider"></div><div class="cx-row"><span>사업주 기본 급여</span><strong>${won(request.basePay)}</strong></div><div class="cx-row"><span>요청자 추가 보상</span><strong>${won(initialExtra)}</strong></div></section>
-    ${locked ? `<section class="cx-notice">${closed ? '모집이 마감된 요청이에요. 새로운 대타 요청을 확인해 주세요.' : '최종 선택된 지원이에요. 내 거래에서 다음 단계를 확인해 주세요.'}</section><button class="cx-btn" id="cx-locked-back">${closed ? '대타 목록 보기' : '내 거래 확인하기'}</button>` : `
-    <form class="cx-stack" id="cx-application">
-      <section class="cx-card"><h2>어떤 조건으로 지원할까요?</h2><div class="cx-option-group"><label class="cx-choice"><input type="radio" name="offerMode" value="accept" ${initialProposal === initialExtra || !request.negotiable ? 'checked' : ''}><span class="cx-choice-body"><strong>조건 그대로 수락</strong><span class="cx-muted cx-small">추가 보상 ${won(initialExtra)} 포함, 총 ${won(Number(request.basePay) + initialExtra)}</span></span></label>
-        <label class="cx-choice"><input type="radio" name="offerMode" value="propose" ${initialProposal !== initialExtra && request.negotiable ? 'checked' : ''} ${request.negotiable ? '' : 'disabled'}><span class="cx-choice-body"><strong>추가 보상 제안</strong><span class="cx-muted cx-small">${request.negotiable ? '받고 싶은 추가 보상의 전체 금액을 입력해요' : '이 요청은 추가 보상 협상을 받지 않아요'}</span></span></label></div>
-        ${request.negotiable ? '<div class="cx-ai" id="cx-ai" hidden><button type="button" class="cx-btn cx-btn--ai" id="cx-ai-suggest">✨ AI 제안 금액 추천</button><div class="cx-ai-result" id="cx-ai-result" aria-live="polite" hidden></div></div>' : ''}
-        <label class="cx-field" id="cx-proposal-field"><span>희망 추가 보상 (원)</span><input type="number" name="proposedExtra" min="0" max="100000000" step="1" inputmode="numeric" value="${esc(initialProposal)}"><span class="cx-muted cx-small">기본 급여에 이 금액을 더해 총보상을 계산해요.</span></label>
-        <label class="cx-field"><span>요청자에게 한마디 <span class="cx-muted">선택</span></span><textarea name="message" maxlength="500" placeholder="업무 경험이나 근무 가능 여부를 알려주세요.">${esc(previous?.message || '')}</textarea></label>
+    <header class="cx-head"><h1>내 시간의 가치는 내가 정해요.</h1><p class="cx-sub">기본 급여는 그대로, 크리스마스 추가 보상만 제안해요.</p></header>
+    <section class="cx-box"><p class="cx-box-title">${esc(request.shop)} · ${esc(request.category)}</p><p class="cx-note cx-num">${esc(dayLabel(request.date))} ${esc(request.start)}–${esc(request.end)} · 휴게 ${breakText} · ${esc(request.region || request.address || '')}</p></section>
+    <div class="cx-grid2"><div class="cx-outline"><span class="cx-outline-label">기본 급여 · 사장님 지급</span><strong class="cx-outline-value">${won(base)}</strong></div><div class="cx-outline"><span class="cx-outline-label">최초 추가 보상</span><strong class="cx-outline-value">${plus(initialExtra)}</strong></div></div>
+    ${locked ? `<p class="cx-box cx-note">${closed ? '모집이 마감된 요청이에요. 새로운 대타 요청을 확인해 주세요.' : '최종 선택된 지원이에요. 내 거래에서 다음 단계를 확인해 주세요.'}</p><div class="cx-bottom"><button class="cx-btn" id="cx-locked-back">${closed ? '대타 목록 보기' : '내 거래 확인하기'}</button></div>` : `
+    <form class="cx-form" id="cx-application" novalidate>
+      <section class="cx-section"><h2 class="cx-label">어떻게 지원할까요?</h2><div class="cx-options">
+        <label class="cx-option"><input class="cx-radio" type="radio" name="offerMode" value="accept" ${proposing0 ? '' : 'checked'}><span class="cx-option-body"><span class="cx-option-title">제시된 보상으로 지원하기</span><span class="cx-option-sub">추가 보상 ${plus(initialExtra)} · 총 ${won(base + initialExtra)}</span></span></label>
+        <label class="cx-option"><input class="cx-radio" type="radio" name="offerMode" value="propose" ${proposing0 ? 'checked' : ''} ${request.negotiable ? '' : 'disabled'}><span class="cx-option-body"><span class="cx-option-title">보상 제안하기</span><span class="cx-option-sub">${request.negotiable ? '경험·이동 거리·근무 시간을 고려해 금액을 정해요' : '이 요청은 추가 보상 협상을 받지 않아요'}</span></span></label>
+      </div></section>
+      <section class="cx-section" id="cx-proposal"><h2 class="cx-label">희망 추가 보상</h2>
+        <div class="cx-stepper"><button type="button" class="cx-step-btn" id="cx-minus" aria-label="1,000원 줄이기">−</button><label class="cx-step-value"><input name="proposedExtra" inputmode="numeric" autocomplete="off" aria-label="희망 추가 보상"></label><button type="button" class="cx-step-btn" id="cx-plus" aria-label="1,000원 늘리기">+</button></div>
+        <div><input class="cx-range" type="range" name="extraRange" min="0" max="${sliderMax}" step="1000" aria-label="희망 추가 보상 조절"><div class="cx-range-axis"><span>0원</span><span>${won(sliderMax)}</span></div></div>
+        <div class="cx-chips">${quick.map(value => `<button type="button" class="cx-chip" data-quick="${value}" aria-pressed="false">${plus(value).replace('원', '')}</button>`).join('')}</div>
+        ${request.negotiable ? '<div class="cx-btn-col" id="cx-ai" hidden><button type="button" class="cx-btn cx-btn--line cx-btn--sm" id="cx-ai-suggest">✨ AI 제안 금액 추천</button><div class="cx-ai-result" id="cx-ai-result" aria-live="polite" hidden></div></div>' : ''}
+        <p class="cx-note">1,000원 단위로 제안해요. 다른 지원자의 제안 금액은 공개되지 않아요.</p>
       </section>
-      <section class="cx-total" aria-live="polite" aria-atomic="true"><div class="cx-row"><span>기본 급여</span><strong>${won(request.basePay)}</strong></div><div class="cx-row"><span>제안 추가 보상</span><strong id="cx-extra-total"></strong></div><div class="cx-row"><span>내 제안 총보상</span><output class="cx-amount" id="cx-pay-total"></output></div></section>
-      <p class="cx-notice">사업주 승인 후 요청자가 최종 근무자를 선택해요. 마지막으로 근무 조건에 동의하면 거래가 확정돼요.${previous?.ownerApproved === true ? '<br>보상을 변경하면 사업주 승인을 다시 받아야 해요.' : ''}</p>
-      <p class="cx-error" id="cx-application-error" role="alert"></p><button type="submit" class="cx-btn">${previous ? '지원 조건 다시 보내기' : '지원하고 보상 제안 보내기'} <span aria-hidden="true">→</span></button>
+      <dl class="cx-kv cx-kv--box cx-num" aria-live="polite"><dt>기본 급여</dt><dd>${won(base)} · 사업주 지급</dd><dt>추가 보상</dt><dd id="cx-sum-extra"></dd><dt>예상 총 보상</dt><dd id="cx-sum-total"></dd><dt>시간당 환산</dt><dd id="cx-sum-hourly"></dd></dl>
+      <section class="cx-section"><h2 class="cx-label">제안 사유 (선택)</h2><div class="cx-input"><input name="message" maxlength="500" placeholder="예) 카페 마감 경력 2년이에요." value="${esc(previous?.message || '')}" aria-label="제안 사유"></div></section>
+      <p class="cx-note">확정 전까지 다시 제안하거나 철회할 수 있어요. 최저가로 자동 선정되지 않고 요청자가 직접 골라요.${previous?.ownerApproved === true ? '<br>보상을 바꾸면 사장님 승인을 다시 받아야 해요.' : ''}</p>
+      <p class="cx-error" id="cx-application-error" role="alert"></p>
+      <div class="cx-bottom"><button type="submit" class="cx-btn" id="cx-submit"></button></div>
     </form>`}`;
   if (locked) { page.querySelector('#cx-locked-back').onclick = () => nav(closed ? 's01' : 's13'); return; }
+
   const form = page.querySelector('form');
-  const proposedInput = form.elements.proposedExtra;
-  const getExtra = () => form.elements.offerMode.value === 'propose' ? Number(proposedInput.value) : initialExtra;
-  const updateTotal = () => {
-    const proposing = form.elements.offerMode.value === 'propose';
-    page.querySelector('#cx-proposal-field').hidden = !proposing;
-    proposedInput.disabled = !proposing;
-    proposedInput.required = proposing;
+  const input = form.elements.proposedExtra;
+  const range = form.elements.extraRange;
+  let proposal = Math.max(0, Number(initialProposal) || 0);
+  const proposing = () => form.elements.offerMode.value === 'propose';
+  const getExtra = () => proposing() ? proposal : initialExtra;
+  const update = (formatInput = true) => {
+    page.querySelector('#cx-proposal').hidden = !proposing();
+    if (formatInput) input.value = plus(proposal);
+    range.value = Math.min(proposal, sliderMax);
+    page.querySelectorAll('[data-quick]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.quick) === proposal)));
     const extra = getExtra();
-    const valid = Number.isFinite(extra) && extra >= 0;
-    page.querySelector('#cx-extra-total').textContent = valid ? won(extra) : '금액을 확인해 주세요';
-    page.querySelector('#cx-pay-total').textContent = valid ? won(Number(request.basePay) + extra) : '—';
+    const total = base + extra;
+    page.querySelector('#cx-sum-extra').textContent = `${plus(extra)} · 요청자 지급`;
+    page.querySelector('#cx-sum-total').textContent = won(total);
+    page.querySelector('#cx-sum-hourly').textContent = hours > 0 ? `약 ${won(Math.round(total / hours / 10) * 10)} (휴게 제외 ${Math.round(hours * 10) / 10}시간)` : '—';
+    page.querySelector('#cx-submit').textContent = proposing() ? `${won(extra)}으로 제안하기` : '제시된 보상으로 지원하기';
   };
-  form.oninput = updateTotal;
-  form.onchange = updateTotal;
-  updateTotal();
-  // ✨ AI 제안 금액: ai.js를 동적으로 불러오고, 없거나 실패하면 버튼을 숨긴 채 둔다.
+  const setProposal = value => { proposal = Math.max(0, Math.min(100000000, Math.round(Number(value) || 0))); update(); };
+  form.querySelectorAll('[name=offerMode]').forEach(radio => { radio.onchange = () => update(); });
+  page.querySelector('#cx-minus').onclick = () => setProposal(Math.ceil(proposal / 1000) * 1000 - 1000);
+  page.querySelector('#cx-plus').onclick = () => setProposal(Math.floor(proposal / 1000) * 1000 + 1000);
+  range.oninput = () => setProposal(range.value);
+  page.querySelectorAll('[data-quick]').forEach(button => { button.onclick = () => setProposal(button.dataset.quick); });
+  input.oninput = () => { proposal = Math.min(100000000, Number(input.value.replace(/[^\d]/g, '')) || 0); update(false); };
+  input.onblur = () => update();
+  input.onfocus = () => { input.value = proposal ? String(proposal) : ''; };
+  update();
+
+  // ✨ AI 제안 금액: ai.js를 동적으로 불러오고, 없거나 실패하면 버튼을 숨긴 채 둔다. 요청자 제시액보다 낮게는 넣지 않는다.
   const aiBox = page.querySelector('#cx-ai');
   if (aiBox) loadAi().then(ai => {
     if (!ai || typeof ai.suggestExtra !== 'function' || !page.isConnected) return;
@@ -64,17 +96,11 @@ export default function render(root, params) {
       try {
         const suggestion = await ai.suggestExtra(request);
         if (!page.isConnected) return;
-        const amount = Math.max(0, Math.round(Number(suggestion?.amount) || 0));
+        const amount = Math.round((Number(suggestion?.amount) || 0) / 1000) * 1000;
         const chance = Math.round(Number(suggestion?.fillChance) || 0);
-        // 요청자 제시액이 이미 AI 적정가 이상이면 낮춰 넣지 않고 조건 그대로 수락을 권한다.
         const raise = amount > initialExtra;
-        if (raise) {
-          form.elements.offerMode.value = 'propose';
-          proposedInput.value = amount;
-          updateTotal();
-        }
-        const note = raise ? '추천 금액을 입력칸에 넣었어요. 직접 고칠 수 있어요.' : `요청자 제시 추가 보상 ${won(initialExtra)}이 이미 AI 적정가 이상이에요. 조건 그대로 수락을 권해요.`;
-        result.innerHTML = `<div class="cx-row"><span>AI 제안 추가 보상</span><strong>${won(raise ? amount : initialExtra)}</strong></div><div class="cx-chip-row"><span class="cx-pill ${chance >= 75 ? 'cx-pill--up' : chance >= 55 ? 'cx-pill--gold' : 'cx-pill--down'}">선택될 확률 약 ${chance}%</span><span class="cx-chip">적정 범위 ${won(suggestion?.low)} – ${won(suggestion?.high)}</span></div><p class="cx-muted cx-small">${esc(suggestion?.reason || '')}</p><p class="cx-muted cx-small">${esc(suggestion?.source || 'AI 추천(시뮬레이션)')} · ${note}</p>`;
+        if (raise) { form.elements.offerMode.value = 'propose'; setProposal(amount); }
+        result.innerHTML = `<p><span class="cx-strong">AI 제안 ${plus(raise ? amount : initialExtra)}</span> · 선택될 확률 약 ${chance}% · 적정 범위 ${won(suggestion?.low)}–${won(suggestion?.high)}</p><p class="cx-note">${esc(suggestion?.reason || '')}</p><p class="cx-note">${esc(suggestion?.source || 'AI 추천(시뮬레이션)')} · ${raise ? '추천 금액을 넣었어요. 직접 고칠 수 있어요.' : `요청자 제시 추가 보상 ${won(initialExtra)}이 이미 AI 적정가 이상이에요. 제시된 보상으로 지원을 권해요.`}</p>`;
         result.hidden = false;
         button.textContent = '✨ AI 제안 금액 다시 추천';
       } catch (error) {
@@ -86,28 +112,31 @@ export default function render(root, params) {
       }
     };
   });
+
   form.onsubmit = event => {
     event.preventDefault();
     const extra = getExtra();
+    const error = message => { page.querySelector('#cx-application-error').textContent = message; };
     const latest = store.get().requests.find(item => item.id === request.id);
-    if (!latest || closedStatuses.includes(latest.status) || (latest.deadline && new Date(latest.deadline).getTime() <= Date.now())) {
-      page.querySelector('#cx-application-error').textContent = '모집이 마감되어 지원할 수 없어요.'; return;
-    }
-    if (!Number.isSafeInteger(extra) || extra < 0 || extra > 100000000) { page.querySelector('#cx-application-error').textContent = '추가 보상은 0원 이상의 금액으로 입력해 주세요.'; return; }
-    if (!latest.negotiable && extra !== Number(latest.extraPay || 0)) { page.querySelector('#cx-application-error').textContent = '현재 요청은 조건 그대로만 지원할 수 있어요.'; return; }
+    if (!latest || closedStatuses.includes(latest.status) || (latest.deadline && new Date(latest.deadline).getTime() <= Date.now())) return error('모집이 마감되어 지원할 수 없어요.');
+    if (!Number.isSafeInteger(extra) || extra < 0 || extra > 100000000) return error('추가 보상은 0원 이상의 금액으로 입력해 주세요.');
+    if (proposing() && extra % 1000) return error('추가 보상은 1,000원 단위로 제안해 주세요.');
+    if (!latest.negotiable && extra !== Number(latest.extraPay || 0)) return error('이 요청은 제시된 보상으로만 지원할 수 있어요.');
     const message = form.elements.message.value.trim();
     form.querySelector('[type=submit]').disabled = true;
     store.set(next => {
+      // 근무자 기록이 없으면 임시(draft) 기록만 만든다. S05에서 처음 등록처럼 기본값으로 시작하게 하기 위해서다 (QA #13).
       if (!next.workers.some(item => item.id === workerId)) {
-        next.workers.push({ id: workerId, userId: next.me.id, name: next.me.name, region: next.me.region || '', radiusKm: next.me.radiusKm || 5, categories: next.me.categories || [], expYears: next.me.expYears || 0, certs: next.me.certs || [], slots: [], minHours: 1, minHourly: MIN_HOURLY, mode: 'normal', arriveMin: 30, trust: next.me.trust || 0, public: false });
+        next.workers.push({ id: workerId, userId: next.me.id, name: next.me.name, region: next.me.region || '', radiusKm: next.me.radiusKm || 5, categories: next.me.categories || [], expYears: next.me.expYears || 0, certs: next.me.certs || [], slots: [], minHours: 1, minHourly: MIN_HOURLY, mode: 'normal', arriveMin: 30, trust: next.me.trust || 0, public: false, draft: true });
       }
       const prior = next.applications.find(item => item.requestId === request.id && item.workerId === workerId);
       if (prior) {
         if (prior.proposedExtra !== extra) prior.ownerApproved = null;
         prior.proposedExtra = extra;
         prior.message = message;
-      } else next.applications.push({ id: uid('a'), requestId: request.id, workerId, proposedExtra: extra, message, ownerApproved: null, selected: false, agreed: false });
-      next.notifications.push({ id: uid('n'), to: request.requesterId, text: prior ? `${request.shop} 대타에 새로운 보상이 제안됐어요.` : `${request.shop}에 새로운 대타 지원자가 있어요.`, at: new Date().toISOString(), read: false });
+        prior.updatedAt = nowIso();
+      } else next.applications.push({ id: uid('a'), requestId: request.id, workerId, proposedExtra: extra, message, ownerApproved: null, selected: false, agreed: false, createdAt: nowIso() });
+      notify(next, request.requesterId, prior ? `새로운 보상이 제안됐어요. (${request.shop})` : `새로운 대타 지원자가 있어요. (${request.shop})`);
     });
     toast(previous ? '새로운 지원 조건을 보냈어요.' : '지원이 완료됐어요. 요청자에게 알림을 보냈어요.');
     nav('s13', { tab: 'applied' });
