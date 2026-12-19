@@ -82,7 +82,17 @@ const extraRoutes = [
 ];
 
 export const router = createRouter({
-  defaultViewTransition: true, // 화면을 옮길 때 부드럽게 바뀐다 (ds/responsive.css)
+  // 첫 화면을 그릴 때 View Transition을 쓰면 브라우저에 따라 화면이 비어 버린다(16:30 확인).
+  // 그래서 처음엔 끄고, 첫 화면이 그려진 뒤부터 켠다.
+  defaultViewTransition: false,
   routeTree: rootRoute.addChildren([...screenRoutes, ...extraRoutes]),
   defaultNotFoundComponent: Screens,
+});
+
+// 첫 화면이 끝난 뒤부터 화면을 옮길 때 부드럽게 바뀐다 (ds/responsive.css)
+const stopFirst = router.subscribe("onResolved", () => {
+  stopFirst();
+  setTimeout(() => {
+    if ("startViewTransition" in document) router.update({ ...router.options, defaultViewTransition: true });
+  }, 300);
 });

@@ -115,6 +115,10 @@ export default function S04() {
       extraPay: won(20_000),
       maxExtra: won(35_000),
       notes: "검정 상의, 보건증 지참",
+      // 목 모드처럼 날짜·기한이 비어 있으면 기본값을 넣어 등록 버튼이 켜지게
+      date: p.date || "2026-12-25",
+      auctionDeadline: p.auctionDeadline || defaultTimes().deadline,
+      confirmBy: p.confirmBy || defaultTimes().confirmBy,
     }));
     setCategory(["카페"]);
     setSpot({ lat: 37.5446, lng: 127.0557 });
@@ -254,11 +258,13 @@ export default function S04() {
             <p className="t-body-xs c-alt">추가 보상은 내가 내요. 지원자가 금액을 다시 제안할 수 있어요.</p>
           </div>
           <Input label="기본 급여 (사장님 지급)" placeholder="75,000" suffix="원" inputMode="numeric" value={f.basePay} onChange={money(setVal("basePay"))} />
-          <p className={`t-body-xs ${baseLow ? "c-primary" : "c-alt"}`}>
-            {workMinutes > 0
-              ? `최저시급 ${won(MIN_WAGE)}원 × ${+(workMinutes / 60).toFixed(1)}시간(휴게 제외) = ${won(minBase)}원 이상으로 정해 주세요.`
-              : "사장님과 정한 급여만 확정 정보로 보여요."}
-          </p>
+          {/* PRD 4.3: 사업주와 협의되지 않은 급여는 확정 정보로 표시하지 않는다는 안내는 항상 보인다 */}
+          <p className="t-body-xs c-alt">사장님과 정한 급여만 확정 정보로 보여요.</p>
+          {workMinutes > 0 && (
+            <p className={`t-body-xs ${baseLow ? "c-primary" : "c-alt"}`}>
+              {`최저시급 ${won(MIN_WAGE)}원 × ${+(workMinutes / 60).toFixed(1)}시간(휴게 제외) = ${won(minBase)}원 이상으로 정해 주세요.`}
+            </p>
+          )}
           <Input label="추가 보상 (내가 지급, 필수)" placeholder="20,000" suffix="원" inputMode="numeric" value={f.extraPay} onChange={money(setVal("extraPay"))} />
           <p className="t-body-xs c-alt">크리스마스 당일·급한 근무일수록 높이면 지원자가 빨리 와요.</p>
           <Input label="최대 추가 보상 (선택)" placeholder="35,000" suffix="원" inputMode="numeric" value={f.maxExtra} onChange={money(setVal("maxExtra"))} />
