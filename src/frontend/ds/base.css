@@ -160,7 +160,7 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-pay .v { color: var(--text-normal-normal); font-weight: 600; }
 /* 자리는 1px만 차지하고, 3px 점선을 가운데에 그린다 */
 .ds-pay .tear { position: relative; align-self: stretch; width: 1px; flex: none; }
-.ds-pay .tear::before { content: ""; position: absolute; inset: 0 -1px; background: repeating-linear-gradient(var(--static-white) 0 3px, transparent 3px 5.75px); opacity: .6; }
+.ds-pay .tear::before { content: ""; position: absolute; inset: 0 -1px; background: repeating-linear-gradient(var(--dim-alpha-black50) 0 3px, transparent 3px 5.75px); opacity: .6; }
 .ds-pay .sum { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .ds-pay .sum .k, .ds-pay .total { color: var(--accent-green-default); }
 .ds-pay .total { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.0075em; }

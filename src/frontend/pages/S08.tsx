@@ -15,7 +15,7 @@ const INITIAL_OFFERS: Offer[] = [
   { from: "me", status: "expired", who: "나", at: "12/19 14:00", kind: "첫 추가 보상", amount: 20000 },
   { from: "other", status: "expired", who: "김하린", at: "14:02", kind: "새 제안", amount: 30000, delta: "최초 조건과 +10,000원 차이", request: "마감 정리까지 맡을게요." },
   { from: "me", status: "expired", who: "나", at: "15:10", kind: "다시 제안", amount: 25000, delta: "김하린 제안과 −5,000원 차이", request: "마감 청소까지 부탁드려요." },
-  { from: "other", status: "pending", who: "김하린", at: "15:32", kind: "새 제안", amount: 28000, delta: "내 다시 제안과 +3,000원 차이", request: "오픈 준비도 같이 할게요." },
+  { from: "other", status: "pending", who: "김하린", at: "15:32", kind: "새 제안", amount: 28000, delta: "내 제안과 +3,000원 차이", request: "오픈 준비도 같이 할게요." },
 ];
 
 const REASONS = ["오픈 준비 부탁해요", "경력을 우대해요", "마감까지 가능해요"];
