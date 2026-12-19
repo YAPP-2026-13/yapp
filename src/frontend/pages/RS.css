@@ -2,3 +2,18 @@
 .rs-hint { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-alternative); }
 .rs-card { display: flex; flex-direction: column; gap: 20px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-normal); }
 .rs-edit-btn { display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid var(--line-normal-strong); border-radius: var(--radius-lg); color: var(--text-normal-strong); }
+.rs-exp-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-alternative); }
+.rs-two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.rs-remove { border: 0; background: none; color: var(--text-primary-normal); cursor: pointer; padding: 0; }
+.rs-add { height: 48px; border: 1px dashed var(--line-normal-strong); border-radius: var(--radius-lg); background: var(--background-normal-normal); color: var(--accent-green-default); cursor: pointer; }
+.rs-textarea { width: 100%; resize: vertical; padding: 12px 14px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-lg); background: var(--background-normal-normal); outline: 0; color: var(--text-normal-strong); }
+.rs-textarea:focus { border-color: var(--accent-green-default); }
+.rs-textarea::placeholder { color: var(--text-normal-assistive); }
+.rs-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rs-timeline li { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 0 0 18px 20px; }
+.rs-timeline li:last-child { padding-bottom: 0; }
+.rs-timeline li::before { content: ""; position: absolute; left: 0; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-lime-default); border: 2px solid var(--accent-green-default); }
+.rs-timeline li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 20px; bottom: 2px; width: 2px; background: var(--line-normal-neutral); }
+.rs-tasks { margin-top: 4px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--background-normal-alternative); }
+.rs-two > * { min-width: 0; }
+.rs-exp-form .ds-chips.scroll { margin-right: -14px; padding-right: 14px; }

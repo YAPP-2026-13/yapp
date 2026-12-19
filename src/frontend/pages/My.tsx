@@ -3,10 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { AppBar, BottomNav, Screen } from "../ds/index.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import editPencil from "../assets/icons/my-edit-pencil.svg";
+import { MY_RESUME, summarize } from "../mocks/resume.ts";
 import "./My.css";
 
 // 목 데이터 (API 연결 전)
-const ME = { name: "김하린", character: "reindeer" as const, resume: { title: "카페 바리스타 2년", detail: "보건증 있음" } };
+const ME = { name: MY_RESUME.name, character: "reindeer" as const, resume: { title: summarize(MY_RESUME), detail: MY_RESUME.documents.length ? `${MY_RESUME.documents.join(" · ")} 있음` : "보유 서류 없음" } };
 
 export default function My() {
   return (
