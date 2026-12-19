@@ -121,7 +121,10 @@ function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
       <Link to={detail} className="s07-head">
         <CharacterAvatar crop={CROPS[a.avatar]} size={40} />
         <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <p className="t-heading-s c-strong">{a.name}</p>
+          <div className="ds-row" style={{ gap: 6 }}>
+            <p className="t-heading-s c-strong">{a.name}</p>
+            {a.noShow && <Badge tone="red">{a.noShow}</Badge>}
+          </div>
           <Meta items={a.meta} className="t-body-xs c-alt" />
         </div>
         {a.approved ? <Badge tone="mint">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}

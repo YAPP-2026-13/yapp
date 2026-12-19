@@ -6,10 +6,21 @@
 //
 // API 붙일 때 규칙: 화면은 fetch를 직접 쓰지 말고 lib/api.ts 의 함수를 쓴다.
 // 그 함수 안에서 isMock()이면 mocks/의 데이터를, 아니면 서버 응답을 돌려준다.
-const KEY = "mock-mode";
+const KEY = "mock-mode-v2";
+const FRAME = "mock-mode-frame";
+
+// iframe(화면 확인 보드)과 바깥 탭은 sessionStorage를 같이 쓴다.
+// 그래서 iframe은 sessionStorage 대신 window.name(그 프레임 안에서만 유지)에 표시한다.
+// 그래야 /confirm 을 열었다고 바깥 탭까지 목 모드로 바뀌지 않는다.
+const inFrame = window.self !== window.top;
 
 function readFlag(): boolean {
   const q = new URLSearchParams(window.location.search).get("mock");
+  if (inFrame) {
+    if (q === "1") window.name = FRAME;
+    if (q === "0" && window.name === FRAME) window.name = "";
+    return window.name === FRAME;
+  }
   if (q === "1") sessionStorage.setItem(KEY, "1");
   if (q === "0") sessionStorage.removeItem(KEY);
   return sessionStorage.getItem(KEY) === "1";

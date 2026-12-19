@@ -1,0 +1,6 @@
+.l02-field { display: flex; flex-direction: column; gap: 6px; }
+.l02-msg { margin: 0; padding-left: 2px; color: var(--status-positive); }
+.l02-msg.is-hint { color: var(--text-normal-assistive); }
+.l02-field.is-error .l02-msg { color: var(--text-primary-normal); }
+.l02-field.is-error .ds-input .box { border-color: var(--text-primary-normal); }
+.l02-field.is-ok .ds-input .box { border-color: var(--status-positive); }

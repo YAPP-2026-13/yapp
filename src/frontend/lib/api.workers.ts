@@ -65,6 +65,8 @@ const toWorkerProfile = (w: WorkerDetailView): WorkerProfile => {
   const r = w.resume;
   const hours = a.endHour - a.startHour;
   const badges: WorkerDetail["badges"] = [];
+  // 노쇼 기록 (근무자 노쇼 신고로 쌓인다)
+  if (w.noShowCount > 0) badges.push({ label: `노쇼 ${w.noShowCount}회`, tone: "red" });
   if (a.arrivalMinutes !== null) badges.push({ label: `${arrival(a.arrivalMinutes)} 안에 도착 가능`, tone: "red" });
   if (a.workType !== "normal") badges.push({ label: "대기 가능" });
   return {

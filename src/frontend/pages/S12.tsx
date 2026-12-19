@@ -58,6 +58,8 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
   const [method, setMethod] = useState(["카드"]);
   const workerOk = !!d.workerAgreedAt;
   const iAgreed = !!d.requesterAgreedAt;
+  // 지금 예치할 금액 = 추가 보상 + 노쇼 보증금(기본 급여의 절반)
+  const toDeposit = d.extra + d.deposit;
   const confirm = useAction(async () => {
     if (isMock()) return navigate({ to: "/result/won" });
     const deal = await api.confirmDeal(d.dealId);
@@ -71,7 +73,7 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
     { label: "대타 선택", meta: [d.selectedAt, d.worker] },
     { label: "근무 시간 확인", meta: ["겹치는 근무가 없어요"] },
     { label: "지원자 동의", meta: [d.workerAgreedAt ?? "동의를 기다려요"], state: workerOk ? "done" : "current" },
-    { label: "추가 보상 예치", meta: iAgreed ? [d.requesterAgreedAt!, `${won(d.extra)}원 예치`] : ["내 차례예요", `${won(d.extra)}원 예치`], state: iAgreed ? "done" : workerOk ? "current" : "pending" },
+    { label: "추가 보상·보증금 예치", meta: iAgreed ? [d.requesterAgreedAt!, `${won(toDeposit)}원 예치`] : ["내 차례예요", `${won(toDeposit)}원 예치`], state: iAgreed ? "done" : workerOk ? "current" : "pending" },
   ];
   const left = CONDITIONS.filter((s) => (s.state ?? "done") !== "done").length;
 
@@ -90,7 +92,7 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
 
         <div className="ds-stack" style={{ gap: 8 }}>
           <img src={moneySafeHero} width={44} height={44} alt="" />
-          <h2 className="t-heading-l c-strong">추가 보상을 예치하면 대타 근무가 확정돼요</h2>
+          <h2 className="t-heading-l c-strong">추가 보상과 보증금을 예치하면 대타 근무가 확정돼요</h2>
         </div>
 
         <StepCard
@@ -113,13 +115,17 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
           <InfoRow label="기본 급여" value={<Meta items={[`${won(d.base)}원`, "사장님 → 근무자"]} className="" />} />
           <InfoRow label="추가 보상" value={<Meta items={[`${won(d.extra)}원`, "요청자 → 근무자"]} className="" />} />
           <InfoRow label="총 보상" value={<span className="total">{won(d.total)}원</span>} />
+          <InfoRow label="노쇼 보증금" value={<Meta items={[`${won(d.deposit)}원`, "기본 급여의 절반, 근무가 끝나면 돌려드려요"]} className="" />} />
+          <InfoRow label="지금 예치할 금액" value={<span className="total">{won(toDeposit)}원</span>} />
+          <p className="t-body-xs c-alt">추가 보상 {won(d.extra)}원과 노쇼 보증금 {won(d.deposit)}원을 같이 예치해요.</p>
         </section>
 
         <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 8 }}>
           <SectionTitle title="취소와 분쟁 처리" action="자세히" />
-          <InfoRow label="요청자 취소" value="취소 시점과 합의 조건에 따라 달라요" />
+          <InfoRow label="근무자 노쇼" value="노쇼를 신고하면 보증금을 모두 돌려드려요" />
+          <InfoRow label="요청자 취소" value="확정 후 취소하면 보증금은 근무자에게 보상으로 가요" />
           <InfoRow label="근무자 취소" value={<Meta items={["새 근무자 모집", "신뢰도에 반영"]} className="" />} />
           <InfoRow label="승인 취소" value={<Meta items={["거래 취소", "예치금 환불"]} className="" />} />
           <InfoRow label="분쟁" value="증빙을 확인하고 정산해요" />
@@ -161,7 +167,7 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
           <Button onClick={() => navigate({ to: `/result/won?deal=${d.dealId}` })}>확정된 거래 보기</Button>
         ) : (
           <Button disabled={!canSubmit || iAgreed || confirm.pending} onClick={() => confirm.run()}>
-            {won(d.extra)}원 예치하고 확정하기
+            {won(toDeposit)}원 예치하고 확정하기
           </Button>
         )}
       </CtaBar>

@@ -48,6 +48,9 @@ export type RoomHeader = {
   openedAt: string;
   /** C02 "거래 상세" 이동 경로 (없으면 /deals) */
   detailTo?: string;
+  /** 거래 ID와 "근무 완료 확인"을 지금 할 수 있는지 (확정됐고 결과 전) */
+  dealId?: string;
+  canComplete?: boolean;
 };
 
 export const ROOM_HEADER: RoomHeader = {
@@ -58,7 +61,7 @@ export const ROOM_HEADER: RoomHeader = {
   store: "카페 소복 성수점",
   time: "12/25 10:00 – 18:00",
   total: "총 보상 103,000원",
-  breakdown: "기본 75,000 + 추가 28,000 (예치 완료)",
+  breakdown: "기본 75,000 + 추가 28,000 (예치 완료) · 노쇼 보증금 37,500 예치 중",
   openedAt: "12/24 16:40",
 };
 

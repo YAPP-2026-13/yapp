@@ -174,10 +174,12 @@ export async function seed(db: Database, now: Date = new Date()): Promise<void> 
     // ── 거래·직접 제안 ──
     const insDeal = db.query(
       `INSERT INTO deals (id, source, shift_id, bid_id, offer_id, requester_id, worker_id, store_name, work_date, start_time,
-         end_time, base_pay, extra_pay, status, requester_agreed_at, worker_agreed_at, confirmed_at, created_at, updated_at)
+         end_time, base_pay, extra_pay, status, requester_agreed_at, worker_agreed_at, confirmed_at, created_at, updated_at,
+         deposit_amount, deposit_status)
        VALUES ($id, $source, $shiftId, $bidId, $offerId, $requesterId, $workerId, $store, $date, $start, $end, $base, $extra,
-         'confirmed', $at, $at, $at, $at, $at)`,
+         'confirmed', $at, $at, $at, $at, $at, CAST($base / 200 AS INTEGER) * 100, 'held')`,
     );
+    // 확정 거래는 노쇼 보증금(기본 급여의 절반, 100원 단위 버림)을 예치한 상태(held)로 시작한다.
     insDeal.run({ id: "d1", source: "auction", shiftId: "r4", bidId: "b10", offerId: null, requesterId: "u1", workerId: "w5", store: "카페 소복 성수점", date: "2026-12-24", start: "18:00", end: "22:00", base: 45000, extra: 15000, at: at(-2) });
 
     const insOfr = db.query(
@@ -229,6 +231,10 @@ export async function seed(db: Database, now: Date = new Date()): Promise<void> 
       bid({ id: `b-${p.id}`, shiftId: p.id, workerId: p.workerId, amount: p.extra, agreed: p.extra, approval: "approved", status: "won", at: at(-36) });
       insDeal.run({ id: `d-${p.id}`, source: "auction", shiftId: p.id, bidId: `b-${p.id}`, offerId: null, requesterId: "u2", workerId: p.workerId, store: p.store, date: "2026-12-23", start: "10:00", end: "17:00", base: p.base, extra: p.extra, at: at(-30) });
     }
+    // 지난 거래는 끝난 상태: 근무 완료 → 보증금 환불. h5는 정우진(w1) 노쇼 → 환불 + 노쇼 1회·신뢰도 0.5 내림 (S07·S14 "노쇼 1회")
+    db.query("UPDATE deals SET outcome = 'completed', completed_at = ?1, deposit_status = 'refunded' WHERE id LIKE 'd-h%' AND id != 'd-h5'").run(at(-20));
+    db.query("UPDATE deals SET outcome = 'no_show', no_show_at = ?1, deposit_status = 'refunded' WHERE id = 'd-h5'").run(at(-20));
+    db.run("UPDATE users SET no_show_count = 1, trust = ROUND(trust - 0.5, 1) WHERE id = 'w1'");
   })();
 }
 

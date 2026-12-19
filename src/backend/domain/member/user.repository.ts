@@ -12,6 +12,7 @@ type UserRow = {
   role: Role;
   character: string;
   trust: number | null;
+  no_show_count: number;
   created_at: string;
 };
 
@@ -28,6 +29,7 @@ const toUser = (r: UserRow): UserRecord => ({
   role: r.role,
   character: r.character,
   trust: r.trust,
+  noShowCount: r.no_show_count,
   createdAt: r.created_at,
 });
 
@@ -57,6 +59,13 @@ export class UserRepository {
          VALUES ($id, $loginId, $passwordHash, $name, $age, $birthDate, $phone, $role, $character, $trust, $createdAt)`,
       )
       .run(u);
+  }
+
+  /** 노쇼 제재: 횟수 +1, 신뢰도가 있으면 penalty 만큼 내린다 (0 아래로는 안 내려감) */
+  recordNoShow(id: string, penalty: number): void {
+    this.db
+      .query("UPDATE users SET no_show_count = no_show_count + 1, trust = CASE WHEN trust IS NULL THEN NULL ELSE MAX(0, ROUND(trust - ?2, 1)) END WHERE id = ?1")
+      .run(id, penalty);
   }
 
   update(id: string, patch: { name?: string; phone?: string; character?: string; role?: Role }): void {

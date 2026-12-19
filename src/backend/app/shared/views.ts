@@ -14,6 +14,7 @@ const person = (p: Profile | undefined, id: string): PersonView => ({
 const workerView = (p: Profile | undefined, id: string) => ({
   ...person(p, id),
   trust: p?.trust ?? null,
+  noShowCount: p?.noShowCount ?? 0,
   resume: p?.resume ?? null,
 });
 

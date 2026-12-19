@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 // GET /workers?region&date&startHour&endHour&field&urgent&sort (로그인 필요). 요청자 역할의 홈. 칩·정렬을 누르면 다시 불러온다.
 // 역할을 요청자로 바꾼 근무자도 가능 시간을 공개했으면 보인다 (나 자신은 빠짐).
-import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, BottomNav, Button, Fab, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle } from "../ds/index.ts";
 import { filterFromChips, workersApi, type WorkerSort } from "../lib/api.workers.ts";
 import { useQuery } from "../lib/query.ts";
 import { useMe } from "../lib/session.ts";
@@ -78,6 +78,7 @@ export default function S01B() {
           </Button>
         </div>}
       </main>
+      {me?.role === "requester" && <Fab to="/shifts/new" label="대타 구하기" />}
       <BottomNav active="home" />
     </Screen>
   );

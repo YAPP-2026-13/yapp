@@ -9,6 +9,10 @@ import type { EventBatch, Events } from "../shared/events.ts";
 import type { Sweeper } from "../shared/sweeper.ts";
 import { dealView, type DealExtra, type DealView } from "../shared/views.ts";
 
+const won = (n: number) => n.toLocaleString("ko-KR");
+/** 거래 상세 화면 (A07-a) */
+const dealLink = (dealId: string) => `/result/won?deal=${dealId}`;
+
 /**
  * 최종 선택(S11) → 양쪽 동의(S12 요청자·A06 근무자) → 낙찰(A07-a)
  * 확정되면: 공고 won, 낙찰 지원 won, 나머지 lost(A07-d), 채팅방 열림
@@ -81,9 +85,15 @@ export class DealAppService {
     return this.view(deal, user);
   }
 
-  /** 확정 대기 거래 취소 (A06 근무자 거절·요청자 선택 취소). 공고는 다시 고를 수 있게 돌아간다. */
+  /**
+   * 거래 취소.
+   * - 확정 대기: A06 근무자 거절·요청자 선택 취소. 공고는 다시 고를 수 있게 돌아가고, 예치한 보증금은 돌려준다.
+   * - 확정 뒤: 요청자만. 노쇼 보증금은 근무자에게 간다(보상). 공고도 취소로 닫는다.
+   */
   cancel(user: AuthUser, id: string): DealView {
     this.sweeper.run();
+    const current = this.deals.get(id);
+    if (current.status === "confirmed") return this.cancelConfirmed(user, current.id);
     const out = this.events.batch();
     const deal = this.tx(() => {
       const deal = this.deals.get(id);
@@ -103,6 +113,78 @@ export class DealAppService {
     if (deal.shiftId) out.emit(topics.shift(deal.shiftId), "deal.canceled", { shiftId: deal.shiftId, dealId: deal.id });
     out.flush();
     return this.view(deal, user);
+  }
+
+  /** 근무 완료 확인 (양쪽 누구나) → 요청자에게 노쇼 보증금 환불 */
+  complete(user: AuthUser, id: string): DealView {
+    const out = this.events.batch();
+    const deal = this.tx(() => {
+      const deal = this.deals.get(id);
+      this.deals.sideOf(deal, user.id);
+      const done = this.deals.complete(deal);
+      const refund = done.depositStatus === "refunded" ? ` 노쇼 보증금 ${won(done.depositAmount)}원을 돌려드렸어요.` : "";
+      out.notify({ userId: deal.requesterId, kind: "deal.completed", text: `${deal.storeName} 근무가 끝났어요.${refund}`, link: dealLink(deal.id), refId: deal.id });
+      out.notify({ userId: deal.workerId, kind: "deal.completed", text: `${deal.storeName} 근무 완료를 확인했어요. 수고했어요.`, link: dealLink(deal.id), refId: deal.id });
+      this.emitDeal(out, done, "deal.completed");
+      return done;
+    });
+    out.flush();
+    return this.view(deal, user);
+  }
+
+  /** 근무자 노쇼 신고 (요청자만) → 보증금 전액 환불 + 근무자 제재(노쇼 횟수·신뢰도) */
+  reportNoShow(user: AuthUser, id: string): DealView {
+    const out = this.events.batch();
+    const deal = this.tx(() => {
+      const deal = this.deals.get(id);
+      if (this.deals.sideOf(deal, user.id) !== "requester") throw forbidden("노쇼 신고는 요청자만 할 수 있어요.", "NOT_REQUESTER");
+      const reported = this.deals.reportNoShow(deal);
+      this.users.recordNoShow(deal.workerId);
+      out.notify({
+        userId: deal.workerId,
+        kind: "deal.no_show",
+        text: `요청자가 ${deal.storeName} 근무에 노쇼를 신고했어요. 노쇼 기록이 남고 신뢰도가 내려가요.`,
+        link: dealLink(deal.id),
+        refId: deal.id,
+      });
+      out.notify({
+        userId: deal.requesterId,
+        kind: "deal.no_show",
+        text: `${deal.storeName} 노쇼 신고를 접수했어요. 보증금 ${won(reported.depositAmount)}원을 돌려드렸어요.`,
+        link: dealLink(deal.id),
+        refId: deal.id,
+      });
+      this.emitDeal(out, reported, "deal.no_show");
+      return reported;
+    });
+    out.flush();
+    return this.view(deal, user);
+  }
+
+  /** 확정 뒤 요청자 취소 → 보증금은 근무자에게, 공고는 취소로 닫힌다 */
+  private cancelConfirmed(user: AuthUser, id: string): DealView {
+    const out = this.events.batch();
+    const deal = this.tx(() => {
+      const deal = this.deals.get(id);
+      if (this.deals.sideOf(deal, user.id) !== "requester") throw forbidden("확정된 거래는 요청자만 취소할 수 있어요. 채팅으로 요청자와 이야기해 주세요.", "NOT_REQUESTER");
+      const canceled = this.deals.cancelConfirmed(deal);
+      if (deal.shiftId) this.shifts.markCanceledAfterWon(deal.shiftId);
+      const forfeited = canceled.depositStatus === "forfeited";
+      const amount = won(canceled.depositAmount);
+      out.notify({ userId: deal.workerId, kind: "deal.canceled", text: `요청자가 확정된 ${deal.storeName} 거래를 취소했어요.${forfeited ? ` 노쇼 보증금 ${amount}원을 보상으로 드려요.` : ""}`, link: dealLink(deal.id), refId: deal.id });
+      out.notify({ userId: deal.requesterId, kind: "deal.canceled", text: `확정된 ${deal.storeName} 거래를 취소했어요.${forfeited ? ` 노쇼 보증금 ${amount}원은 근무자에게 보상으로 가요.` : ""}`, link: dealLink(deal.id), refId: deal.id });
+      this.emitDeal(out, canceled, "deal.canceled");
+      out.emit(topics.market, "stats.updated", null);
+      return canceled;
+    });
+    out.flush();
+    return this.view(deal, user);
+  }
+
+  /** 공고 토픽(있으면) + 두 당사자 user 토픽으로 거래 변화를 알린다 */
+  private emitDeal(out: EventBatch, deal: Deal, event: string): void {
+    const data = { shiftId: deal.shiftId, dealId: deal.id, depositStatus: deal.depositStatus, outcome: deal.outcome };
+    if (deal.shiftId) out.emit(topics.shift(deal.shiftId), event, data);
   }
 
   private finalize(deal: Deal, out: EventBatch): void {
