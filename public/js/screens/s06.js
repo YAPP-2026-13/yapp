@@ -1,9 +1,11 @@
-import { store } from '../store.js';
+import { store, DEAL_STEPS, DEAL_END } from '../store.js';
 import { won, nav, toast, loadAi } from '../ui.js';
 import { setup, esc, uid, emptyState, MIN_HOURLY } from './s05.js';
 
 export const title = '대타 지원';
-const closedStatuses = ['confirmed', 'working', 'done', 'completed', 'settled', 'cancelled', 'canceled', 'expired'];
+// 상태 이름은 store.js(DEAL_STEPS·DEAL_END)를 따른다: 근무 확정(confirmed) 이후 단계와 취소·만료는 지원 마감.
+const stepKeys = DEAL_STEPS.map(step => step.key);
+const closedStatuses = [...stepKeys.slice(stepKeys.indexOf('confirmed')), ...Object.keys(DEAL_END)];
 
 export default function render(root, params) {
   const page = setup(root);
@@ -64,10 +66,15 @@ export default function render(root, params) {
         if (!page.isConnected) return;
         const amount = Math.max(0, Math.round(Number(suggestion?.amount) || 0));
         const chance = Math.round(Number(suggestion?.fillChance) || 0);
-        form.elements.offerMode.value = 'propose';
-        proposedInput.value = amount;
-        updateTotal();
-        result.innerHTML = `<div class="cx-row"><span>AI 제안 추가 보상</span><strong>${won(amount)}</strong></div><div class="cx-chip-row"><span class="cx-pill ${chance >= 75 ? 'cx-pill--up' : chance >= 55 ? 'cx-pill--gold' : 'cx-pill--down'}">선택될 확률 약 ${chance}%</span><span class="cx-chip">범위 ${won(suggestion?.low)} – ${won(suggestion?.high)}</span></div><p class="cx-muted cx-small">${esc(suggestion?.reason || '')}</p><p class="cx-muted cx-small">${esc(suggestion?.source || 'AI 추천(시뮬레이션)')} · 추천 금액을 입력칸에 넣었어요. 직접 고칠 수 있어요.</p>`;
+        // 요청자 제시액이 이미 AI 적정가 이상이면 낮춰 넣지 않고 조건 그대로 수락을 권한다.
+        const raise = amount > initialExtra;
+        if (raise) {
+          form.elements.offerMode.value = 'propose';
+          proposedInput.value = amount;
+          updateTotal();
+        }
+        const note = raise ? '추천 금액을 입력칸에 넣었어요. 직접 고칠 수 있어요.' : `요청자 제시 추가 보상 ${won(initialExtra)}이 이미 AI 적정가 이상이에요. 조건 그대로 수락을 권해요.`;
+        result.innerHTML = `<div class="cx-row"><span>AI 제안 추가 보상</span><strong>${won(raise ? amount : initialExtra)}</strong></div><div class="cx-chip-row"><span class="cx-pill ${chance >= 75 ? 'cx-pill--up' : chance >= 55 ? 'cx-pill--gold' : 'cx-pill--down'}">선택될 확률 약 ${chance}%</span><span class="cx-chip">적정 범위 ${won(suggestion?.low)} – ${won(suggestion?.high)}</span></div><p class="cx-muted cx-small">${esc(suggestion?.reason || '')}</p><p class="cx-muted cx-small">${esc(suggestion?.source || 'AI 추천(시뮬레이션)')} · ${note}</p>`;
         result.hidden = false;
         button.textContent = '✨ AI 제안 금액 다시 추천';
       } catch (error) {

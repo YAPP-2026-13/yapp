@@ -51,7 +51,7 @@
 /* iOS segmented control: tinted track, raised thumb (same look as the role switch) */
 .cx-date-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 11px; background: color-mix(in srgb, var(--text) 8%, transparent); }
 .cx-date-tab { min-height: 40px; border: 0; background: transparent; color: var(--cx-muted); padding: 8px 5px; border-radius: 9px; font-size: 13px !important; font-weight: 600 !important; }
-.cx-date-tab[aria-selected=true] { background: var(--card-2); color: var(--text); box-shadow: var(--shadow-thumb); }
+.cx-date-tab[aria-selected=true] { background: color-mix(in srgb, var(--text) 16%, var(--card)); color: var(--text); box-shadow: var(--shadow-thumb); }
 .cx-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .cx-hour { position: relative; min-width: 0; }
 .cx-hour input { position: absolute; opacity: 0; width: 100% !important; height: 100% !important; cursor: pointer; inset: 0; z-index: 1; }
