@@ -17,7 +17,7 @@ export default function Confirm() {
     <div className="cf-board">
       <header className="cf-top">
         <div>
-          <h1 className="t-heading-l">SOLO EXCHANGE · 화면 확인 보드</h1>
+          <h1 className="t-heading-l">대타 클로스 · 화면 확인 보드</h1>
           <p className="t-body-xs">Figma 프레임 {SCREENS.length}개를 실제 앱으로 띄웠어요. 화면 안에서 눌러볼 수 있어요.</p>
         </div>
         <div className="cf-tools">

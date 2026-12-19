@@ -40,7 +40,7 @@ export default function L01() {
       </div>
 
       <section className="l01-hero">
-        <p className="l01-brand">SOLO EXCHANGE</p>
+        <p className="l01-brand">대타 클로스</p>
         <div className="l01-chars" aria-hidden>
           <span className="c c1"><CharAvatar character="reindeer" size={64} /></span>
           <span className="c c2"><CharAvatar character="santa" size={64} /></span>

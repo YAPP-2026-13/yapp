@@ -17,7 +17,7 @@ export default function S01() {
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand action={<AlarmLink />} />
+      <AppBar title="대타 클로스" brand action={<AlarmLink />} />
       <main className="ds-body s01-body">
         <MarketCard />
 

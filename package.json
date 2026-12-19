@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SOLO EXCHANGE — 크리스마스 대타 거래소 (얍커톤 13조)",
+  "description": "대타 클로스 — 크리스마스 대타 거래소 (얍커톤 13조)",
   "scripts": {
     "dev": "bun --hot src/backend/index.ts",
     "start": "NODE_ENV=production bun src/backend/index.ts",

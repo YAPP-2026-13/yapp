@@ -24,4 +24,4 @@ const { server } = startServer({
   development: isProd ? false : { hmr: false, console: true },
 });
 
-console.log(`SOLO EXCHANGE → ${server.url} (${isProd ? "production" : "development"})`);
+console.log(`대타 클로스 → ${server.url} (${isProd ? "production" : "development"})`);

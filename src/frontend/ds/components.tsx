@@ -1,4 +1,4 @@
-// SOLO EXCHANGE 디자인 시스템 — Figma "WF Kit" 컴포넌트를 React로 옮긴 것.
+// 대타 클로스 디자인 시스템 — Figma "WF Kit" 컴포넌트를 React로 옮긴 것.
 // 스타일은 base.css의 ds-* 클래스, 색·글자는 tokens.css 변수를 쓴다.
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
