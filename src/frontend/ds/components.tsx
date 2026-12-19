@@ -333,8 +333,10 @@ export function OfferCard({ offer: o }: { offer: Offer }) {
       </div>
       <div className="price">
         <p className="t-label-xs-md c-alt">{o.kind}</p>
-        <p className={cx("amount", o.status === "expired" ? "t-heading-m" : "t-heading-xl")}>{signedWon(o.amount)}원</p>
-        {o.delta && <p className="delta t-label-xs-md">{o.delta}</p>}
+        <div className="amount-row">
+          <p className={cx("amount", o.status === "expired" ? "t-heading-m" : "t-heading-xl")}>{signedWon(o.amount)}원</p>
+          {o.delta && <p className="delta t-label-xs-md">{o.delta}</p>}
+        </div>
       </div>
       {o.request && (
         <div className="request">
