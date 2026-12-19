@@ -1,9 +1,10 @@
 // 앱 셸 (Claude 소유): 해시 라우터, 상단 역할 전환, 하단 탭.
-// 화면 25개(s01~s25, s25는 노동 시세판)를 모두 불러오되, 한 파일이 깨져도 앱 전체가 멈추지 않게 하나씩 따로 import한다.
+// 화면 25개(s01~s25, s25는 노동 시세판)와 시작 화면(start)을 모두 불러오되, 한 파일이 깨져도 앱 전체가 멈추지 않게 하나씩 따로 import한다.
 import { store } from './store.js';
 import { h, nav, toast } from './ui.js';
 
-const SCREEN_IDS = Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`);
+// start = 역할 고르는 시작 화면 (#/start)
+const SCREEN_IDS = [...Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`), 'start'];
 const modules = {}; // id → { mod } | { error }
 
 const ROLE_LABEL = { requester: '요청자', worker: '근무자', owner: '사업주' };
@@ -13,7 +14,7 @@ const TABS = [
   { id: 'deals', label: '내 거래', icon: '🔔', screen: 's13', match: ['s13', 's07', 's08', 's09', 's11', 's12', 's18', 's21', 's22'] },
   { id: 'my', label: '마이', icon: '⭐', screen: 's24', match: ['s24', 's23'] },
 ];
-const TAB_ROOTS = new Set(['s01', 'reg', 's13', 's24']);
+const TAB_ROOTS = new Set(['s01', 'reg', 's13', 's24', 'start']);
 
 function loadScreen(id) {
   return import(`./screens/${id}.js`).then(
@@ -100,7 +101,7 @@ function renderTopbar(name, title) {
       'div',
       { class: 'topbar-row' },
       TAB_ROOTS.has(name)
-        ? h('div', { class: 'brand', onclick: () => nav('s01') }, h('span', { class: 'brand-dot' }), 'SOLO EXCHANGE')
+        ? brand()
         : h('button', { class: 'icon-btn', 'aria-label': '뒤로', onclick: () => (history.length > 1 ? history.back() : nav('s01')) }, '‹'),
       h('div', { class: 'topbar-title' }, TAB_ROOTS.has(name) ? '' : title),
       h(
@@ -137,7 +138,7 @@ function renderTopbar(name, title) {
         ),
       ),
     ),
-    h(
+    name === 'start' ? null : h(
       'div',
       { class: 'role-switch', role: 'tablist', 'aria-label': '역할 전환' },
       Object.entries(ROLE_LABEL).map(([key, label]) =>
@@ -160,9 +161,26 @@ function renderTopbar(name, title) {
   );
 }
 
+// 로고: 누르면 홈, 길게(0.6초) 누르면 시작 화면(역할 고르기)
+function brand() {
+  let timer = null;
+  let long = false;
+  const el = h('div', {
+    class: 'brand',
+    title: '길게 누르면 역할 다시 고르기',
+    onpointerdown: () => { long = false; timer = setTimeout(() => { long = true; nav('start'); }, 600); },
+    onpointerup: () => clearTimeout(timer),
+    onpointerleave: () => clearTimeout(timer),
+    oncontextmenu: (e) => e.preventDefault(),
+    onclick: () => { if (!long) nav('s01'); },
+  }, h('span', { class: 'brand-dot' }), 'SOLO EXCHANGE');
+  return el;
+}
+
 function renderTabbar(name) {
   const bar = document.getElementById('tabbar');
   bar.innerHTML = '';
+  bar.style.display = name === 'start' ? 'none' : '';
   for (const tab of TABS) {
     const active = tab.match.includes(name);
     bar.append(
@@ -199,6 +217,7 @@ function renderRegisterHub(root) {
         ),
       ),
     ),
+    h('button', { class: 'btn btn-ghost btn-block mt', onclick: () => nav('start') }, '🔄 역할 다시 고르기 (시작 화면)'),
   );
 }
 
@@ -209,6 +228,10 @@ store.subscribe(render);
 window.__solo = { store, nav };
 
 Promise.allSettled(SCREEN_IDS.map(loadScreen)).then(() => {
-  if (!location.hash) history.replaceState(null, '', '#/s01');
+  // 해시가 없으면: 역할을 고른 적 있으면 그 역할의 첫 화면, 없으면 시작 화면
+  if (!location.hash || location.hash === '#/' || location.hash === '#') {
+    const saved = localStorage.getItem('solo-exchange:role');
+    history.replaceState(null, '', saved ? (saved === 'owner' ? '#/s23' : '#/s01') : '#/start');
+  }
   render();
 });
