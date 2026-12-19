@@ -80,6 +80,7 @@ function render() {
     }
   }
 
+  document.body.dataset.route = name; // CSS에서 화면별 배경(시작 화면 전구 보케)
   renderTopbar(name, title);
   renderPagehead(name);
   renderTabbar(name);
@@ -97,13 +98,18 @@ function errorCard(msg, error) {
   );
 }
 
+// DOM append는 null을 'null' 글자로 넣으므로 걸러서 붙인다
+function appendAll(el, ...nodes) {
+  el.append(...nodes.filter(Boolean));
+}
+
 function renderTopbar(name, title) {
   const bar = document.getElementById('topbar');
   const role = store.role;
   const st = store.get();
   const unread = st.notifications.filter((n) => n.to === st.me.id && !n.read).length;
   bar.innerHTML = '';
-  bar.append(
+  appendAll(bar,
     h(
       'div',
       { class: 'topbar-row' },

@@ -363,3 +363,60 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .btn:active, .card-link:active, .icon-circle:active, .seg-btn:active, .group-row:active, .tab:active, .role-btn:active { transform: none; }
 }
+
+/* ── 시작 화면: 장식 대신 배경 빛과 움직임 ── */
+body[data-route="start"] #app::before,
+body[data-route="start"] #app::after {
+  content: ''; position: absolute; inset: 0; height: auto; pointer-events: none; z-index: 0;
+  -webkit-mask-image: none; mask-image: none; background-size: auto; opacity: 1;
+}
+/* 골드 전구 번짐 */
+body[data-route="start"] #app::before {
+  background-image:
+    radial-gradient(circle at 18% 14%, rgba(232, 176, 75, 0.22) 0 3px, rgba(232, 176, 75, 0.08) 10px, transparent 34px),
+    radial-gradient(circle at 82% 22%, rgba(232, 176, 75, 0.18) 0 2px, rgba(232, 176, 75, 0.06) 9px, transparent 30px),
+    radial-gradient(circle at 64% 8%, rgba(232, 176, 75, 0.16) 0 2px, transparent 26px),
+    radial-gradient(circle at 30% 46%, rgba(232, 176, 75, 0.1) 0 2px, transparent 40px),
+    radial-gradient(circle at 90% 60%, rgba(232, 176, 75, 0.12) 0 2px, transparent 36px),
+    radial-gradient(ellipse at 50% 0%, rgba(232, 176, 75, 0.07), transparent 60%);
+  animation: bulb-glow 5.5s ease-in-out infinite alternate;
+}
+/* 레드 전구 번짐 (다른 박자) */
+body[data-route="start"] #app::after {
+  background-image:
+    radial-gradient(circle at 40% 18%, rgba(215, 38, 61, 0.2) 0 2px, rgba(215, 38, 61, 0.06) 9px, transparent 30px),
+    radial-gradient(circle at 8% 34%, rgba(215, 38, 61, 0.14) 0 2px, transparent 28px),
+    radial-gradient(circle at 74% 40%, rgba(215, 38, 61, 0.14) 0 2px, transparent 32px),
+    radial-gradient(circle at 22% 76%, rgba(215, 38, 61, 0.1) 0 2px, transparent 40px);
+  animation: bulb-glow 7.5s ease-in-out 1.2s infinite alternate-reverse;
+}
+@keyframes bulb-glow { 0% { opacity: 0.45; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+.start-head { text-align: center; padding: 28px 8px 24px; }
+.start-brand { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); }
+.start-title { font-size: 30px; line-height: 38px; font-weight: 800; letter-spacing: -0.02em; margin: 10px 0 12px; }
+.start-roles { display: flex; flex-direction: column; gap: 10px; }
+.start-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: var(--text);
+  background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px 16px; min-height: 64px;
+  transition: transform var(--ease), border-color var(--ease);
+}
+.start-row-title { display: block; font-size: 18px; font-weight: 700; }
+.start-row-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.start-chev { color: var(--faint); font-size: 24px; line-height: 1; }
+.start-row.is-saved { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.start-row:hover, .start-row:focus-visible { border-color: var(--gold); animation: bulb-blink 0.7s ease-out 1; outline: none; }
+.start-row:hover .start-chev { color: var(--gold); }
+.start-row:active { transform: var(--press); animation: bulb-blink 0.5s ease-out 1, nudge 0.3s ease-out 1; }
+@keyframes bulb-blink {
+  0% { box-shadow: 0 0 0 0 rgba(232, 176, 75, 0); }
+  35% { box-shadow: 0 0 0 3px rgba(232, 176, 75, 0.35), 0 0 18px rgba(232, 176, 75, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 176, 75, 0); }
+}
+@keyframes nudge { 0%, 100% { translate: 0; } 30% { translate: -2px; } 60% { translate: 2px; } }
+@media (prefers-reduced-motion: reduce) {
+  body[data-route="start"] #app::before, body[data-route="start"] #app::after { animation: none; }
+  .start-row:hover, .start-row:focus-visible, .start-row:active { animation: none; }
+}
+.start-row .gr-main { flex: 1; min-width: 0; }
