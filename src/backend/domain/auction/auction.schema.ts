@@ -1,0 +1,237 @@
+// auction 도메인: 대타 경매(shift) · 지원과 보상 협상(bid) · 사장님 승인 링크(approval) · 거래(deal) · 직접 제안(offer)
+// 입력 스키마(zod)와 저장 레코드 타입. 응답 모양(DTO)은 app 레이어가 만든다.
+import { z } from "zod";
+import { zCsv, zDate, zDateTime, zTime, zWon } from "../../common/validation.ts";
+
+export type Side = "requester" | "worker";
+
+// ── shift ──
+export const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"] as const;
+export const SHIFT_STATUSES = ["open", "selected", "won", "unsold", "expired", "canceled"] as const;
+export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
+
+/** 2026년 최저시급 */
+export const MIN_WAGE = 10_320;
+
+const shiftFields = {
+  storeName: z.string().trim().min(1, "사업장명을 입력해 주세요").max(50),
+  address: z.string().trim().min(1, "위치를 입력해 주세요").max(100),
+  region: z.string().trim().min(1, "동네를 입력해 주세요").max(30),
+  category: z.enum(CATEGORIES),
+  date: zDate,
+  startTime: zTime,
+  endTime: zTime,
+  breakMinutes: z.number().int().min(0).max(240).default(0),
+  tasks: z.string().trim().max(200).nullish(),
+  requiredExperience: z.string().trim().max(100).nullish(),
+  basePay: zWon,
+  extraPay: zWon,
+  maxExtra: zWon.nullish(),
+  negotiable: z.boolean().default(true),
+  auctionDeadline: zDateTime,
+  confirmBy: zDateTime,
+  earlyConfirm: z.boolean().default(false),
+  notes: z.string().trim().max(500).nullish(),
+};
+
+export const createShiftSchema = z.object(shiftFields);
+export type CreateShiftInput = z.infer<typeof createShiftSchema>;
+
+export const updateShiftSchema = z.object(shiftFields).partial();
+export type UpdateShiftInput = z.infer<typeof updateShiftSchema>;
+
+export const listShiftsQuery = z.object({
+  region: z.string().trim().optional(),
+  category: zCsv, // "카페,판매"
+  date: zDate.optional(),
+  minTotal: z.coerce.number().int().min(0).optional(),
+  negotiable: z.enum(["true", "false"]).optional(),
+  status: z.enum(SHIFT_STATUSES).optional(), // 기본: open
+  mine: z.enum(["true", "false"]).optional(), // 요청자 본인 공고 (모든 상태)
+  sort: z.enum(["latest", "total", "deadline"]).default("latest"),
+});
+export type ListShiftsQuery = z.infer<typeof listShiftsQuery>;
+
+export type Shift = {
+  id: string;
+  requesterId: string;
+  storeName: string;
+  address: string;
+  region: string;
+  category: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  breakMinutes: number;
+  tasks: string | null;
+  requiredExperience: string | null;
+  basePay: number;
+  extraPay: number;
+  /** 요청자 비공개 상한 — 응답 전에 app 레이어가 가린다 */
+  maxExtra: number | null;
+  negotiable: boolean;
+  auctionDeadline: string;
+  confirmBy: string;
+  earlyConfirm: boolean;
+  notes: string | null;
+  status: ShiftStatus;
+  /** 철회 안 한 지원 수 */
+  applicantCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// ── bid ──
+export const applySchema = z.object({
+  /** 희망 추가 보상. 빼면 공고의 추가 보상 그대로 지원 */
+  amount: zWon.optional(),
+  message: z.string().trim().max(300).nullish(),
+});
+export type ApplyInput = z.infer<typeof applySchema>;
+
+export const counterOfferSchema = z.object({
+  amount: zWon,
+  reason: z.string().trim().max(200).nullish(),
+});
+export type CounterOfferInput = z.infer<typeof counterOfferSchema>;
+
+export const listApplicantsQuery = z.object({
+  sort: z.enum(["amount", "latest", "approved"]).default("latest"),
+});
+export type ListApplicantsQuery = z.infer<typeof listApplicantsQuery>;
+
+export type BidStatus = "active" | "withdrawn" | "won" | "lost";
+export type OwnerApproval = "pending" | "approved" | "rejected";
+
+export type BidOffer = {
+  id: number;
+  fromRole: Side;
+  amount: number;
+  reason: string | null;
+  status: "pending" | "accepted" | "rejected" | "superseded";
+  createdAt: string;
+};
+
+export type Bid = {
+  id: string;
+  shiftId: string;
+  workerId: string;
+  message: string | null;
+  /** 마지막으로 제안된 추가 보상 */
+  amount: number;
+  /** 양쪽이 합의한 추가 보상 (없으면 협상 중) */
+  agreedAmount: number | null;
+  ownerApproval: OwnerApproval;
+  status: BidStatus;
+  offerCount: number;
+  pendingOffer: { id: number; fromRole: Side; amount: number } | null;
+  /** 지금 응답해야 하는 쪽 (협상 중일 때만) */
+  turn: Side | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// ── approval (사장님 링크) ──
+export const createLinkSchema = z
+  .object({
+    /** 링크 유효 시간. 빼면 근무 확정 기한까지 (이미 지났으면 24시간) */
+    expiresInHours: z.number().min(0.01).max(24 * 14).optional(),
+  })
+  .default({});
+export type CreateLinkInput = z.infer<typeof createLinkSchema>;
+
+export const decisionsSchema = z
+  .object({
+    approve: z.array(z.string()).default([]),
+    reject: z.array(z.string()).default([]),
+  })
+  .refine((v) => v.approve.length + v.reject.length > 0, { message: "승인 또는 거절할 지원자를 골라 주세요" })
+  .refine((v) => !v.approve.some((id) => v.reject.includes(id)), { message: "같은 지원자를 승인과 거절에 함께 넣을 수 없어요" });
+export type DecisionsInput = z.infer<typeof decisionsSchema>;
+
+export type ApprovalLink = {
+  token: string;
+  shiftId: string;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+};
+
+// ── deal ──
+export const selectSchema = z.object({ bidId: z.string().min(1) });
+export type SelectInput = z.infer<typeof selectSchema>;
+
+export const DEAL_STATUSES = ["pending", "confirmed", "canceled", "expired"] as const;
+export type DealStatus = (typeof DEAL_STATUSES)[number];
+
+export const listDealsQuery = z.object({ status: z.enum(DEAL_STATUSES).optional() });
+export type ListDealsQuery = z.infer<typeof listDealsQuery>;
+
+export type Deal = {
+  id: string;
+  source: "auction" | "offer";
+  shiftId: string | null;
+  bidId: string | null;
+  offerId: string | null;
+  requesterId: string;
+  workerId: string;
+  storeName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  basePay: number;
+  extraPay: number;
+  status: DealStatus;
+  requesterAgreedAt: string | null;
+  workerAgreedAt: string | null;
+  confirmedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// ── offer (직접 제안) ──
+/**
+ * S15 근무 제안. shiftId를 주면 내 대타 공고 조건(사업장·날짜·기본 급여·업무)을 그대로 쓰고,
+ * 없으면 새 근무 조건(storeName·date·basePay)을 직접 적는다.
+ */
+export const createOfferSchema = z
+  .object({
+    workerId: z.string().min(1),
+    shiftId: z.string().min(1).nullish(),
+    storeName: z.string().trim().min(1).max(50).optional(),
+    date: zDate.optional(),
+    startTime: zTime,
+    endTime: zTime,
+    tasks: z.string().trim().max(200).nullish(),
+    basePay: zWon.optional(),
+    extraPay: zWon.default(0),
+    message: z.string().trim().max(300).nullish(),
+  })
+  .refine((v) => v.shiftId || (v.storeName && v.date && v.basePay !== undefined), {
+    message: "내 대타 공고를 고르거나 사업장·날짜·기본 급여를 적어 주세요",
+  });
+export type CreateOfferInput = z.infer<typeof createOfferSchema>;
+
+export const OFFER_STATUSES = ["pending", "accepted", "rejected", "canceled"] as const;
+export type OfferStatus = (typeof OFFER_STATUSES)[number];
+
+export const listOffersQuery = z.object({ status: z.enum(OFFER_STATUSES).optional() });
+export type ListOffersQuery = z.infer<typeof listOffersQuery>;
+
+export type Offer = {
+  id: string;
+  requesterId: string;
+  workerId: string;
+  shiftId: string | null;
+  storeName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  tasks: string | null;
+  basePay: number;
+  extraPay: number;
+  message: string | null;
+  status: OfferStatus;
+  createdAt: string;
+  updatedAt: string;
+};
