@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | [@GUMBOKIM](https://github.com/GUMBOKIM) | 김대희 | 개발 |
 | [@gkdmsgus](https://github.com/gkdmsgus) | 하은현 | |
-| [@sb03-bit](https://github.com/sb03-bit) | Sibeen Joung | |
-| [@TheKimPie](https://github.com/TheKimPie) | (KimPie) | |
+| [@sb03-bit](https://github.com/sb03-bit) | 정시빈 | |
+| [@TheKimPie](https://github.com/TheKimPie) | 김주원 | |
 
-> 이름·역할 빈칸은 각자 채워 주세요.
+> 역할 빈칸은 각자 채워 주세요.
 
 ## 기술 스택
 
