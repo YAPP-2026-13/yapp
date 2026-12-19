@@ -1,0 +1,56 @@
+// TanStack Router — 코드 기반 라우트, CSR. 경로는 screens.ts에서 가져온다.
+import type { FC } from "react";
+import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
+import { SCREENS } from "./screens.ts";
+import Screens from "./pages/Screens.tsx";
+import { ScreenStub } from "./pages/_stub.tsx";
+
+import L01 from "./pages/L01.tsx";
+import L02 from "./pages/L02.tsx";
+import L03 from "./pages/L03.tsx";
+import S01 from "./pages/S01.tsx";
+import S01B from "./pages/S01B.tsx";
+import S02 from "./pages/S02.tsx";
+import S03 from "./pages/S03.tsx";
+import S04 from "./pages/S04.tsx";
+import S05 from "./pages/S05.tsx";
+import S06 from "./pages/S06.tsx";
+import S07 from "./pages/S07.tsx";
+import S08 from "./pages/S08.tsx";
+import S09 from "./pages/S09.tsx";
+import S10 from "./pages/S10.tsx";
+import S11 from "./pages/S11.tsx";
+import S12 from "./pages/S12.tsx";
+import S13 from "./pages/S13.tsx";
+import S14 from "./pages/S14.tsx";
+import S15 from "./pages/S15.tsx";
+import S16 from "./pages/S16.tsx";
+import A05 from "./pages/A05.tsx";
+import A06 from "./pages/A06.tsx";
+import A07a from "./pages/A07a.tsx";
+import A07b from "./pages/A07b.tsx";
+import A07c from "./pages/A07c.tsx";
+import A07d from "./pages/A07d.tsx";
+import C01 from "./pages/C01.tsx";
+import C02 from "./pages/C02.tsx";
+
+const PAGES: Record<string, FC> = {
+  L01, L02, L03, S01, S01B, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16,
+  A05, A06, A07a, A07b, A07c, A07d, C01, C02,
+};
+
+const rootRoute = createRootRoute({ component: () => <Outlet /> });
+
+const screenRoutes = SCREENS.map((s) =>
+  createRoute({ getParentRoute: () => rootRoute, path: s.path, component: PAGES[s.id] ?? (() => <ScreenStub id={s.id} />) }),
+);
+const extraRoutes = [
+  createRoute({ getParentRoute: () => rootRoute, path: "/screens", component: Screens }),
+  // 마이페이지는 아직 디자인이 없어 화면 모음으로 보낸다
+  createRoute({ getParentRoute: () => rootRoute, path: "/my", component: Screens }),
+];
+
+export const router = createRouter({
+  routeTree: rootRoute.addChildren([...screenRoutes, ...extraRoutes]),
+  defaultNotFoundComponent: Screens,
+});

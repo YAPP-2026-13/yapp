@@ -1,0 +1,438 @@
+// SOLO EXCHANGE 디자인 시스템 — Figma "WF Kit" 컴포넌트를 React로 옮긴 것.
+// 스타일은 base.css의 ds-* 클래스, 색·글자는 tokens.css 변수를 쓴다.
+import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import { Icon, type IconName } from "./icons.tsx";
+
+const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
+/* ── 레이아웃 ─────────────────────────────────────── */
+
+/** 화면 한 장. 모바일 기준 폭(최대 430px)으로 가운데 정렬된다. */
+export function Screen({ children, bg = "default" }: { children: ReactNode; bg?: "default" | "home" | "alt" }) {
+  return <div className={cx("ds-screen", bg !== "default" && `bg-${bg}`)}>{children}</div>;
+}
+
+export function Body({ children, gap = 20, className }: { children: ReactNode; gap?: number; className?: string }) {
+  return (
+    <main className={cx("ds-body", className)} style={{ gap }}>
+      {children}
+    </main>
+  );
+}
+
+/** WF/App Bar */
+export function AppBar({ title, back = false, brand = false, action }: { title: string; back?: boolean; brand?: boolean; action?: ReactNode }) {
+  const router = useRouter();
+  return (
+    <header className="ds-appbar">
+      {back && (
+        <button className="icon-btn" aria-label="뒤로" onClick={() => router.history.back()}>
+          <BackArrow />
+        </button>
+      )}
+      <h1 className={cx("title t-heading-m", brand && "brand")}>{title}</h1>
+      {action}
+    </header>
+  );
+}
+
+function BackArrow() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M20 12H5M11 5l-7 7 7 7" stroke="#464C53" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** WF/Bottom Nav — Active=홈|채팅|내 거래|마이 */
+export type Tab = "home" | "chat" | "deals" | "my";
+const TABS: { key: Tab; label: string; icon: IconName; to: string }[] = [
+  { key: "home", label: "홈", icon: "home-active", to: "/" },
+  { key: "chat", label: "채팅", icon: "chat-bubble", to: "/chat" },
+  { key: "deals", label: "내 거래", icon: "assignment", to: "/deals" },
+  { key: "my", label: "마이", icon: "account-circle", to: "/my" },
+];
+export function BottomNav({ active }: { active: Tab }) {
+  return (
+    <nav className="ds-bottomnav">
+      {TABS.map((t) => (
+        <Link key={t.key} to={t.to} className={cx(t.key === active && "on")}>
+          <Icon name={t.icon} tint />
+          <span className="t-label-xs-md">{t.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** 화면 하단 고정 버튼 영역 (CTA Bar) */
+export function CtaBar({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
+  return (
+    <div className="ds-cta">
+      {hint && <p className="hint t-body-xs c-alt">{hint}</p>}
+      <div className="actions">{children}</div>
+    </div>
+  );
+}
+
+/* ── 기본 요소 ───────────────────────────────────── */
+
+/** WF/Button — Type=Primary|Secondary|Text */
+export function Button({
+  variant = "primary",
+  block = true,
+  className,
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "text"; block?: boolean }) {
+  return (
+    <button className={cx("ds-btn t-heading-s", variant, block && "block", className)} {...rest}>
+      {children}
+    </button>
+  );
+}
+
+/** 우측 하단 떠 있는 버튼 (예: S01 "대타 등록") */
+export function Fab({ to, label, icon = "add-circle-filled" }: { to: string; label: string; icon?: IconName }) {
+  return (
+    <Link to={to} className="ds-fab t-heading-s">
+      <Icon name={icon} />
+      {label}
+    </Link>
+  );
+}
+
+/** WF/Input — 라벨, 플레이스홀더, 오른쪽 접미사(원, 추가 등) */
+export function Input({
+  label,
+  suffix,
+  onSuffixClick,
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement> & { label?: string; suffix?: string; onSuffixClick?: () => void }) {
+  return (
+    <label className="ds-input">
+      {label && <span className="t-heading-s c-normal">{label}</span>}
+      <span className="box">
+        <input className="t-body-s" {...rest} />
+        {suffix &&
+          (onSuffixClick ? (
+            <button type="button" className="suffix t-body-s" onClick={onSuffixClick}>
+              {suffix}
+            </button>
+          ) : (
+            <span className="suffix t-body-s">{suffix}</span>
+          ))}
+      </span>
+    </label>
+  );
+}
+
+/** WF/Chip — State=Default|Selected */
+export function Chip({ label, selected = false, onClick }: { label: string; selected?: boolean; onClick?: () => void }) {
+  return (
+    <button type="button" className={cx("ds-chip t-heading-s", selected && "on")} aria-pressed={selected} onClick={onClick}>
+      {label}
+    </button>
+  );
+}
+
+/** 칩 묶음. multiple=false면 하나만 선택된다. */
+export function ChipGroup({
+  options,
+  value,
+  onChange,
+  scroll = false,
+}: {
+  options: string[];
+  value: string[];
+  onChange: (next: string[]) => void;
+  scroll?: boolean;
+  multiple?: boolean;
+}) {
+  return (
+    <div className={cx("ds-chips", scroll && "scroll")}>
+      {options.map((o) => (
+        <Chip key={o} label={o} selected={value.includes(o)} onClick={() => onChange([o])} />
+      ))}
+    </div>
+  );
+}
+export function MultiChipGroup({ options, value, onChange }: { options: string[]; value: string[]; onChange: (next: string[]) => void }) {
+  return (
+    <div className="ds-chips">
+      {options.map((o) => (
+        <Chip
+          key={o}
+          label={o}
+          selected={value.includes(o)}
+          onClick={() => onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o])}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** WF/Badge — Tone=Neutral|Strong|Outline + 태그 색(red, green, gold, lime) */
+export type BadgeTone = "neutral" | "strong" | "outline" | "red" | "green" | "gold" | "lime";
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: BadgeTone }) {
+  return <span className={cx("ds-badge t-label-xs-md", tone)}>{children}</span>;
+}
+
+/** WF/Dot — 텍스트 사이 가운데 점 (문자 "·" 대신) */
+export function Dot() {
+  return <span className="ds-dot" aria-hidden />;
+}
+
+/** 아이콘 + "a · b · c" 한 줄 */
+export function Meta({ icon, items, className = "t-body-xs c-neutral" }: { icon?: IconName; items: ReactNode[]; className?: string }) {
+  return (
+    <div className={cx("ds-meta", className)}>
+      {icon && <Icon name={icon} size={18} />}
+      {items.map((it, i) => (
+        <Fragment key={i}>
+          {i > 0 && <Dot />}
+          <span>{it}</span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/** WF/Section Title */
+export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <div className="ds-section-title">
+      <h2 className="title t-heading-m">{title}</h2>
+      {action && (
+        <button className="action t-body-xs" onClick={onAction}>
+          {action}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** 테두리 있는 흰 카드. tone=alt(베이지), red(긴급) */
+export function Card({ children, tone, gap = 10, className }: { children: ReactNode; tone?: "alt" | "red"; gap?: number; className?: string }) {
+  return (
+    <div className={cx("ds-card", tone, className)} style={{ gap }}>
+      {children}
+    </div>
+  );
+}
+
+/** 라벨이 위에 붙는 폼 묶음 */
+export function Field({ label, children, gap = 10 }: { label: ReactNode; children: ReactNode; gap?: number }) {
+  return (
+    <section className="ds-field" style={{ gap }}>
+      <div className="label t-heading-s">{label}</div>
+      {children}
+    </section>
+  );
+}
+
+/** WF/Placeholder — 이미지·지도 자리 */
+export function Placeholder({ label, height = 140 }: { label: string; height?: number }) {
+  return (
+    <div className="ds-placeholder t-body-s" style={{ height }}>
+      {label}
+    </div>
+  );
+}
+
+/* ── 조합 컴포넌트 ────────────────────────────────── */
+
+/** WF/Segmented — Active=Left|Right */
+export function Segmented<T extends string>({ options, value, onChange }: { options: [T, T]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="ds-segmented" role="tablist">
+      {options.map((o) => (
+        <button key={o} role="tab" aria-selected={o === value} className={cx(o === value ? "on t-heading-s" : "t-body-s")} onClick={() => onChange(o)}>
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 기본 급여 / 추가 보상 / 총 보상 초록 박스 (Shift Card 안 Pay) */
+export function PayBox({ base, extra, total }: { base: string; extra: string; total: string }) {
+  return (
+    <div className="ds-pay">
+      <div>
+        <span className="k t-label-xs-md">기본 급여</span>
+        <span className="v t-body-s">{base}</span>
+      </div>
+      <div>
+        <span className="k t-label-xs-md">추가 보상</span>
+        <span className="v t-body-s">{extra}</span>
+      </div>
+      <div>
+        <span className="k t-label-xs-md">총 보상</span>
+        <span className="v total t-heading-s">{total}</span>
+      </div>
+    </div>
+  );
+}
+
+/** WF/Shift Card — 대타 공고 카드 */
+export type Shift = {
+  id: string;
+  category: string;
+  negotiable?: boolean;
+  deadline: string;
+  store: string;
+  time: string;
+  breakTime: string;
+  location: string;
+  distance: string;
+  base: string;
+  extra: string;
+  total: string;
+  applicants: string;
+  bidInfo: string[];
+};
+export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
+  const inner = (
+    <>
+      <div className="ds-row" style={{ gap: 6 }}>
+        <Badge tone="gold">{shift.category}</Badge>
+        {shift.negotiable && <Badge tone="green">협상 가능</Badge>}
+        <span style={{ flex: 1 }} />
+        <Icon name="christmas-clock" size={18} />
+        <span className="t-label-xs-md c-primary">{shift.deadline}</span>
+      </div>
+      <p className="t-heading-s c-strong">{shift.store}</p>
+      <div className="ds-stack" style={{ gap: 4 }}>
+        <Meta icon="calendar-clock-filled" items={[shift.time, shift.breakTime]} />
+        <Meta icon="location-filled" items={[shift.location, shift.distance]} />
+      </div>
+      <PayBox base={shift.base} extra={shift.extra} total={shift.total} />
+      <div className="ds-row">
+        <span className="t-body-xs c-alt" style={{ flex: 1 }}>
+          {shift.applicants}
+        </span>
+        <div className="ds-row" style={{ gap: 4 }}>
+          <Icon name="lock" size={18} />
+          <Meta items={shift.bidInfo} className="t-body-xs c-strong" />
+        </div>
+      </div>
+    </>
+  );
+  return to ? (
+    <Link to={to} className="ds-card">
+      {inner}
+    </Link>
+  ) : (
+    <div className="ds-card">{inner}</div>
+  );
+}
+
+/** WF/Info Row — 라벨 · 값 */
+export function InfoRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="ds-info-row">
+      <span className="k t-body-s">{label}</span>
+      <span className="v t-body-s">{value}</span>
+    </div>
+  );
+}
+
+/** WF/Toggle Row — 라벨 + 설명 + 스위치 */
+export function ToggleRow({ label, description, defaultOn = false }: { label: string; description?: string; defaultOn?: boolean }) {
+  const [on, setOn] = useState(defaultOn);
+  return (
+    <div className="ds-toggle-row">
+      <div className="txt">
+        <span className="t-heading-s c-normal">{label}</span>
+        {description && <span className="t-body-xs c-alt">{description}</span>}
+      </div>
+      <button type="button" role="switch" aria-checked={on} className={cx("ds-switch", on && "on")} onClick={() => setOn(!on)} />
+    </div>
+  );
+}
+
+/** WF/Role Card — 회원가입 역할 선택 */
+export function RoleCard({ emoji, title, description, selected, onSelect }: { emoji: string; title: string; description: string; selected: boolean; onSelect: () => void }) {
+  return (
+    <button type="button" role="radio" aria-checked={selected} className={cx("ds-role-card", selected && "on")} onClick={onSelect}>
+      <span className="emoji">{emoji}</span>
+      <span className="txt">
+        <strong className="t-heading-m c-strong">{title}</strong>
+        <span className="t-body-xs c-alt">{description}</span>
+      </span>
+      <span className={cx("ds-radio", selected && "on")} />
+    </button>
+  );
+}
+
+/**
+ * 시간 막대 (S05 근무 가능 시간 선택 · S14 근무 가능 시간 보기).
+ * 6시~24시를 1시간 칸 18개로 보여준다. readOnly가 아니면 끌어서 범위를 고른다.
+ * range = [시작 시, 끝 시) 예: [10, 18] = 10:00–18:00
+ */
+export function HourTimeline({
+  range,
+  onChange,
+  readOnly = false,
+  from = 6,
+  to = 24,
+}: {
+  range: [number, number];
+  onChange?: (r: [number, number]) => void;
+  readOnly?: boolean;
+  from?: number;
+  to?: number;
+}) {
+  const hours = Array.from({ length: to - from }, (_, i) => from + i);
+  const barRef = useRef<HTMLDivElement>(null);
+  const anchor = useRef<number | null>(null);
+
+  const hourAt = (clientX: number) => {
+    const r = barRef.current!.getBoundingClientRect();
+    const i = Math.floor(((clientX - r.left) / r.width) * hours.length);
+    return from + Math.max(0, Math.min(hours.length - 1, i));
+  };
+  const update = (h: number) => {
+    const a = anchor.current!;
+    onChange?.([Math.min(a, h), Math.max(a, h) + 1]);
+  };
+
+  const pct = (h: number) => `${((h - from) / hours.length) * 100}%`;
+  return (
+    <div className="ds-timeline">
+      <div
+        ref={barRef}
+        className={cx("bar", readOnly && "readonly")}
+        onPointerDown={
+          readOnly
+            ? undefined
+            : (e) => {
+                (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+                anchor.current = hourAt(e.clientX);
+                update(anchor.current);
+              }
+        }
+        onPointerMove={readOnly ? undefined : (e) => anchor.current !== null && update(hourAt(e.clientX))}
+        onPointerUp={() => (anchor.current = null)}
+      >
+        {hours.map((h) => (
+          <span key={h} className={cx("cell", h >= range[0] && h < range[1] && "on")} title={`${h}시`} />
+        ))}
+        {!readOnly && (
+          <>
+            <span className="handle" style={{ left: pct(range[0]) }} />
+            <span className="handle" style={{ left: pct(range[1]) }} />
+          </>
+        )}
+      </div>
+      <div className="scale t-label-xs-md">
+        <span>{from}시</span>
+        <span>12시</span>
+        <span>18시</span>
+        <span>{to}시</span>
+      </div>
+    </div>
+  );
+}

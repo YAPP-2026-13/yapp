@@ -1,0 +1,201 @@
+@import "./tokens.css";
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-family);
+  color: var(--text-normal-normal);
+  background: #efece3;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+p, h1, h2, h3 { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+/* ── 레이아웃 ───────────────────────────────────────── */
+.ds-screen {
+  position: relative;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--background-normal-normal);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 1px #0000000a;
+}
+.ds-screen.bg-home { background: var(--gradient-home); }
+.ds-screen.bg-alt { background: var(--background-normal-alternative); }
+.ds-body { display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 24px; flex: 1; }
+.ds-stack { display: flex; flex-direction: column; }
+.ds-row { display: flex; align-items: center; }
+
+/* ── App Bar ───────────────────────────────────────── */
+.ds-appbar {
+  position: sticky; top: 0; z-index: 10;
+  height: 56px; flex: none;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px;
+  background: var(--background-normal-normal);
+  border-bottom: 1px solid var(--line-normal-neutral);
+}
+.ds-screen.bg-home .ds-appbar { background: transparent; position: static; }
+.ds-appbar .title { flex: 1; min-width: 0; color: var(--text-normal-strong); }
+.ds-appbar .title.brand { color: var(--text-primary-normal); }
+.ds-appbar .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
+
+/* ── Bottom Nav ────────────────────────────────────── */
+.ds-bottomnav {
+  position: sticky; bottom: 0; z-index: 10;
+  height: 64px; flex: none;
+  display: flex; align-items: center;
+  background: var(--background-normal-normal);
+  border-top: 1px solid var(--line-normal-neutral);
+}
+.ds-bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-normal-assistive); }
+.ds-bottomnav a.on { color: var(--text-primary-normal); }
+.ds-bottomnav a.on img { filter: none; }
+
+/* ── Button ────────────────────────────────────────── */
+.ds-btn {
+  height: 52px; padding: 0 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--radius-xl); border: 1px solid transparent;
+  cursor: pointer; white-space: nowrap;
+  transition: transform .08s ease, background .15s, opacity .15s;
+}
+.ds-btn:active:not(:disabled) { transform: scale(0.98); }
+.ds-btn.block { width: 100%; }
+.ds-btn.primary { background: var(--fill-primary-normal-normal); color: var(--static-white); }
+.ds-btn.primary:disabled { background: var(--fill-primary-normal-interaction-disable); color: var(--text-normal-assistive); cursor: default; }
+.ds-btn.secondary { background: var(--background-normal-normal); border-color: var(--line-normal-strong); color: var(--text-normal-strong); }
+.ds-btn.text { background: none; color: var(--text-normal-alternative); height: auto; padding: 8px; }
+
+/* FAB */
+.ds-fab {
+  position: sticky; bottom: 80px; align-self: flex-end; margin: -64px 16px 16px 0; z-index: 9;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 12px 18px; border-radius: var(--radius-xl);
+  background: var(--fill-primary-normal-normal); color: var(--static-white);
+  box-shadow: 0 6px 16px #ea494f40; cursor: pointer;
+}
+
+/* CTA 바 (화면 하단 고정 버튼 영역) */
+.ds-cta { position: sticky; bottom: 0; z-index: 9; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 28px; background: var(--background-normal-normal); border-top: 1px solid var(--line-normal-neutral); }
+.ds-cta .actions { display: flex; gap: 8px; }
+.ds-cta .actions > * { flex: 1; }
+.ds-cta .hint { text-align: center; }
+
+/* ── Input ─────────────────────────────────────────── */
+.ds-input { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.ds-input .box {
+  height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+  border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-lg);
+  background: var(--background-normal-normal);
+  transition: border-color .15s;
+}
+.ds-input .box:focus-within { border-color: var(--accent-green-default); }
+.ds-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text-normal-strong); }
+.ds-input input::placeholder { color: var(--text-normal-assistive); }
+.ds-input .suffix { color: var(--text-normal-alternative); flex: none; }
+.ds-input button.suffix { border: 0; background: none; cursor: pointer; padding: 0; }
+
+/* ── Chip ──────────────────────────────────────────── */
+.ds-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ds-chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.ds-chip {
+  flex: none; display: inline-flex; align-items: center;
+  padding: 8px 14px; border-radius: var(--radius-lg);
+  border: 1px solid var(--line-normal-neutral); background: var(--background-normal-normal);
+  color: var(--text-normal-neutral); cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s, transform .08s;
+}
+.ds-chip:active { transform: scale(0.97); }
+.ds-chip.on { background: var(--accent-lime-default); border-color: var(--accent-lime-default); color: var(--text-primary-assistive); }
+
+/* ── Badge / Tag ───────────────────────────────────── */
+.ds-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-md); white-space: nowrap; flex: none; }
+.ds-badge.neutral { background: var(--fill-normal-interaction-hover); color: var(--text-normal-neutral); }
+.ds-badge.strong { background: var(--accent-green-default); color: var(--static-white); }
+.ds-badge.outline { border: 1px solid var(--line-normal-strong); color: var(--text-normal-neutral); padding: 2px 7px; }
+.ds-badge.red { background: var(--fill-primary-normal-normal); color: var(--static-white); }
+.ds-badge.green { background: var(--tag-green-background); color: var(--tag-green-text); }
+.ds-badge.gold { background: var(--tag-gold-background); color: var(--tag-gold-text); }
+.ds-badge.lime { background: var(--accent-lime-default); color: var(--text-normal-strong); }
+
+/* ── Dot / Meta ────────────────────────────────────── */
+.ds-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--fill-primary-normal-interaction-disable); flex: none; }
+.ds-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ── Section Title ─────────────────────────────────── */
+.ds-section-title { display: flex; align-items: center; width: 100%; }
+.ds-section-title .title { flex: 1; color: var(--text-normal-strong); }
+.ds-section-title .action { color: var(--text-normal-alternative); background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* ── Card ──────────────────────────────────────────── */
+.ds-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 16px; width: 100%;
+  background: var(--background-normal-normal);
+  border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl);
+  text-align: left;
+}
+a.ds-card, button.ds-card { cursor: pointer; transition: transform .1s, box-shadow .15s; }
+a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
+.ds-card.alt { background: var(--background-normal-alternative); border-color: transparent; }
+.ds-card.red { background: var(--surface-red-subtle); border-color: var(--line-primary-assistive); }
+
+/* ── Pay Box (기본 급여 / 추가 보상 / 총 보상) ───────── */
+.ds-pay { display: flex; gap: 8px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--accent-green-default); }
+.ds-pay > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ds-pay .k { color: var(--accent-green-neutral); }
+.ds-pay .v { color: var(--static-white); }
+.ds-pay .v.total { color: var(--accent-lime-default); }
+
+/* ── Segmented ─────────────────────────────────────── */
+.ds-segmented { display: flex; height: 44px; padding: 4px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); width: 100%; }
+.ds-segmented button { flex: 1; border: 0; background: none; border-radius: var(--radius-lg); cursor: pointer; color: var(--text-normal-alternative); transition: background .15s, color .15s; }
+.ds-segmented button.on { background: var(--accent-lime-default); color: var(--text-normal-strong); }
+
+/* ── Info Row (라벨 · 값) ──────────────────────────── */
+.ds-info-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+.ds-info-row .k { width: 80px; flex: none; color: var(--text-normal-alternative); }
+.ds-info-row .v { flex: 1; color: var(--text-normal-strong); }
+
+/* ── Toggle Row ────────────────────────────────────── */
+.ds-toggle-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+.ds-toggle-row .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ds-switch { position: relative; width: 44px; height: 26px; border-radius: 13px; border: 0; background: var(--fill-primary-normal-interaction-disable); cursor: pointer; flex: none; transition: background .2s; }
+.ds-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: transform .2s; }
+.ds-switch.on { background: var(--fill-primary-normal-normal); }
+.ds-switch.on::after { transform: translateX(18px); }
+
+/* ── Field (라벨 + 내용) ───────────────────────────── */
+.ds-field { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.ds-field > .label { color: var(--text-normal-normal); }
+
+/* ── Placeholder (이미지·지도 자리) ────────────────── */
+.ds-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 140px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); color: var(--text-normal-alternative); }
+
+/* ── Role Card ─────────────────────────────────────── */
+.ds-role-card {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 18px 16px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-lg);
+  background: var(--background-normal-normal);
+  transition: background .15s, border-color .15s;
+}
+.ds-role-card .emoji { font-size: 28px; line-height: 1.2; }
+.ds-role-card .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ds-radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-normal-neutral); flex: none; transition: border .15s; background: #fff; }
+.ds-radio.on { border: 7px solid var(--accent-green-default); }
+.ds-role-card.on { border: 2px solid var(--accent-green-default); background: var(--surface-green-subtle); padding: 17px 15px; }
+
+/* ── Hour Timeline (S05 · S14) ─────────────────────── */
+.ds-timeline { display: flex; flex-direction: column; gap: 6px; width: 100%; user-select: none; }
+.ds-timeline .bar { position: relative; display: flex; gap: 2px; height: 40px; touch-action: none; }
+.ds-timeline .bar.readonly { height: 28px; }
+.ds-timeline .cell { flex: 1; border-radius: 4px; background: var(--fill-normal-interaction-pressed); transition: background .1s; }
+.ds-timeline .cell.on { background: var(--accent-green-default); }
+.ds-timeline .handle { position: absolute; top: 50%; width: 8px; height: 24px; margin: -12px 0 0 -4px; border-radius: 4px; background: #fff; border: 2px solid var(--accent-green-default); pointer-events: none; }
+.ds-timeline .scale { display: flex; justify-content: space-between; color: var(--text-normal-assistive); }

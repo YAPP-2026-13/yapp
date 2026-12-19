@@ -1,0 +1,19 @@
+node_modules/
+
+# 로컬 SQLite (서버를 켜면 자동으로 만들어진다)
+data/
+
+# 빌드 결과
+dist/
+
+# 비밀값
+.env*
+!.env.example
+
+# 팀 피그마 캡처 원본 (공개 저장소에 올리지 않는다)
+docs/design-ref.png
+docs/figma-overview.png
+
+# OS 파일
+.DS_Store
+Thumbs.db

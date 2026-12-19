@@ -1,0 +1,78 @@
+/*
+ * 디자인 토큰 — Figma "얍커톤" 파일 변수(mode/Light)와 텍스트 스타일을 그대로 옮긴 것.
+ * 이름은 Figma 변수 경로를 kebab-case로 바꾼 것 (예: Text/Normal/Strong → --text-normal-strong).
+ */
+:root {
+  /* Background */
+  --background-normal-normal: #ffffff;
+  --background-normal-alternative: #fcf8ed;
+
+  /* Text */
+  --text-normal-strong: #1e2124;
+  --text-normal-normal: #33363d;
+  --text-normal-neutral: #464c53;
+  --text-normal-alternative: #6d7882;
+  --text-normal-assistive: #b1b8be;
+  --text-primary-normal: #b91f26;
+  --text-primary-assistive: #ea494f;
+
+  /* Line */
+  --line-normal-neutral: #eaebec;
+  --line-normal-strong: #cdd1d5;
+  --line-primary-assistive: #ffe1e2;
+
+  /* Fill */
+  --fill-primary-normal-normal: #ea494f;
+  --fill-primary-normal-interaction-disable: #e1e2e4;
+  --fill-normal-interaction-hover: #1e21240f;
+  --fill-normal-interaction-pressed: #1e21241a;
+
+  /* Accent / Surface / Tag */
+  --accent-green-default: #02623c;
+  --accent-green-neutral: #d5f6e8;
+  --accent-lime-default: #dfff73;
+  --accent-red-default: #ea494f;
+  --surface-green-subtle: #eaf8f4;
+  --surface-red-subtle: #fff5f5;
+  --tag-green-background: #9ae7ca;
+  --tag-green-text: #015634;
+  --tag-gold-background: #ffefa1;
+  --tag-gold-text: #6d3f25;
+  --static-white: #ffffff;
+  --dim-white-25: #ffffff40;
+  --dim-white-50: #ffffff80;
+
+  /* Radius */
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-rounded: 1000px;
+
+  /* Gradient/Home Background */
+  --gradient-home: linear-gradient(180deg, #e9ffa1 0%, #faffe8 28%, #fcf8ed 62%, #d5f6e8 100%);
+
+  --font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* 텍스트 스타일 (Figma Text Styles) */
+.t-display-l   { font-size: 28px; line-height: 1.36; font-weight: 700; letter-spacing: -0.022em; }
+.t-heading-xl  { font-size: 24px; line-height: 1.4;  font-weight: 600; letter-spacing: -0.03em; }
+.t-heading-l   { font-size: 19px; line-height: 1.4;  font-weight: 600; letter-spacing: -0.0075em; }
+.t-heading-m   { font-size: 17px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }
+.t-heading-s   { font-size: 15px; line-height: 1.5;  font-weight: 600; letter-spacing: -0.005em; }
+.t-body-m      { font-size: 17px; line-height: 1.5;  font-weight: 500; letter-spacing: -0.005em; }
+.t-body-s      { font-size: 15px; line-height: 1.5;  font-weight: 500; letter-spacing: -0.005em; }
+.t-body-xs     { font-size: 13px; line-height: 1.5;  font-weight: 500; }
+.t-label-xs    { font-size: 13px; line-height: 1.5;  font-weight: 400; }
+.t-label-xs-md { font-size: 13px; line-height: 1.5;  font-weight: 500; }
+
+/* 텍스트 색 헬퍼 */
+.c-strong { color: var(--text-normal-strong); }
+.c-normal { color: var(--text-normal-normal); }
+.c-neutral { color: var(--text-normal-neutral); }
+.c-alt { color: var(--text-normal-alternative); }
+.c-assist { color: var(--text-normal-assistive); }
+.c-primary { color: var(--text-primary-normal); }
+.c-red { color: var(--text-primary-assistive); }
+.c-white { color: var(--static-white); }

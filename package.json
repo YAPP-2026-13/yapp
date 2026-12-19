@@ -1,0 +1,25 @@
+{
+  "name": "solo-exchange",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SOLO EXCHANGE — 크리스마스 대타 거래소 (얍커톤 13조)",
+  "scripts": {
+    "dev": "bun --hot src/backend/index.ts",
+    "start": "NODE_ENV=production bun src/backend/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.171.0",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}
