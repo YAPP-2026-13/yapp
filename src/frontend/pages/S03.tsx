@@ -1,40 +1,26 @@
 // S03 대타 상세 · A02 경매 상세 — Figma 34:292
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionDivider, SectionTitle, SpeechBubble } from "../ds/index.ts";
 import mapArt from "../assets/img/s03-location-map.svg";
 import locationWhite from "../assets/icons/s03-location-white.svg";
 import clock from "../assets/icons/clock-alarm.svg";
 import soloGroup from "../assets/icons/s03-solo-group.svg";
+import { findShift, findShiftDetail } from "../mocks/data.ts";
+import { applyTo } from "../mocks/demo.ts";
 import "./S03.css";
 
-// 가짜 데이터 (Figma 예시 값)
-const SHIFT = {
-  store: "카페 소복 성수점",
-  category: "카페",
-  deadline: "마감까지 3시간",
-  address: "서울 성동구 성수이로 00",
-  distance: "1.2km",
-  base: "75,000원",
-  extra: "+20,000원",
-  total: "95,000원 (예상)",
-  applicants: "4명",
-  remaining: "3시간 12분",
-  auctionEnd: "12/24 22:00",
-  confirmBy: "12/25 08:00",
-  work: [
-    ["근무일", "12월 25일 (금)"],
-    ["시간", "10:00 – 18:00"],
-    ["휴게", "1시간"],
-    ["업무", "음료 제조, 포스 계산"],
-    ["필요한 경력", "카페 6개월 이상"],
-    ["복장과 준비물", "검정 상의, 보건증"],
-    ["유의사항", "오픈 30분 전 도착"],
-  ] as const,
-};
+const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
 export default function S03() {
   const navigate = useNavigate();
-  const apply = () => navigate({ to: "/shifts/$shiftId/apply", params: { shiftId: "r1" } });
+  const { shiftId } = useParams({ strict: false }) as { shiftId?: string };
+  const shift = findShift(shiftId);
+  const detail = findShiftDetail(shiftId);
+
+  const applyAsIs = () => {
+    applyTo(shift.id, detail.extra);
+    navigate({ to: "/deals" });
+  };
 
   return (
     <Screen>
@@ -43,7 +29,7 @@ export default function S03() {
         <div className="s03-map">
           <img src={mapArt} alt="" className="art" />
           <div className="pin">
-            <SpeechBubble label={SHIFT.store} />
+            <SpeechBubble label={shift.store} />
             <span className="marker">
               <img src={locationWhite} width={20} height={20} alt="" />
             </span>
@@ -56,24 +42,24 @@ export default function S03() {
 
         <header className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6, flexWrap: "wrap" }}>
-            <Badge tone="gold">{SHIFT.category}</Badge>
+            <Badge tone="gold">{shift.category}</Badge>
             <Badge tone="green">협상 가능</Badge>
-            <Badge tone="red">{SHIFT.deadline}</Badge>
+            <Badge tone="red">{shift.deadline}</Badge>
             <span className="s03-badge-muted t-label-xs-md">비공개 입찰</span>
           </div>
-          <h2 className="t-heading-xl c-strong">{SHIFT.store}</h2>
+          <h2 className="t-heading-xl c-strong">{shift.store}</h2>
           <div className="ds-meta t-body-s c-alt">
-            <span>{SHIFT.address}</span>
+            <span>{detail.address}</span>
             <Dot />
-            <span>{SHIFT.distance}</span>
+            <span>{shift.distance}</span>
           </div>
         </header>
 
         <section className="s03-pay">
           <p className="t-heading-s c-strong">보상</p>
-          <PayRow label="기본 급여" value={[SHIFT.base, "사장님 확정"]} />
-          <PayRow label="첫 추가 보상" value={[SHIFT.extra, "요청자 지급"]} />
-          <PayRow label="총 보상" value={[SHIFT.total]} highlight />
+          <PayRow label="기본 급여" value={[won(detail.base), "사장님 확정"]} />
+          <PayRow label="첫 추가 보상" value={[`+${won(detail.extra)}`, "요청자 지급"]} />
+          <PayRow label="총 보상" value={[`${won(detail.base + detail.extra)} (예상)`]} highlight />
           <p className="t-body-xs note">마감 전까지 희망 추가 보상을 다시 제안할 수 있어요.</p>
         </section>
 
@@ -86,19 +72,19 @@ export default function S03() {
               <span className="tile">
                 <img src={soloGroup} width={24} height={24} alt="" />
               </span>
-              <p className="t-heading-l c-strong">{SHIFT.applicants}</p>
+              <p className="t-heading-l c-strong">{shift.applicants.replace("지원자 ", "")}</p>
               <p className="t-label-xs-md c-neutral">지원자</p>
             </div>
             <div className="stat">
               <span className="tile">
                 <img src={clock} width={24} height={24} alt="" />
               </span>
-              <p className="t-heading-l c-strong">{SHIFT.remaining}</p>
+              <p className="t-heading-l c-strong">{detail.remaining}</p>
               <p className="t-label-xs-md c-neutral">경매 마감까지</p>
             </div>
           </div>
-          <InfoRow label="경매 마감" value={SHIFT.auctionEnd} />
-          <InfoRow label="근무 확정 기한" value={SHIFT.confirmBy} />
+          <InfoRow label="경매 마감" value={detail.auctionEnd} />
+          <InfoRow label="근무 확정 기한" value={detail.confirmBy} />
           <div className="ds-row" style={{ gap: 6, alignItems: "flex-start" }}>
             <Icon name="lock" size={18} />
             <p className="t-body-xs c-alt">다른 지원자의 제안 금액과 개인정보는 볼 수 없어요.</p>
@@ -109,17 +95,17 @@ export default function S03() {
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="근무 정보" />
-          {SHIFT.work.map(([k, v]) => (
+          {detail.work.map(([k, v]) => (
             <InfoRow key={k} label={k} value={v} />
           ))}
         </section>
       </main>
 
-      <CtaBar hint={`경매 마감까지 ${SHIFT.remaining} 남았어요`}>
-        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
+      <CtaBar hint={`경매 마감까지 ${detail.remaining} 남았어요`}>
+        <Button variant="secondary" onClick={applyAsIs}>
           이 조건으로 지원
         </Button>
-        <Button onClick={apply}>보상 제안하기</Button>
+        <Button onClick={() => navigate({ to: `/shifts/${shift.id}/apply` })}>보상 제안하기</Button>
       </CtaBar>
     </Screen>
   );

@@ -1,86 +1,12 @@
 // S13 내 거래 — Figma 38:675
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, InfoRow, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
-import calendarGreen from "../assets/icons/calendar-green.svg";
 import calendarRed from "../assets/icons/calendar-red.svg";
-import groupIcon from "../assets/icons/group.svg";
-import coinIcon from "../assets/icons/coin.svg";
-import handCoin from "../assets/icons/hand-coin.svg";
-import moneySafe from "../assets/icons/money-safe.svg";
-import clockAlarm from "../assets/icons/clock-alarm.svg";
-import calendarIcon from "../assets/icons/calendar.svg";
-import crossCircle from "../assets/icons/cross-circle.svg";
+import checkCircle from "../assets/icons/check-circle-green.svg";
 import { StatusBadge, StripeBar } from "./_A07Result.tsx";
+import { clearArrival, DEAL_TABS, myDeals, peekArrival, type Deal, type DealTab } from "../mocks/demo.ts";
 import "./S13.css";
-
-const TABS = ["내 대타 요청", "내 지원 내역", "받은 제안", "확정 근무"] as const;
-type TabName = (typeof TABS)[number];
-
-type Deal = {
-  id: string;
-  tab: TabName;
-  store: string;
-  badge: string;
-  cancelled?: boolean;
-  time: string;
-  timeIcon?: string; // 없으면 빨간 달력
-  info?: { icon: string; items: string[] };
-  step: number; // 0~4
-  progressLabel: string;
-  status: { icon: string; strong: string; text?: string };
-  action?: { label: string; to: string };
-};
-
-const DEALS: Deal[] = [
-  {
-    id: "d1",
-    tab: "내 대타 요청",
-    store: "카페 소복 성수점",
-    badge: "합의와 예치",
-    time: "12/25 10:00 – 18:00",
-    info: { icon: groupIcon, items: ["지원자 4명", "승인 2명"] },
-    step: 3,
-    progressLabel: "3/4 단계",
-    status: { icon: moneySafe, strong: "김하린님 선택", text: "조건 합의와 예치가 남았어요" },
-    action: { label: "예치하고 확정하기", to: "/shifts/r1/confirm" },
-  },
-  {
-    id: "d2",
-    tab: "내 지원 내역",
-    store: "파스타공방 건대점 (지원)",
-    badge: "승인 대기",
-    time: "12/25 17:00 – 22:00",
-    timeIcon: calendarGreen,
-    info: { icon: handCoin, items: ["내 제안 +40,000"] },
-    step: 1,
-    progressLabel: "1/4 단계",
-    status: { icon: clockAlarm, strong: "사장님 승인을 기다리고 있어요" },
-  },
-  {
-    id: "d3",
-    tab: "확정 근무",
-    store: "윈터마켓 팝업스토어 (확정 근무)",
-    badge: "확정",
-    time: "12/25 12:00 – 20:00",
-    info: { icon: coinIcon, items: ["총 보상 90,000원"] },
-    step: 4,
-    progressLabel: "4/4 단계",
-    status: { icon: calendarIcon, strong: "근무 시작까지 D-6", text: "1시간 전에 알려드려요" },
-    action: { label: "근무 정보 보기", to: "/result/won" },
-  },
-  {
-    id: "d4",
-    tab: "내 대타 요청",
-    store: "하루오븐 베이커리",
-    badge: "취소됨",
-    cancelled: true,
-    time: "12/25 08:00 – 12:00",
-    step: 0,
-    progressLabel: "취소",
-    status: { icon: crossCircle, strong: "요청자 취소", text: "예치금 환불 완료" },
-  },
-];
 
 const NOTIFICATIONS = [
   { when: "방금", text: "최종 선택됐어요. 조건을 확인해 주세요.", to: "/bids/b1/final" },
@@ -91,18 +17,27 @@ const NOTIFICATIONS = [
 
 export default function S13() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<TabName>("내 대타 요청");
+  const [arrival] = useState(peekArrival); // 방금 하고 온 일의 완료 안내
+  const [tab, setTab] = useState<DealTab>(arrival?.tab ?? "내 대타 요청");
+  useEffect(clearArrival, []);
   // Figma 기본 탭(내 대타 요청)은 모든 거래를 보여준다. 다른 탭은 해당 거래만.
-  const deals = tab === "내 대타 요청" ? DEALS : DEALS.filter((d) => d.tab === tab);
+  const deals = tab === "내 대타 요청" ? myDeals() : myDeals().filter((d) => d.tab === tab);
 
   return (
     <Screen>
       <AppBar title="내 거래" />
       <Body gap={16} className="s13 a07-info96">
-        <ChipGroup scroll options={[...TABS]} value={[tab]} onChange={(v) => setTab(v[0] as TabName)} />
+        <ChipGroup scroll options={[...DEAL_TABS]} value={[tab]} onChange={(v) => setTab(v[0] as DealTab)} />
+
+        {arrival?.tab === tab && (
+          <div className="s13-arrival" role="status">
+            <img src={checkCircle} width={20} height={20} alt="" />
+            <p className="t-body-xs c-strong">{arrival.text}</p>
+          </div>
+        )}
 
         {deals.map((d) => (
-          <DealCard key={d.id} deal={d} onAction={(to) => navigate({ to })} />
+          <DealCard key={d.id} deal={d} onAction={({ to, search }) => navigate({ to, search })} />
         ))}
 
         <SectionDivider />
@@ -125,7 +60,7 @@ export default function S13() {
   );
 }
 
-function DealCard({ deal, onAction }: { deal: Deal; onAction: (to: string) => void }) {
+function DealCard({ deal, onAction }: { deal: Deal; onAction: (action: NonNullable<Deal["action"]>) => void }) {
   const tone = deal.step >= 4 ? "green" : "red";
   return (
     <article className={`ds-card s13-deal${deal.cancelled ? " cancelled" : ""}`}>
@@ -171,7 +106,7 @@ function DealCard({ deal, onAction }: { deal: Deal; onAction: (to: string) => vo
       </div>
 
       {deal.action && (
-        <Button variant="secondary" onClick={() => onAction(deal.action!.to)}>
+        <Button variant="secondary" onClick={() => onAction(deal.action!)}>
           {deal.action.label}
         </Button>
       )}

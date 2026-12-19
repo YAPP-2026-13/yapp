@@ -1,27 +1,31 @@
 // S15 근무 제안 — Figma 38:880
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Input, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import radioOn from "../assets/icons/s15-radio-on.svg";
 import errorFilled from "../assets/icons/s15-error-filled.svg";
+import { offerTo } from "../mocks/demo.ts";
+import { findWorker } from "../mocks/people.ts";
 import "./S15.css";
 
 const BASE = 75000;
-const WANTED = 104000; // 희망 시급 13,000원 × 8시간
 const won = (n: number) => n.toLocaleString("ko-KR");
+
+const hour = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export default function S15() {
   const navigate = useNavigate();
+  const { workerId } = useParams({ strict: false }) as { workerId?: string };
+  const worker = findWorker(workerId);
   const [shift, setShift] = useState<"mine" | "new">("mine");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [extra, setExtra] = useState("");
-  const [sent, setSent] = useState(false);
 
   // 비어 있으면 Figma 예시(+20,000) 기준으로 보여준다
   const extraNum = extra.trim() === "" ? 20000 : Number(extra.replace(/[^0-9]/g, "")) || 0;
   const total = BASE + extraNum;
-  const short = WANTED - total;
+  const short = worker.wanted.total - total;
   const ready = start.trim() !== "" && end.trim() !== "" && /[1-9]/.test(extra);
 
   return (
@@ -29,8 +33,8 @@ export default function S15() {
       <AppBar title="근무 제안" back />
       <Body gap={24}>
         <div className="s15-to">
-          <p className="t-heading-s c-strong">정우진님에게 제안해요</p>
-          <Meta items={["가능 10:00 – 20:00", "희망 시급 13,000원 이상"]} className="t-body-xs c-alt" />
+          <p className="t-heading-s c-strong">{worker.name}님에게 제안해요</p>
+          <Meta items={[`가능 ${hour(worker.range[0])} – ${hour(worker.range[1])}`, worker.wanted.label]} className="t-body-xs c-alt" />
         </div>
 
         <SectionDivider />
@@ -78,7 +82,7 @@ export default function S15() {
             <div className="s15-warning">
               <img src={errorFilled} width={18} height={18} alt="" />
               <p className="t-body-xs c-strong">
-                희망 보상(8시간, {won(WANTED)}원)보다 {won(short)}원 적어요
+                희망 보상({worker.wanted.basis}, {won(worker.wanted.total)}원)보다 {won(short)}원 적어요
               </p>
             </div>
           )}
@@ -89,9 +93,15 @@ export default function S15() {
         <Input label="메시지 (선택)" placeholder="예) 오픈 경험이 있으면 좋아요" />
       </Body>
 
-      <CtaBar hint={sent ? "제안을 보냈어요. 근무자가 수락하면 알려드릴게요" : "근무자가 수락하고 사장님이 승인하면 거래가 확정돼요"}>
-        <Button disabled={!ready || sent} onClick={() => { setSent(true); setTimeout(() => navigate({ to: "/deals" }), 900); }}>
-          {sent ? "제안 완료" : "제안 보내기"}
+      <CtaBar hint="근무자가 수락하고 사장님이 승인하면 거래가 확정돼요">
+        <Button
+          disabled={!ready}
+          onClick={() => {
+            offerTo(worker, { mine: shift === "mine", time: `12/25 ${start.trim()} – ${end.trim()}`, extra: extraNum });
+            navigate({ to: "/deals" });
+          }}
+        >
+          제안 보내기
         </Button>
       </CtaBar>
     </Screen>

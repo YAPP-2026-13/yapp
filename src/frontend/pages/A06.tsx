@@ -1,10 +1,11 @@
 // A06 최종 낙찰 확인 · 근무자 — Figma 55:1008
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, CtaBar, Dot, InfoRow, Screen } from "../ds/index.ts";
+import { AppBar, Button, ConfirmSheet, CtaBar, Dot, InfoRow, Screen } from "../ds/index.ts";
 import heroCheck from "../assets/icons/a06-hero-check.svg";
 import checkDark from "../assets/icons/a06-check-dark.svg";
 import { StepCard, type Step } from "./_A07Result.tsx";
+import { agreeFinal, endApplication } from "../mocks/demo.ts";
 import "./A06.css";
 
 // 가짜 데이터 (Figma 예시 값)
@@ -19,6 +20,7 @@ const STEPS: Step[] = [
 export default function A06() {
   const navigate = useNavigate();
   const [agree, setAgree] = useState(true);
+  const [asking, setAsking] = useState(false);
 
   return (
     <Screen>
@@ -83,13 +85,34 @@ export default function A06() {
       </main>
 
       <CtaBar hint="동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.">
-        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
+        <Button variant="secondary" onClick={() => setAsking(true)}>
           제안 거절
         </Button>
-        <Button className="a06-cta" disabled={!agree} onClick={() => navigate({ to: "/result/won" })}>
+        {/* 요청자가 예치해야 확정되므로 결과 화면이 아니라 내 거래로 간다 */}
+        <Button
+          className="a06-cta"
+          disabled={!agree}
+          onClick={() => {
+            agreeFinal("r1", 28_000);
+            navigate({ to: "/deals" });
+          }}
+        >
           조건에 동의하기
         </Button>
       </CtaBar>
+
+      {asking && (
+        <ConfirmSheet
+          title="최종 제안을 거절할까요?"
+          description="거절하면 이 대타 근무는 확정되지 않아요."
+          confirmLabel="거절하기"
+          onClosed={() => setAsking(false)}
+          onConfirm={() => {
+            endApplication("r1", "reject");
+            navigate({ to: "/deals" });
+          }}
+        />
+      )}
     </Screen>
   );
 }

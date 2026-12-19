@@ -52,6 +52,79 @@ export const SHIFTS: Shift[] = [
   },
 ];
 
+/** 없는 id로 들어오면 Figma 예시(카페 소복)를 보여준다 */
+export const findShift = (id?: string) => SHIFTS.find((s) => s.id === id) ?? SHIFTS[0]!;
+
+/** 대타 상세(S03)·지원(S06)에만 쓰는 값. r1은 Figma 예시, r2·r3은 목록 값에 맞춰 채웠다 */
+export type ShiftDetail = {
+  address: string;
+  remaining: string;
+  auctionEnd: string;
+  confirmBy: string;
+  base: number;
+  extra: number;
+  /** 휴게를 뺀 근무 시간 */
+  workHours: number;
+  work: [label: string, value: string][];
+};
+const DETAILS: Record<string, ShiftDetail> = {
+  r1: {
+    address: "서울 성동구 성수이로 00",
+    remaining: "3시간 12분",
+    auctionEnd: "12/24 22:00",
+    confirmBy: "12/25 08:00",
+    base: 75_000,
+    extra: 20_000,
+    workHours: 7,
+    work: [
+      ["근무일", "12월 25일 (금)"],
+      ["시간", "10:00 – 18:00"],
+      ["휴게", "1시간"],
+      ["업무", "음료 제조, 포스 계산"],
+      ["필요한 경력", "카페 6개월 이상"],
+      ["복장과 준비물", "검정 상의, 보건증"],
+      ["유의사항", "오픈 30분 전 도착"],
+    ],
+  },
+  r2: {
+    address: "서울 광진구 능동로 00",
+    remaining: "5시간 12분",
+    auctionEnd: "12/25 00:00",
+    confirmBy: "12/25 12:00",
+    base: 52_000,
+    extra: 35_000,
+    workHours: 4.5,
+    work: [
+      ["근무일", "12월 25일 (금)"],
+      ["시간", "17:00 – 22:00"],
+      ["휴게", "30분"],
+      ["업무", "주문, 서빙, 테이블 정리"],
+      ["필요한 경력", "음식점 3개월 이상"],
+      ["복장과 준비물", "검정 바지, 보건증"],
+      ["유의사항", "근무 10분 전 도착"],
+    ],
+  },
+  r3: {
+    address: "서울 성동구 연무장길 00",
+    remaining: "12시간 12분",
+    auctionEnd: "12/25 07:00",
+    confirmBy: "12/25 10:00",
+    base: 80_000,
+    extra: 10_000,
+    workHours: 7,
+    work: [
+      ["근무일", "12월 25일 (금)"],
+      ["시간", "12:00 – 20:00"],
+      ["휴게", "1시간"],
+      ["업무", "굿즈 판매, 포스 계산"],
+      ["필요한 경력", "무관"],
+      ["복장과 준비물", "편한 신발"],
+      ["유의사항", "유니폼은 현장에서 지급"],
+    ],
+  },
+};
+export const findShiftDetail = (id?: string) => DETAILS[findShift(id).id]!;
+
 export const MARKET = {
   average: "98,000원",
   change: "12%",

@@ -1,8 +1,9 @@
 // A05 보상 협상 · 근무자 — Figma 55:911
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, CtaBar, Dot, Input, OfferCard, Screen, SectionDivider, SectionTitle, signedWon, type Offer } from "../ds/index.ts";
+import { AppBar, Button, ConfirmSheet, CtaBar, Dot, Input, OfferCard, Screen, SectionDivider, SectionTitle, signedWon, type Offer } from "../ds/index.ts";
 import heroVector from "../assets/icons/a05-hero-vector.svg";
+import { acceptOffer, endApplication } from "../mocks/demo.ts";
 import "./A05.css";
 
 // 가짜 데이터 (Figma 예시 값)
@@ -16,6 +17,10 @@ const INITIAL: Offer[] = [
 ];
 
 const won = (n: number) => n.toLocaleString("ko-KR");
+const ASK = {
+  reject: { title: "보상 제안을 거절할까요?", description: "거절하면 이 대타의 보상 협상이 끝나요.", confirmLabel: "거절하기" },
+  withdraw: { title: "지원을 철회할까요?", description: "철회하면 이 대타의 지원과 보상 협상이 끝나요.", confirmLabel: "철회하기" },
+};
 const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
 export default function A05() {
@@ -23,6 +28,7 @@ export default function A05() {
   const [offers, setOffers] = useState(INITIAL);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
+  const [asking, setAsking] = useState<keyof typeof ASK | null>(null);
 
   const latestOther = [...offers].reverse().find((o) => o.from === "other")!;
   const waitingMe = offers[offers.length - 1]!.from === "me";
@@ -109,7 +115,7 @@ export default function A05() {
         </section>
 
         <div className="a05-withdraw">
-          <Button variant="text" block={false} onClick={() => navigate({ to: "/deals" })}>
+          <Button variant="text" block={false} onClick={() => setAsking("withdraw")}>
             지원 철회하기
           </Button>
           <p className="t-body-xs c-assist">최종 확정 전까지 철회할 수 있어요</p>
@@ -117,16 +123,33 @@ export default function A05() {
       </main>
 
       <CtaBar hint="수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.">
-        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
+        <Button variant="secondary" onClick={() => setAsking("reject")}>
           제안 거절
         </Button>
         <Button variant="secondary" disabled={!amountNum} onClick={counter}>
           다시 제안
         </Button>
-        <Button disabled={waitingMe} onClick={() => navigate({ to: "/deals" })}>
+        <Button
+          disabled={waitingMe}
+          onClick={() => {
+            acceptOffer("r1", accepted);
+            navigate({ to: "/deals" });
+          }}
+        >
           제안 수락
         </Button>
       </CtaBar>
+
+      {asking && (
+        <ConfirmSheet
+          {...ASK[asking]}
+          onClosed={() => setAsking(null)}
+          onConfirm={() => {
+            endApplication("r1", asking);
+            navigate({ to: "/deals" });
+          }}
+        />
+      )}
     </Screen>
   );
 }

@@ -3,15 +3,16 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AppBar, Badge, Body, BottomNav, Icon, Meta, Screen, SectionTitle } from "../ds/index.ts";
 import { CharAvatar, InitialAvatar } from "./_charAvatar.tsx";
+import { confirmedApplicant } from "../mocks/demo.ts";
 import "./C01.css";
 
 type Room = { id: string; avatar: ReactNode; name: string; role: string; deal: string[]; last: string; time: string; unread?: number };
 
-const ROOMS: Room[] = [
+const rooms = (): Room[] => [
   {
     id: "c1",
-    avatar: <CharAvatar character="reindeer" size={44} />,
-    name: "김하린",
+    avatar: <CharAvatar character={confirmedApplicant().character} size={44} />,
+    name: confirmedApplicant().name,
     role: "근무자",
     deal: ["카페 소복 성수점", "12/25 10:00 – 18:00"],
     last: "오픈 30분 전에 도착할게요!",
@@ -30,6 +31,7 @@ const ROOMS: Room[] = [
 ];
 
 export default function C01() {
+  const list = rooms();
   return (
     <Screen>
       <AppBar title="채팅" />
@@ -40,8 +42,8 @@ export default function C01() {
         </div>
 
         <section className="ds-stack">
-          <SectionTitle title={`진행 중인 거래 ${ROOMS.length}`} />
-          {ROOMS.map((r) => (
+          <SectionTitle title={`진행 중인 거래 ${list.length}`} />
+          {list.map((r) => (
             <Link key={r.id} to={`/chat/${r.id}`} className="c01-room">
               {r.avatar}
               <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 3 }}>

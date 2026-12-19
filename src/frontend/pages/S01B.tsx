@@ -2,15 +2,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { AppBar, BottomNav, Button, Chip, Icon, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
-import { CharAvatar, type Character } from "./_charAvatar.tsx";
+import { CharAvatar } from "./_charAvatar.tsx";
+import { WORKERS } from "../mocks/people.ts";
 import "./S01B.css";
-
-const WORKERS: { id: string; name: string; character: Character; meta: string[]; pay: string; note: string }[] = [
-  { id: "w1", name: "정우진", character: "elf", meta: ["10–20시", "성수동 3km", "카페"], pay: "시급 13,000~", note: "30분 내 도착 가능" },
-  { id: "w2", name: "한유나", character: "santa", meta: ["12–18시", "건대 5km", "음식점"], pay: "총 90,000~", note: "대기 가능" },
-  { id: "w3", name: "윤재희", character: "penguin", meta: ["종일", "성수동 1km", "행사"], pay: "시급 12,000~", note: "일반 근무" },
-  { id: "w4", name: "오태민", character: "gingerman", meta: ["17–22시", "화양동 3km", "카페"], pay: "시급 14,000~", note: "15분 내 도착 가능" },
-];
 
 const FILTERS = ["성수동 3km", "12/25 오후", "카페", "긴급 가능"];
 

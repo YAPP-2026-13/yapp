@@ -5,17 +5,21 @@ import { AppBar, Body, Button, ChipGroup, CtaBar, InfoRow, Meta, Screen, Section
 import moneySafeHero from "../assets/icons/money-safe-hero.svg";
 import checkDark from "../assets/icons/check-dark.svg";
 import { StepCard, StripeBar, type Step } from "./_A07Result.tsx";
+import { depositForSelected, selectedApplicant } from "../mocks/demo.ts";
+import { BASE_PAY } from "../mocks/people.ts";
 import "./S12.css";
 
 const STEPS = ["승인", "최종 선택", "합의와 예치", "근무 확정"];
 const CURRENT_STEP = 2; // 0부터. "합의와 예치"
 
-const CONDITIONS: Step[] = [
+const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
+
+const conditions = (name: string, extra: number): Step[] => [
   { label: "사장님 승인", meta: ["12/24 15:10", "사장님의 OK를 받았어요"] },
-  { label: "대타 선택", meta: ["12/24 16:02", "김하린"] },
+  { label: "대타 선택", meta: ["12/24 16:02", name] },
   { label: "근무 시간 확인", meta: ["겹치는 확정 근무 없음"] },
   { label: "지원자 동의", meta: ["12/24 16:20"] },
-  { label: "추가 보상 예치", meta: ["지금 내 차례", "28,000원 예치"], state: "current" },
+  { label: "추가 보상 예치", meta: ["지금 내 차례", `${won(extra)} 예치`], state: "current" },
 ];
 
 const METHODS = ["카드", "계좌이체", "간편결제"];
@@ -28,6 +32,7 @@ const AGREEMENTS = [
 
 export default function S12() {
   const navigate = useNavigate();
+  const { name, extra } = selectedApplicant();
   const [method, setMethod] = useState(["카드"]);
   const [agreed, setAgreed] = useState<Record<string, boolean>>({ terms: true, policy: true, alarm: false });
   const canSubmit = AGREEMENTS.every((a) => !a.required || agreed[a.id]);
@@ -50,22 +55,22 @@ export default function S12() {
           <h2 className="t-heading-l c-strong">추가 보상을 예치하면 대타 근무가 확정돼요</h2>
         </div>
 
-        <StepCard title="근무 확정까지 1단계 남았어요" caption="추가 보상을 예치하면 바로 확정돼요." steps={CONDITIONS} />
+        <StepCard title="근무 확정까지 1단계 남았어요" caption="추가 보상을 예치하면 바로 확정돼요." steps={conditions(name, extra)} />
 
         <section className="ds-card" style={{ gap: 8 }}>
           <p className="t-heading-s c-strong">근무 계약 요약</p>
           <InfoRow label="근무지" value="카페 소복 성수점" />
           <InfoRow label="일시" value="12/25 10:00 – 18:00" />
-          <InfoRow label="근무자" value="김하린" />
+          <InfoRow label="근무자" value={name} />
           <InfoRow label="요청자" value="이지민" />
           <InfoRow label="사장님" value={<Meta items={["카페 소복", "승인 완료"]} className="" />} />
         </section>
 
         <section className="s12-payment">
           <p className="t-heading-s c-strong">보상과 지급 흐름</p>
-          <InfoRow label="기본 급여" value={<Meta items={["75,000원", "사장님 → 근무자"]} className="" />} />
-          <InfoRow label="추가 보상" value={<Meta items={["28,000원", "요청자 → 근무자"]} className="" />} />
-          <InfoRow label="총 보상" value={<span className="total">103,000원</span>} />
+          <InfoRow label="기본 급여" value={<Meta items={[won(BASE_PAY), "사장님 → 근무자"]} className="" />} />
+          <InfoRow label="추가 보상" value={<Meta items={[won(extra), "요청자 → 근무자"]} className="" />} />
+          <InfoRow label="총 보상" value={<span className="total">{won(BASE_PAY + extra)}</span>} />
         </section>
 
         <SectionDivider />
@@ -98,9 +103,15 @@ export default function S12() {
           ))}
         </section>
       </Body>
-      <CtaBar hint="김하린님이 동의했어요. 예치하면 근무가 확정돼요.">
-        <Button disabled={!canSubmit} onClick={() => navigate({ to: "/result/won" })}>
-          28,000원 예치하고 확정하기
+      <CtaBar hint={`${name}님이 동의했어요. 예치하면 근무가 확정돼요.`}>
+        <Button
+          disabled={!canSubmit}
+          onClick={() => {
+            depositForSelected();
+            navigate({ to: "/result/won" });
+          }}
+        >
+          {won(extra)} 예치하고 확정하기
         </Button>
       </CtaBar>
     </Screen>

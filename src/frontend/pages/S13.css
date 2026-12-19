@@ -1,3 +1,4 @@
+.s13-arrival { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: var(--radius-xl); background: var(--surface-green-subtle); }
 .s13 .ds-chips.scroll { margin-right: -16px; padding-right: 16px; }
 .s13-deal.cancelled { opacity: 0.5; }
 

@@ -9,6 +9,8 @@ import linkIcon from "../assets/icons/s09-link.svg";
 import linkButtonIcon from "../assets/icons/s09-link-button.svg";
 import kakaoIcon from "../assets/icons/chat-bubble-filled.svg";
 import smsIcon from "../assets/icons/chat-filled.svg";
+import { approvedIds } from "../mocks/demo.ts";
+import { APPLICANTS } from "../mocks/people.ts";
 import "./S09.css";
 
 const LINK = "solo.exchange/a/8F3K2";
@@ -67,7 +69,7 @@ export default function S09() {
         </section>
 
         <div className="s09-status">
-          <span className="ds-badge t-label-xs-md s09-badge">승인 대기 3명</span>
+          <span className="ds-badge t-label-xs-md s09-badge">승인 대기 {APPLICANTS.length - approvedIds(["a2"]).length}명</span>
           <p className="t-body-xs c-alt">링크는 모집 마감(12/24 22:00)까지 유효해요</p>
         </div>
       </Body>
