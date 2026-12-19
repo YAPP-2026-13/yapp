@@ -3,6 +3,7 @@
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Icon, icons, type IconName } from "./icons.tsx";
+import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -196,6 +197,16 @@ export function Meta({ icon, items, className = "t-body-xs c-neutral" }: { icon?
           <span>{it}</span>
         </Fragment>
       ))}
+    </div>
+  );
+}
+
+/** WF/Speech Bubble — 검정 말풍선 라벨. tail로 꼬리 위치를 고른다. */
+export function SpeechBubble({ label, tail = "center" }: { label: string; tail?: "center" | "left" }) {
+  return (
+    <div className={cx("ds-speech-bubble", tail)}>
+      <span className="label t-label-xs-md">{label}</span>
+      <img src={speechBubbleTail} width={14} height={7} alt="" />
     </div>
   );
 }

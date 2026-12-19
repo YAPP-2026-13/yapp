@@ -1,13 +1,12 @@
 // S08 지원자 상세 · A05 보상 협상 — Figma 36:462
 import { useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, signedWon, type Offer } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, SpeechBubble, signedWon, type Offer } from "../ds/index.ts";
 import { CharacterAvatar, CROPS } from "./S07.tsx";
 import auctionVector from "../assets/icons/s08-auction-vector.svg";
 import addSmall from "../assets/icons/add-small.svg";
 import equalIcon from "../assets/icons/equal.svg";
 import moneyUp from "../assets/icons/money-up.svg";
-import infoIcon from "../assets/icons/s08-info.svg";
 import "./S08.css";
 
 const BASE_PAY = 75000;
@@ -106,7 +105,7 @@ export default function S08() {
           </div>
 
           <div className="s08-summary">
-            <p className="t-label-xs-md">김하린님 제안을 수락하면</p>
+            <SpeechBubble label="김하린님 제안을 수락하면" tail="left" />
             <div className="s08-metrics">
               <div className="metric">
                 <span className="t-label-xs-md">기본 급여</span>
@@ -122,7 +121,7 @@ export default function S08() {
                   <img src={equalIcon} width={18} height={18} alt="합계" />
                 </span>
               </div>
-              <div className="metric">
+              <div className="metric sum">
                 <span className="t-label-xs-md">총 보상</span>
                 <span className="t-body-s v total">{won(BASE_PAY + hope)}원</span>
               </div>
@@ -157,13 +156,6 @@ export default function S08() {
               <Dot />
               <span className="t-label-xs-md c-neutral">총 보상 {won(BASE_PAY + draft)}원</span>
             </div>
-          </div>
-
-          <div className="ds-meta t-body-xs c-alt">
-            <img src={infoIcon} width={18} height={18} alt="" />
-            <span>1,000원 단위</span>
-            <Dot />
-            <span>12/24 22:00까지 유효해요</span>
           </div>
 
           <Input label="제안 사유 (선택)" placeholder="예) 오픈 준비까지 해주시면 좋겠어요." value={reason} onChange={(e) => setReason(e.target.value)} />

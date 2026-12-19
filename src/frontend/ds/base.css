@@ -133,6 +133,10 @@ img { display: block; }
 /* ── Dot / Meta ────────────────────────────────────── */
 .ds-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--fill-primary-normal-interaction-disable); flex: none; }
 .ds-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ds-speech-bubble { display: flex; flex-direction: column; align-items: center; width: fit-content; }
+.ds-speech-bubble.left { align-items: flex-start; }
+.ds-speech-bubble .label { margin-bottom: -1px; padding: 6px 12px; border-radius: var(--radius-lg); background: var(--static-black); color: var(--static-white); white-space: nowrap; }
+.ds-speech-bubble.left img { margin-left: 16px; }
 
 /* ── Section Title ─────────────────────────────────── */
 .ds-section-title { display: flex; align-items: center; width: 100%; }

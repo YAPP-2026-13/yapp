@@ -1,8 +1,7 @@
 // S03 대타 상세 · A02 경매 상세 — Figma 34:292
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionDivider, SectionTitle, SpeechBubble } from "../ds/index.ts";
 import mapArt from "../assets/img/s03-location-map.svg";
-import pinTail from "../assets/icons/s03-pin-tail.svg";
 import locationWhite from "../assets/icons/s03-location-white.svg";
 import soloGroup from "../assets/icons/s03-solo-group.svg";
 import "./S03.css";
@@ -43,10 +42,7 @@ export default function S03() {
         <div className="s03-map">
           <img src={mapArt} alt="" className="art" />
           <div className="pin">
-            <div className="bubble">
-              <span className="label t-label-xs-md">{SHIFT.store}</span>
-              <img src={pinTail} width={14} height={7} alt="" />
-            </div>
+            <SpeechBubble label={SHIFT.store} />
             <span className="marker">
               <img src={locationWhite} width={20} height={20} alt="" />
             </span>

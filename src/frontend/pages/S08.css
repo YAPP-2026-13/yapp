@@ -6,9 +6,10 @@
 .s08-counter-head { display: flex; align-items: center; gap: 8px; }
 .s08-auction { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; }
 .s08-auction img { transform: rotate(-30deg); }
-.s08-summary { display: flex; flex-direction: column; gap: 4px; color: var(--text-normal-neutral); }
+.s08-summary { display: flex; flex-direction: column; gap: 2px; color: var(--text-normal-neutral); }
 .s08-metrics { display: flex; align-items: center; border-radius: var(--radius-lg); background: var(--surface-green-subtle); overflow: hidden; }
 .s08-metrics .metric { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; white-space: nowrap; }
+.s08-metrics .metric.sum { flex: none; min-width: 92px; }
 .s08-metrics .v { color: var(--text-normal-strong); }
 .s08-metrics .v.total { color: var(--accent-green-default); font-weight: 600; }
 .s08-metrics > img { flex: none; }

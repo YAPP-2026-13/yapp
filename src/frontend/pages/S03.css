@@ -5,8 +5,8 @@
 .s03-map { position: relative; height: 160px; border-radius: var(--radius-xl); overflow: hidden; background: var(--accent-green-default); }
 .s03-map .art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .s03-map .pin { position: absolute; left: 50%; top: calc(50% - 16px); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.s03-map .bubble { display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 0 6px #6f717308); }
-.s03-map .bubble .label { margin-bottom: -1px; padding: 6px 12px; border-radius: var(--radius-lg); background: var(--static-black, #030303); color: var(--static-white); font-weight: 600; white-space: nowrap; }
+.s03-map .ds-speech-bubble { filter: drop-shadow(0 0 6px #6f717308); }
+.s03-map .ds-speech-bubble .label { font-weight: 600; }
 .s03-map .marker { width: 36px; height: 36px; border-radius: 18px; border: 3px solid var(--background-normal-normal); background: var(--fill-primary-normal-normal); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px #6f717308; }
 .s03-map .map-btn { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 5px 6px 5px 10px; border: 0; border-radius: var(--radius-lg); background: var(--background-normal-normal); color: var(--text-normal-strong); box-shadow: 0 0 12px #6f717308; cursor: pointer; }
 
