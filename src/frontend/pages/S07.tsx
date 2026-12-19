@@ -56,7 +56,7 @@ export default function S07() {
       <Body>
         <section className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6 }}>
-            <Badge tone="green">경매 진행 중</Badge>
+            <Badge tone="mint">경매 진행 중</Badge>
             <Badge>마감까지 3시간</Badge>
           </div>
           <Meta items={["카페 소복 성수점", "12/25 10:00 – 18:00"]} className="t-heading-m c-strong" />
@@ -125,7 +125,7 @@ function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
           <p className="t-heading-s c-strong">{a.name}</p>
           <Meta items={a.meta} className="t-body-xs c-alt" />
         </div>
-        {a.approved ? <Badge tone="green">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}
+        {a.approved ? <Badge tone="mint">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}
       </Link>
       <div className="s07-offer">
         <span className="t-label-xs-md">희망 추가 보상</span>
@@ -139,7 +139,7 @@ function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
         {a.approved ? (
           <Button onClick={() => navigate({ to: `/shifts/${shiftId}/select` })}>선택하기</Button>
         ) : (
-          <Button variant="secondary" disabled className="s07-disabled">
+          <Button variant="secondary" disabled>
             승인 대기
           </Button>
         )}

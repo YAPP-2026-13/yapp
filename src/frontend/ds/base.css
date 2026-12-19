@@ -71,7 +71,7 @@ img { display: block; }
 }
 .ds-btn:active:not(:disabled) { transform: scale(0.98); }
 .ds-btn.block { width: 100%; }
-.ds-btn.primary { background: var(--fill-primary-normal-normal); color: var(--static-white); }
+.ds-btn.primary { background: var(--accent-lime-default); color: var(--text-normal-normal); }
 .ds-btn.primary:disabled { background: var(--fill-primary-normal-interaction-disable); color: var(--text-normal-assistive); cursor: default; }
 .ds-btn.secondary { background: var(--background-normal-normal); border-color: var(--line-normal-strong); color: var(--text-normal-strong); }
 .ds-btn.secondary:disabled { opacity: 0.4; cursor: default; }
@@ -126,6 +126,7 @@ img { display: block; }
 .ds-badge.outline { border: 1px solid var(--line-normal-strong); color: var(--text-normal-neutral); padding: 2px 7px; }
 .ds-badge.red { background: var(--fill-primary-normal-normal); color: var(--static-white); }
 .ds-badge.green { background: var(--tag-green-background); color: var(--tag-green-text); }
+.ds-badge.mint { background: var(--surface-green-strong); color: var(--tag-green-text); }
 .ds-badge.gold { background: var(--tag-gold-background); color: var(--tag-gold-text); }
 .ds-badge.lime { background: var(--accent-lime-default); color: var(--text-normal-strong); }
 
@@ -152,7 +153,6 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 
 /* ── Pay Box (기본 급여 / 추가 보상 / 총 보상) ───────── */
 .ds-card.ds-shift { border-color: var(--line-normal-normal); }
-.ds-shift .ds-badge.green { background: var(--surface-green-strong); }
 .ds-pay { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--accent-green-neutral); white-space: nowrap; }
 .ds-pay .breakdown { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .ds-pay .line { display: flex; justify-content: space-between; }

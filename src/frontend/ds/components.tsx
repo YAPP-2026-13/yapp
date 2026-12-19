@@ -174,8 +174,8 @@ export function MultiChipGroup({ options, value, onChange }: { options: string[]
   );
 }
 
-/** WF/Badge — Tone=Neutral|Strong|Outline + 태그 색(red, green, gold, lime) */
-export type BadgeTone = "neutral" | "strong" | "outline" | "red" | "green" | "gold" | "lime";
+/** WF/Badge — Tone=Neutral|Strong|Outline + 태그 색(red, green, mint, gold, lime) */
+export type BadgeTone = "neutral" | "strong" | "outline" | "red" | "green" | "mint" | "gold" | "lime";
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: BadgeTone }) {
   return <span className={cx("ds-badge t-label-xs-md", tone)}>{children}</span>;
 }
@@ -325,7 +325,7 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
     <>
       <div className="ds-row" style={{ gap: 6 }}>
         <Badge>{shift.category}</Badge>
-        {shift.negotiable && <Badge tone="green">협상 가능</Badge>}
+        {shift.negotiable && <Badge tone="mint">협상 가능</Badge>}
         <span style={{ flex: 1 }} />
         <Icon name="christmas-clock" size={18} />
         <span className="t-label-xs-md c-primary">{shift.deadline}</span>
