@@ -25,9 +25,9 @@
 .s06-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--static-white); border: 2px solid var(--fill-primary-normal-normal); }
 .s06-slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--static-white); border: 2px solid var(--fill-primary-normal-normal); }
 
-/* 보상 계산 (초록 박스) */
-.s06-breakdown { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
+/* 보상 계산 (연한 초록 박스) */
+.s06-breakdown { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--surface-green-subtle, #eaf8f4); }
 .s06-row { display: flex; gap: 12px; align-items: flex-start; }
-.s06-row .k { width: 96px; flex: none; color: var(--accent-green-neutral); }
-.s06-row .v { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--static-white); }
-.s06-row .v.hl { color: var(--accent-lime-default); }
+.s06-row .k { width: 96px; flex: none; color: var(--text-normal-neutral); }
+.s06-row .v { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--text-normal-strong); }
+.s06-row .v.hl { color: var(--accent-green-default); }
