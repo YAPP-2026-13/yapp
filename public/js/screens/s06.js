@@ -139,6 +139,6 @@ export default function render(root, params) {
       notify(next, request.requesterId, prior ? `새로운 보상이 제안됐어요. (${request.shop})` : `새로운 대타 지원자가 있어요. (${request.shop})`);
     });
     toast(previous ? '새로운 지원 조건을 보냈어요.' : '지원이 완료됐어요. 요청자에게 알림을 보냈어요.');
-    nav('s13', { tab: 'applied' });
+    nav('a05w', { id: request.id });
   };
 }
