@@ -1,6 +1,6 @@
 // S16 프로필 이미지 꾸미기 (바텀시트) — Figma 146:2820
 import { useState } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Button, Icon, Screen } from "../ds/index.ts";
 import characterSheet from "../assets/img/avatar-characters.png";
 import checkWhite from "../assets/icons/s16-check-white.svg";
@@ -19,10 +19,10 @@ const CHARACTERS: Character[] = [
 const DEFAULT = "santa";
 
 export default function S16() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [selected, setSelected] = useState("rudolph");
   const current = CHARACTERS.find((c) => c.key === selected)!;
-  const close = () => router.history.back();
+  const close = () => navigate({ to: "/my" });
 
   return (
     <Screen>

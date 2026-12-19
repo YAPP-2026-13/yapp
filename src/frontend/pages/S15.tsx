@@ -1,5 +1,6 @@
 // S15 근무 제안 — Figma 38:880
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Input, Meta, Screen } from "../ds/index.ts";
 import radioOn from "../assets/icons/s15-radio-on.svg";
 import errorFilled from "../assets/icons/s15-error-filled.svg";
@@ -10,6 +11,7 @@ const WANTED = 104000; // 희망 시급 13,000원 × 8시간
 const won = (n: number) => n.toLocaleString("ko-KR");
 
 export default function S15() {
+  const navigate = useNavigate();
   const [shift, setShift] = useState<"mine" | "new">("mine");
   const [extra, setExtra] = useState("");
   const [sent, setSent] = useState(false);
@@ -81,7 +83,7 @@ export default function S15() {
       </Body>
 
       <CtaBar hint={sent ? "제안을 보냈어요. 근무자가 수락하면 알려드릴게요" : "근무자가 수락하고 사장님이 승인하면 거래가 확정돼요"}>
-        <Button disabled={sent} onClick={() => setSent(true)}>
+        <Button disabled={sent} onClick={() => { setSent(true); setTimeout(() => navigate({ to: "/deals" }), 900); }}>
           {sent ? "제안 완료" : "제안 보내기"}
         </Button>
       </CtaBar>

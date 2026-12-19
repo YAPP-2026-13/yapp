@@ -1,6 +1,6 @@
 // S01 홈 · 대타 찾기 — Figma 34:40
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Card, Chip, Dot, Fab, Icon, Screen, SectionTitle, Segmented, ShiftCard } from "../ds/index.ts";
 import { MARKET, SHIFTS } from "../mocks/data.ts";
 import "./S01.css";
@@ -11,7 +11,7 @@ export default function S01() {
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand action={<Icon name="alarm" alt="알림" />} />
+      <AppBar title="SOLO EXCHANGE" brand action={<Link to="/notifications" aria-label="알림" style={{ display: "flex" }}><Icon name="alarm" alt="알림" /></Link>} />
       <main className="ds-body">
         <Segmented
           options={["대타 찾기", "근무자 찾기"]}
@@ -45,7 +45,7 @@ export default function S01() {
           </div>
         </Card>
 
-        <SectionTitle title="곧 마감되는 대타" action="전체보기" />
+        <SectionTitle title="곧 마감되는 대타" action="전체보기" onAction={() => navigate({ to: "/shifts" })} />
         {SHIFTS.map((s) => (
           <ShiftCard key={s.id} shift={s} to={`/shifts/${s.id}`} />
         ))}
@@ -56,7 +56,7 @@ export default function S01() {
   );
 }
 
-function MarketCard() {
+export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
   return (
     <Card gap={14}>
       <div className="ds-row" style={{ gap: 12 }}>
@@ -121,10 +121,12 @@ function MarketCard() {
           <Icon name="clock" size={18} />
           1시간 단위 갱신
         </div>
-        <div className="ds-row t-label-xs-md c-strong" style={{ gap: 2, fontWeight: 600 }}>
-          시세 자세히
-          <Icon name="chevron-right-strong" size={18} />
-        </div>
+        {!hideMore && (
+          <Link to="/market" className="ds-row t-label-xs-md c-strong" style={{ gap: 2, fontWeight: 600 }}>
+            시세 자세히
+            <Icon name="chevron-right-strong" size={18} />
+          </Link>
+        )}
       </div>
     </Card>
   );

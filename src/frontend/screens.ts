@@ -8,6 +8,9 @@ export const SCREENS: ScreenMeta[] = [
   { id: "L03", name: "회원가입 · 역할 선택", path: "/signup/role", figma: "138:2839", group: "로그인·회원가입" },
 
   { id: "S01", name: "홈 · 대타 찾기", path: "/", figma: "34:40", group: "① 대타 요청자" },
+  { id: "N01", name: "알림", path: "/notifications", figma: "214:3160", group: "① 대타 요청자" },
+  { id: "M01", name: "시세 상세", path: "/market", figma: "214:3207", group: "① 대타 요청자" },
+  { id: "S01L", name: "대타 전체 목록", path: "/shifts", figma: "214:3348", group: "① 대타 요청자" },
   { id: "S02", name: "필터", path: "/filter", figma: "34:206", group: "① 대타 요청자" },
   { id: "S04", name: "대타 등록 · 경매 조건 설정", path: "/shifts/new", figma: "35:254", group: "① 대타 요청자" },
   { id: "S07", name: "지원자 목록", path: "/shifts/$shiftId/applicants", figma: "36:379", group: "① 대타 요청자" },

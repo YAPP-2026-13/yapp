@@ -29,7 +29,7 @@ export default function L03() {
       </main>
       <CtaBar>
         {/* API 연결 전: 요청자는 ① 홈(S01), 근무자는 ② 근무자 쪽(S05 가능 시간 등록)으로 */}
-        <Button disabled={!role} onClick={() => navigate({ to: role === "worker" ? "/availability" : "/" })}>
+        <Button disabled={!role} onClick={() => navigate({ to: role === "worker" ? "/my/resume/new" : "/" })}>
           가입 완료
         </Button>
       </CtaBar>

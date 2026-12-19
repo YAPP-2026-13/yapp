@@ -86,7 +86,7 @@ export default function A06() {
       </main>
 
       <CtaBar hint="동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.">
-        <Button variant="secondary" onClick={() => navigate({ to: "/" })}>
+        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
           제안 거절
         </Button>
         <Button className="a06-cta" disabled={!agree} onClick={() => navigate({ to: "/result/won" })}>
