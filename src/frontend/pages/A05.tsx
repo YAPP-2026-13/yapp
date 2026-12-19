@@ -88,18 +88,18 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
           </span>
           <h2 className="t-heading-l c-strong">
             {v.deal?.status === "pending"
-              ? "최종 선택됐어요!"
+              ? "최종 선택됐어요"
               : v.agreed !== null
                 ? `+${won(v.agreed)}원에 합의했어요.`
                 : othersPending
-                  ? "새로운 보상 제안이 도착했어요."
+                  ? "새 보상 제안이 왔어요."
                   : "보상 제안을 보냈어요."}
           </h2>
           <p className="t-body-s c-alt">
             {v.deal?.status === "pending"
               ? "조건을 확인하고 동의하면 근무가 확정돼요."
               : othersPending
-                ? `대타 요청자가 다시 제안을 보냈어요. 경매 마감(${v.auctionEnd}) 전까지 응답할 수 있어요.`
+                ? `대타 요청자가 금액을 다시 제안했어요. 경매 마감(${v.auctionEnd}) 전까지 답할 수 있어요.`
                 : `경매 마감(${v.auctionEnd}) 전까지 다시 제안할 수 있어요.`}
           </p>
         </section>
@@ -131,7 +131,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
           {offers.map((o, i) => (
             <OfferCard key={i} offer={o} />
           ))}
-          <p className="t-body-xs c-alt">양측 모두 볼 수 있고, 다른 지원자의 제안은 공개되지 않아요.</p>
+          <p className="t-body-xs c-alt">협상 내역은 양쪽 모두 볼 수 있어요.<br />다른 지원자의 제안은 보이지 않아요.</p>
         </section>
 
         <section className="a05-accept">
@@ -139,7 +139,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
           <Row label="기본 급여" value={[`${won(BASE)}원`, "사장님 지급"]} />
           <Row label="추가 보상" value={[`+${won(accepted)}원`, "요청자 지급"]} />
           <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />
-          <Row label="시간당 환산" value={[`약 ${won(Math.round(total / WORK_HOURS / 100) * 100)}원 (휴게 제외 ${WORK_HOURS}시간)`]} />
+          <Row label="시급" value={[`약 ${won(Math.round(total / WORK_HOURS / 100) * 100)}원 (휴게 제외 ${WORK_HOURS}시간)`]} />
         </section>
 
         <SectionDivider />
@@ -166,9 +166,9 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
 
         <div className="a05-withdraw">
           <Button variant="text" block={false} disabled={!v.active && !isMock()} onClick={() => setAsking("withdraw")}>
-            지원 철회하기
+            지원 취소하기
           </Button>
-          <p className="t-body-xs c-assist">최종 확정 전까지 철회할 수 있어요</p>
+          <p className="t-body-xs c-assist">최종 확정 전까지 취소할 수 있어요</p>
         </div>
       </main>
 
@@ -177,24 +177,24 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
           <Button onClick={() => navigate({ to: `/bids/${v.bidId}/final` })}>최종 조건 확인하기</Button>
         </CtaBar>
       ) : (
-        <CtaBar hint={act.error ?? "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요."}>
+        <CtaBar hint={act.error ?? "수락하고 사장님 승인과 최종 선택을 마치면 근무가 확정돼요."}>
           <Button variant="secondary" disabled={act.pending || (!isMock() && !othersPending)} onClick={() => setAsking("reject")}>
-            제안 거절
+            거절하기
           </Button>
           <Button variant="secondary" disabled={!amountNum || act.pending || (!isMock() && (!v.active || (last.from === "me" && last.status === "pending")))} onClick={() => act.run("counter")}>
-            다시 제안
+            다시 제안하기
           </Button>
           <Button disabled={waitingMe || act.pending} onClick={() => act.run("accept")}>
-            제안 수락
+            수락하기
           </Button>
         </CtaBar>
       )}
 
       {asking && (
         <ConfirmSheet
-          title={asking === "reject" ? "제안을 거절할까요?" : "지원을 철회할까요?"}
-          description={asking === "reject" ? "거절한 제안은 다시 수락할 수 없어요." : "철회하면 주고받은 보상 제안도 함께 끝나요."}
-          confirmLabel={asking === "reject" ? "거절하기" : "철회하기"}
+          title={asking === "reject" ? "제안을 거절할까요?" : "지원을 취소할까요?"}
+          description={asking === "reject" ? "거절한 제안은 다시 수락할 수 없어요." : "취소하면 주고받은 보상 제안도 함께 끝나요."}
+          confirmLabel={asking === "reject" ? "거절하기" : "지원 취소하기"}
           onConfirm={() => {
             setAsking(null);
             void act.run(asking);

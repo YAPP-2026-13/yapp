@@ -15,7 +15,7 @@ export type Query<T> = {
 
 const isPromise = <T,>(v: Loadable<T>): v is Promise<T> => typeof (v as Promise<T>)?.then === "function";
 
-const toApiError = (e: unknown) => (e instanceof ApiError ? e : new ApiError(0, "UNKNOWN", e instanceof Error ? e.message : "문제가 생겼어요."));
+const toApiError = (e: unknown) => (e instanceof ApiError ? e : new ApiError(0, "UNKNOWN", e instanceof Error ? e.message : "문제가 생겼어요. 다시 시도해 주세요."));
 
 export function useQuery<T>(load: () => Loadable<T>, deps: DependencyList, opts: { enabled?: boolean } = {}): Query<T> {
   const enabled = opts.enabled ?? true;

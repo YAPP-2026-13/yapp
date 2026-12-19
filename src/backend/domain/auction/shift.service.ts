@@ -38,7 +38,7 @@ export function assertMinWage(basePay: number, startTime: string, endTime: strin
   const minBase = Math.ceil(MIN_WAGE * hours);
   if (basePay < minBase) {
     throw badRequest(
-      `기본 급여가 최저임금(시급 ${MIN_WAGE.toLocaleString("ko-KR")}원 × ${hours}시간 = ${minBase.toLocaleString("ko-KR")}원)보다 적어요.`,
+      `기본 급여가 최저임금(시급 ${MIN_WAGE.toLocaleString("ko-KR")}원 × ${hours}시간 = ${minBase.toLocaleString("ko-KR")}원)보다 적어요. 기본 급여를 올려 주세요.`,
       "BELOW_MIN_WAGE",
     );
   }
@@ -70,7 +70,7 @@ export class ShiftService {
 
   get(id: string): Shift {
     const shift = this.repo.findById(id);
-    if (!shift) throw notFound("대타 공고를 찾을 수 없어요.", "SHIFT_NOT_FOUND");
+    if (!shift) throw notFound("대타를 찾을 수 없어요.", "SHIFT_NOT_FOUND");
     return shift;
   }
 
@@ -167,7 +167,7 @@ export class ShiftService {
   }
 
   assertBiddingOpen(shift: Shift): void {
-    if (!this.isBiddingOpen(shift)) throw conflict("경매가 마감돼서 새 지원과 보상 변경을 할 수 없어요.", "BIDDING_CLOSED");
+    if (!this.isBiddingOpen(shift)) throw conflict("경매가 마감돼서 새 지원과 보상 변경을 받지 않아요.", "BIDDING_CLOSED");
   }
 
   assertOpen(shift: Shift): void {

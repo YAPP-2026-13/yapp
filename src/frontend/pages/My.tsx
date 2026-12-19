@@ -55,8 +55,8 @@ export default function My() {
               <img src={editPencil} width={18} height={18} alt="" />
             </span>
           </Link>
-          <p className="t-heading-l c-strong">{me.name}님</p>
-          <p className="t-body-s c-alt">{role === "worker" ? "등록한 이력서와 근무 가능 시간을 확인하세요." : "내가 올린 대타와 지원자를 확인하세요."}</p>
+          <p className="t-heading-l c-strong">{me.name} 님</p>
+          <p className="t-body-s c-alt">{role === "worker" ? "등록한 이력서와 근무 가능 시간을 볼 수 있어요." : "내가 올린 대타와 지원자를 볼 수 있어요."}</p>
         </section>
 
         <div className="ds-stack" style={{ gap: 6 }}>
@@ -95,7 +95,7 @@ function WorkerCards() {
           <p className="t-heading-l c-strong" style={{ flex: 1 }}>
             내 이력서
           </p>
-          {r && <span className="my-status t-body-xs">등록 완료</span>}
+          {r && <span className="my-status t-body-xs">등록했어요</span>}
         </div>
         {q.error ? (
           <ErrorBox message={q.error.message} onRetry={q.reload} />
@@ -124,9 +124,9 @@ function WorkerCards() {
 
       <section className="my-card" style={{ gap: 8 }}>
         <p className="t-heading-s c-normal">근무 가능 시간</p>
-        <p className="t-body-s c-alt">일할 수 있는 시간과 희망 근무 조건을 등록하세요.</p>
+        <p className="t-body-s c-alt">일할 수 있는 시간과 원하는 조건을 등록해 주세요.</p>
         <Link to="/availability" className="my-outline-btn t-heading-s">
-          근무 가능 시간 등록
+          가능 시간 등록하기
         </Link>
       </section>
     </>
@@ -158,7 +158,7 @@ function RequesterCards() {
         ))
       )}
       <Link to="/shifts/new" className="my-outline-btn t-heading-s">
-        대타 등록하기
+        대타 구하기
       </Link>
     </section>
   );

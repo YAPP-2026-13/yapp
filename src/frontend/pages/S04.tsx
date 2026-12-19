@@ -85,7 +85,7 @@ export default function S04() {
         setPlaces(found);
         if (!found.length) setSearchError("검색 결과가 없어요. 도로명이나 역 이름으로 찾아 보세요.");
       } catch (e) {
-        setSearchError(e instanceof Error ? e.message : "주소 검색에 실패했어요.");
+        setSearchError(e instanceof Error ? e.message : "주소를 찾지 못했어요. 다시 검색해 주세요.");
       } finally {
         setSearching(false);
       }
@@ -136,7 +136,7 @@ export default function S04() {
 
   return (
     <Screen>
-      <AppBar title="대타 등록" back />
+      <AppBar title="대타 구하기" back />
       <Body gap={24}>
         <div className="s04-intro">
           <span className="s04-snowman">
@@ -144,7 +144,7 @@ export default function S04() {
           </span>
           <div className="ds-stack" style={{ gap: 4 }}>
             <p className="t-heading-l c-strong">크리스마스에 대신 일해 줄 사람을 찾아요</p>
-            <p className="t-body-s c-alt">근무 조건을 등록하면 대타 지원을 받을 수 있어요.</p>
+            <p className="t-body-s c-alt">근무 조건을 올리면 지원을 받을 수 있어요.</p>
           </div>
         </div>
 
@@ -209,22 +209,22 @@ export default function S04() {
         <section className="s04-auction">
           <div className="ds-stack" style={{ gap: 4 }}>
             <h2 className="t-heading-m c-strong">추가 보상을 얼마로 정할까요?</h2>
-            <p className="t-body-xs c-alt">추가 보상은 내가 부담하고, 지원자가 다시 제안할 수 있어요.</p>
+            <p className="t-body-xs c-alt">추가 보상은 내가 내요. 지원자가 금액을 다시 제안할 수 있어요.</p>
           </div>
           <Input label="기본 급여 (사장님 지급)" placeholder="75,000" suffix="원" inputMode="numeric" value={f.basePay} onChange={money(setVal("basePay"))} />
-          <p className="t-body-xs c-alt">사장님과 협의되지 않은 급여는 확정 정보로 표시되지 않아요.</p>
+          <p className="t-body-xs c-alt">사장님과 정한 급여만 확정 정보로 보여요.</p>
           <Input label="추가 보상 (내가 지급, 필수)" placeholder="20,000" suffix="원" inputMode="numeric" value={f.extraPay} onChange={money(setVal("extraPay"))} />
           <Input label="최대 추가 보상 (선택)" placeholder="35,000" suffix="원" inputMode="numeric" value={f.maxExtra} onChange={money(setVal("maxExtra"))} />
           <div className="s04-hint">
             <Icon name="lock" size={18} />
-            <p className="t-body-xs c-alt">지원자에게는 공개되지 않아요.</p>
+            <p className="t-body-xs c-alt">지원자에게는 보이지 않아요.</p>
           </div>
           <ToggleRow label="보상 협상 가능" description="지원자가 금액을 다시 제안할 수 있어요" on={negotiable} onChange={setNegotiable} />
           <Input label="경매 마감 시간" placeholder="12월 24일 (목) 22:00" type={M ? undefined : "datetime-local"} value={f.auctionDeadline} onChange={set("auctionDeadline")} />
-          <p className="t-body-xs c-alt">마감 후엔 지원·보상 변경이 멈추고, 받은 제안에서 골라요.</p>
+          <p className="t-body-xs c-alt">마감하면 새 지원과 보상 변경을 받지 않아요.<br />받은 제안 중에서는 계속 고를 수 있어요.</p>
           <Input label="근무 확정 기한" placeholder="12월 25일 (금) 08:00" type={M ? undefined : "datetime-local"} value={f.confirmBy} onChange={set("confirmBy")} />
           <p className="t-body-xs c-alt">이때까지 승인과 최종 확정이 안 되면 거래가 만료돼요.</p>
-          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
+          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양쪽 동의가 끝나면 마감 전에 경매를 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
         </section>
 
         <SectionDivider />
@@ -233,7 +233,7 @@ export default function S04() {
       </Body>
       <CtaBar hint={submit.error ?? undefined}>
         <Button disabled={!ready || submit.pending} onClick={() => submit.run()}>
-          {submit.pending ? "등록 중…" : "대타 경매 등록하기"}
+          {submit.pending ? "등록 중…" : "대타 경매 시작하기"}
         </Button>
       </CtaBar>
     </Screen>

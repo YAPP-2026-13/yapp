@@ -35,7 +35,7 @@ export default function C02() {
     setDraft("");
     setSendError(null);
     room.send(text).catch((e: Error) => {
-      setSendError(e.message || "메시지를 보내지 못했어요.");
+      setSendError(e.message || "메시지를 보내지 못했어요. 다시 보내 주세요.");
       setDraft(text);
     });
   };
@@ -67,7 +67,7 @@ export default function C02() {
         <div className="ds-row" style={{ gap: 6, alignItems: "flex-start" }}>
           <Icon name="lock" size={18} />
           <p className="t-label-xs-md c-alt" style={{ flex: 1 }}>
-            보상과 근무 시간은 채팅으로 바꿀 수 없어요. 변경은 거래 상세에서 다시 합의하고 사장님 승인을 받아요. 연락처, 계좌 같은 개인정보는 공유하지 마세요.
+            보상과 근무 시간은 채팅으로 바꿀 수 없어요. 바꾸려면 거래 상세에서 다시 합의하고 사장님 승인을 받아 주세요. 연락처나 계좌 같은 개인정보는 보내지 않는 게 안전해요.
           </p>
         </div>
       </div>

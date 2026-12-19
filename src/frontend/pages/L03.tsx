@@ -9,8 +9,8 @@ import { SIGNUP_DRAFT_KEY } from "./L02.tsx";
 
 type Role = "requester" | "worker";
 const ROLES: { role: Role; emoji: string; title: string; description: string }[] = [
-  { role: "requester", emoji: "🙋", title: "대타 요청자", description: "대타를 구하는 사람이에요. 내 근무를 대신해줄 사람을 찾아요." },
-  { role: "worker", emoji: "🎅", title: "대타 근무자", description: "대타로 일하는 사람이에요. 남는 시간에 일하고 사례금을 받아요." },
+  { role: "requester", emoji: "🙋", title: "대타 요청자", description: "대타를 구하는 사람이에요. 내 근무를 대신해 줄 사람을 찾아요." },
+  { role: "worker", emoji: "🎅", title: "대타 근무자", description: "대타로 일하는 사람이에요. 남는 시간에 일하고 보상을 받아요." },
 ];
 
 export default function L03() {
@@ -54,7 +54,7 @@ export default function L03() {
       </main>
       <CtaBar hint={submit.error ?? undefined}>
         <Button disabled={!role || submit.pending} onClick={() => role && submit.run(role)}>
-          {submit.pending ? "가입 중…" : "가입 완료"}
+          {submit.pending ? "가입 중…" : "가입하고 시작하기"}
         </Button>
       </CtaBar>
     </Screen>

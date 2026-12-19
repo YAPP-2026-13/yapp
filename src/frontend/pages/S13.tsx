@@ -29,10 +29,10 @@ const ROLE_TABS: Record<"requester" | "worker", TabName[]> = {
   worker: ["내 지원 내역", "받은 제안", "확정 근무"],
 };
 const EMPTY: Record<TabName, string> = {
-  "내 대타 요청": "대타를 등록하면 진행 상황이 여기에 보여요.",
+  "내 대타 요청": "대타를 구하면 진행 상황이 여기에 보여요.",
   "내 지원 내역": "대타에 지원하면 여기에 보여요.",
   "받은 제안": "받은 근무 제안이 없어요.",
-  "보낸 제안": "근무자에게 보낸 제안이 없어요. 근무 가능 인력에서 제안해 보세요.",
+  "보낸 제안": "아직 보낸 제안이 없어요. 홈에서 일할 수 있는 사람에게 제안해 보세요.",
   "확정 근무": "확정된 근무가 없어요.",
 };
 
@@ -156,12 +156,12 @@ function DealCard({ deal, onAction, onOffer, busy }: { deal: Deal; onAction: (to
 
       {onOffer && deal.offerAction === "cancel" ? (
         <Button variant="secondary" disabled={busy} onClick={() => onOffer("cancel")}>
-          제안 취소
+          제안 취소하기
         </Button>
       ) : onOffer ? (
         <div className="ds-row" style={{ gap: 8 }}>
           <Button variant="secondary" disabled={busy} onClick={() => onOffer("reject")}>
-            거절
+            거절하기
           </Button>
           <Button disabled={busy} onClick={() => onOffer("accept")}>
             수락하기

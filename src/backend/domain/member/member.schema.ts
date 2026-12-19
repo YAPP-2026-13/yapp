@@ -6,11 +6,11 @@ export type Role = "requester" | "worker";
 export const CHARACTERS = ["santa", "snowman", "reindeer", "elf", "gingerman", "penguin"] as const;
 
 // ── 회원 ──
-const zPhone = z.string().trim().regex(/^0\d{1,2}-?\d{3,4}-?\d{4}$/, "전화번호 형식이 아니에요");
+const zPhone = z.string().trim().regex(/^0\d{1,2}-?\d{3,4}-?\d{4}$/, "전화번호를 010-0000-0000 형식으로 입력해 주세요");
 
 export const signupSchema = z.object({
-  loginId: z.string().trim().min(3, "아이디는 3자 이상이어야 해요").max(30).regex(/^[a-zA-Z0-9_.-]+$/, "아이디는 영문·숫자·_.- 만 쓸 수 있어요"),
-  password: z.string().min(6, "비밀번호는 6자 이상이어야 해요").max(100),
+  loginId: z.string().trim().min(3, "아이디는 3자 이상으로 정해 주세요").max(30).regex(/^[a-zA-Z0-9_.-]+$/, "아이디는 영문·숫자·_.- 만 쓸 수 있어요"),
+  password: z.string().min(6, "비밀번호는 6자 이상으로 정해 주세요").max(100),
   name: z.string().trim().min(1, "이름을 입력해 주세요").max(30),
   age: z.number().int().min(14).max(100),
   birthDate: z.string().transform((s) => s.replaceAll(".", "-")).pipe(zDate),

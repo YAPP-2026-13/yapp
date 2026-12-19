@@ -43,7 +43,7 @@ export class BidAppService {
       out.notify({
         userId: shift.requesterId,
         kind: "bid.created",
-        text: `${shift.storeName}에 새로운 대타 지원자가 있어요.`,
+        text: `${shift.storeName}에 새 지원자가 있어요.`,
         link: `/shifts/${shift.id}/applicants`,
         refId: bid.id,
       });
@@ -83,7 +83,7 @@ export class BidAppService {
   counter(user: AuthUser, bidId: string, input: CounterOfferInput): BidDetailView {
     return this.negotiate(user, bidId, (bid, shift, side, out) => {
       const next = this.bids.counter(bid, shift, side, input);
-      this.notifyOther(out, bid, shift, side, "offer.countered", `${shift.storeName} 대타에 새로운 보상 제안(${won(input.amount)})이 도착했어요.`);
+      this.notifyOther(out, bid, shift, side, "offer.countered", `${shift.storeName} 대타에 새 보상 제안(${won(input.amount)})이 왔어요.`);
       out.emit(topics.shift(shift.id), "offer.countered", { shiftId: shift.id, bidId: bid.id, from: side });
       return next;
     });
@@ -100,7 +100,7 @@ export class BidAppService {
   reject(user: AuthUser, bidId: string): BidDetailView {
     return this.negotiate(user, bidId, (bid, shift, side, out) => {
       const next = this.bids.reject(bid, side);
-      this.notifyOther(out, bid, shift, side, "offer.rejected", `${shift.storeName} 대타 보상 제안이 거절됐어요. 다시 제안할 수 있어요.`);
+      this.notifyOther(out, bid, shift, side, "offer.rejected", `상대가 ${shift.storeName} 대타 보상 제안을 거절했어요. 다시 제안할 수 있어요.`);
       return next;
     });
   }
@@ -111,10 +111,10 @@ export class BidAppService {
     const { bid, shift } = this.tx(() => {
       const bid = this.bids.get(bidId);
       const shift = this.shifts.get(bid.shiftId);
-      if (this.bids.sideOf(bid, shift, user.id) !== "worker") throw forbidden("근무자 본인만 철회할 수 있어요.", "NOT_BID_OWNER");
+      if (this.bids.sideOf(bid, shift, user.id) !== "worker") throw forbidden("지원한 본인만 취소할 수 있어요.", "NOT_BID_OWNER");
       if (this.deals.isBidLocked(bidId)) throw conflict("최종 선택된 지원이에요. 거래 화면에서 거절해 주세요.", "BID_SELECTED");
       const next = this.bids.withdraw(bid);
-      out.notify({ userId: shift.requesterId, kind: "bid.withdrawn", text: `${shift.storeName} 지원자 한 명이 지원을 철회했어요.`, link: `/shifts/${shift.id}/applicants`, refId: bid.id });
+      out.notify({ userId: shift.requesterId, kind: "bid.withdrawn", text: `${shift.storeName} 지원자 한 명이 지원을 취소했어요.`, link: `/shifts/${shift.id}/applicants`, refId: bid.id });
       return { bid: next, shift: this.shifts.get(bid.shiftId) };
     });
     out.emit(topics.shift(shift.id), "bid.withdrawn", { shiftId: shift.id, applicantCount: shift.applicantCount });
@@ -148,7 +148,7 @@ export class BidAppService {
   }
 
   private mustOwn(user: AuthUser, shift: Shift): void {
-    if (shift.requesterId !== user.id) throw forbidden("내 대타 공고가 아니에요.", "NOT_SHIFT_OWNER");
+    if (shift.requesterId !== user.id) throw forbidden("내가 올린 대타에서만 할 수 있어요.", "NOT_SHIFT_OWNER");
   }
 
   private detail(bid: Bid, shift: Shift): BidDetailView {

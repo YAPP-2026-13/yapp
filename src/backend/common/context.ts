@@ -28,6 +28,6 @@ export function currentUser(c: Context<AppEnv>): AuthUser {
 
 export function assertRole(user: AuthUser, ...roles: Role[]): void {
   if (!roles.includes(user.role)) {
-    throw forbidden(roles.includes("requester") ? "대타 요청자만 할 수 있어요." : "대타 근무자만 할 수 있어요.", "ROLE_FORBIDDEN");
+    throw forbidden(roles.includes("requester") ? "대타를 구하는 사람만 할 수 있어요. 마이에서 역할을 바꿔 주세요." : "대타로 일하는 사람만 할 수 있어요. 마이에서 역할을 바꿔 주세요.", "ROLE_FORBIDDEN");
   }
 }

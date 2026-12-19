@@ -76,7 +76,7 @@ export default function S07() {
           </div>
           <div className="s07-caption">
             <img src={infoIcon} width={18} height={18} alt="" />
-            <p className="t-body-xs c-neutral">사장님이 승인한 지원자 중에서 최종 선택할 수 있어요</p>
+            <p className="t-body-xs c-neutral">사장님이 승인한 지원자 중에서 고를 수 있어요</p>
           </div>
         </section>
 
@@ -85,16 +85,16 @@ export default function S07() {
         </div>
 
         <div className="ds-stack" style={{ gap: 12 }}>
-          {v.applicants.length === 0 && <Empty title="아직 지원자가 없어요" description="새 지원이 오면 바로 여기에 보여요." />}
+          {v.applicants.length === 0 && <Empty title="아직 지원자가 없어요" description="새 지원이 오면 여기에 보여요." />}
           {v.applicants.map((a) => (
             <ApplicantCard key={a.id} a={a} shiftId={shiftId} />
           ))}
         </div>
 
-        <p className="t-body-xs c-alt">제안 금액은 나에게만 보이고, 자동으로 확정되지 않아요.</p>
+        <p className="t-body-xs c-alt">제안 금액은 나에게만 보여요.<br />지원자끼리는 서로의 제안과 개인정보를 볼 수 없어요.<br />가장 낮은 금액을 자동으로 고르지 않아요.</p>
       </Body>
-      <CtaBar hint="사장님이 승인한 지원자 중에서 최종 선택할 수 있어요">
-        <Button onClick={() => navigate({ to: `/shifts/${shiftId}/share` })}>사장님께 승인 요청하기</Button>
+      <CtaBar hint="사장님이 승인한 지원자 중에서 고를 수 있어요">
+        <Button onClick={() => navigate({ to: `/shifts/${shiftId}/share` })}>사장님에게 승인 요청하기</Button>
       </CtaBar>
     </Screen>
   );
@@ -133,7 +133,7 @@ function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
       <Meta items={a.notes} className="t-body-xs c-neutral" />
       <div className="s07-actions">
         <Button variant="secondary" onClick={() => navigate({ to: detail })}>
-          보상 협상
+          협상하기
         </Button>
         {a.approved ? (
           <Button onClick={() => navigate({ to: `/shifts/${shiftId}/select` })}>선택하기</Button>

@@ -188,7 +188,7 @@ export const decisionsSchema = z
     approve: z.array(z.string()).default([]),
     reject: z.array(z.string()).default([]),
   })
-  .refine((v) => v.approve.length + v.reject.length > 0, { message: "승인 또는 거절할 지원자를 골라 주세요" })
+  .refine((v) => v.approve.length + v.reject.length > 0, { message: "승인하거나 거절할 지원자를 골라 주세요" })
   .refine((v) => !v.approve.some((id) => v.reject.includes(id)), { message: "같은 지원자를 승인과 거절에 함께 넣을 수 없어요" });
 export type DecisionsInput = z.infer<typeof decisionsSchema>;
 
@@ -251,7 +251,7 @@ export const createOfferSchema = z
     message: z.string().trim().max(300).nullish(),
   })
   .refine((v) => v.shiftId || (v.storeName && v.date && v.basePay !== undefined), {
-    message: "내 대타 공고를 고르거나 사업장·날짜·기본 급여를 적어 주세요",
+    message: "내 대타를 고르거나 사업장, 날짜, 기본 급여를 적어 주세요",
   });
 export type CreateOfferInput = z.infer<typeof createOfferSchema>;
 

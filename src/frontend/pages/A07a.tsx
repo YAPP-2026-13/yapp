@@ -32,7 +32,7 @@ export default function A07a() {
       hero={heroGift}
       badge="근무 확정"
       badgeTone="strong"
-      title="크리스마스 휴일을 확보했어요!"
+      title="크리스마스 휴일이 생겼어요"
       subtitle={
         <p>
           크리스마스 근무가 확정됐어요.
@@ -45,7 +45,7 @@ export default function A07a() {
           <Button onClick={() => navigate({ to: "/deals" })}>내 거래 보기</Button>
           {d.chatRoomId && (
             <Button variant="secondary" onClick={() => navigate({ to: `/chat/${d.chatRoomId}` })}>
-              {d.partner}님과 채팅하기
+              {d.partner} 님과 채팅하기
             </Button>
           )}
         </>
@@ -71,7 +71,7 @@ export default function A07a() {
             <>
               {won(d.extra)}원
               <br />
-              예치 완료, 근무 후 지급
+              예치했어요, 근무를 마치면 지급해요
             </>
           }
         />
@@ -80,7 +80,7 @@ export default function A07a() {
 
       <StepCard title="확정 단계를 모두 마쳤어요" steps={CONDITIONS} />
 
-      <p className="t-body-xs c-alt">이 경매의 다른 지원과 겹치는 시간의 제안은 자동으로 종료됐어요.</p>
+      <p className="t-body-xs c-alt">시간이 겹치는 다른 제안은 자동으로 마감됐어요.</p>
     </A07Result>
   );
 }

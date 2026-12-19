@@ -31,7 +31,7 @@ export class DealAppService {
     const out = this.events.batch();
     const deal = this.tx(() => {
       const shift = this.shifts.get(shiftId);
-      if (shift.requesterId !== user.id) throw forbidden("내 대타 공고가 아니에요.", "NOT_SHIFT_OWNER");
+      if (shift.requesterId !== user.id) throw forbidden("내가 올린 대타에서만 할 수 있어요.", "NOT_SHIFT_OWNER");
       this.shifts.assertOpen(shift);
       const bid = this.bids.get(input.bidId);
       const extra = this.bids.settleForSelection(bid, shift);
@@ -70,7 +70,7 @@ export class DealAppService {
         out.notify({
           userId: side === "requester" ? deal.workerId : deal.requesterId,
           kind: "deal.agreed",
-          text: `${deal.storeName} 거래 조건에 상대가 동의했어요. 확정만 남았어요.`,
+          text: `상대가 ${deal.storeName} 거래 조건에 동의했어요. 이제 내 차례예요.`,
           link: side === "requester" ? `/bids/${deal.bidId}/final` : `/shifts/${deal.shiftId}/confirm`,
           refId: deal.id,
         });
@@ -94,7 +94,7 @@ export class DealAppService {
       out.notify({
         userId: side === "worker" ? deal.requesterId : deal.workerId,
         kind: "deal.canceled",
-        text: side === "worker" ? `${deal.storeName} 최종 선택을 근무자가 거절했어요. 다른 지원자를 골라 주세요.` : `${deal.storeName} 최종 선택이 취소됐어요.`,
+        text: side === "worker" ? `${deal.storeName} 최종 선택을 근무자가 거절했어요. 다른 지원자를 골라 주세요.` : `요청자가 ${deal.storeName} 최종 선택을 취소했어요.`,
         link: side === "worker" && deal.shiftId ? `/shifts/${deal.shiftId}/select` : null,
         refId: deal.id,
       });
@@ -117,7 +117,7 @@ export class DealAppService {
       out.emit(topics.shift(deal.shiftId), "deal.confirmed", { shiftId: deal.shiftId, dealId: deal.id });
     }
     for (const userId of [deal.requesterId, deal.workerId]) {
-      out.notify({ userId, kind: "deal.won", text: `${deal.storeName} 대타 거래가 확정됐어요! 채팅을 시작해 보세요.`, link: `/chat/${room.id}`, refId: deal.id });
+      out.notify({ userId, kind: "deal.won", text: `${deal.storeName} 대타 거래가 확정됐어요. 채팅으로 인사해 보세요.`, link: `/chat/${room.id}`, refId: deal.id });
     }
     out.emit(topics.market, "stats.updated", null);
   }

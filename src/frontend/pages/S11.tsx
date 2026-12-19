@@ -47,12 +47,12 @@ function Select({ v }: { v: SelectView }) {
             <img src={checkCircle} width={20} height={20} alt="" />
             <p className="t-heading-s c-strong">사장님이 {APPROVED.length}명을 승인했어요</p>
           </div>
-          <p className="t-body-xs c-alt">승인된 지원자 중 한 명을 선택해 주세요.</p>
+          <p className="t-body-xs c-alt">승인된 지원자 중 한 명을 골라 주세요.</p>
         </div>
 
         <section className="ds-stack" role="radiogroup" aria-label="승인된 지원자">
           <SectionTitle title="승인된 지원자" />
-          {APPROVED.length === 0 && <Empty title="아직 승인된 지원자가 없어요" description="사장님께 승인 링크를 보내 주세요." />}
+          {APPROVED.length === 0 && <Empty title="아직 승인된 지원자가 없어요" description="사장님에게 승인 링크를 보내 주세요." />}
           {APPROVED.map((p) => (
             <PersonRow key={p.id} person={p} status="승인 완료" selected={p.id === selectedId} onSelect={() => setSelectedId(p.id)} />
           ))}
@@ -63,7 +63,7 @@ function Select({ v }: { v: SelectView }) {
         <section className="ds-stack s11-dim">
           <SectionTitle title={`승인되지 않은 지원자 ${NOT_APPROVED.length}명`} />
           {NOT_APPROVED.map((p) => (
-            <PersonRow key={p.id} person={p} status="미승인" />
+            <PersonRow key={p.id} person={p} status="승인 안 됨" />
           ))}
         </section>
 
@@ -81,7 +81,7 @@ function Select({ v }: { v: SelectView }) {
             {selected.name} 님에게 확정 요청하기
           </Button>
         ) : (
-          <Button onClick={() => navigate({ to: `/shifts/${v.shiftId}/share` })}>사장님께 승인 요청하기</Button>
+          <Button onClick={() => navigate({ to: `/shifts/${v.shiftId}/share` })}>사장님에게 승인 요청하기</Button>
         )}
       </CtaBar>
     </Screen>

@@ -5,6 +5,7 @@
 - 디자인(Figma): [얍커톤 / Wireframe](https://www.figma.com/design/UEDru8o1rfZg4CkqDewfcj/%EC%96%8D%EC%BB%A4%ED%86%A4?node-id=30-5406)
 - 기획 문서: [docs/PRD.md](docs/PRD.md) 외 `docs/` (이전 프로토타입 브랜치 `feat/solo-exchange`에서 가져옴)
 - 공개 주소: https://yapp.daeheekim.dev
+- UX 라이팅 규칙(토스 보이스톤): [docs/UX_WRITING.md](docs/UX_WRITING.md)
 
 ## 팀
 

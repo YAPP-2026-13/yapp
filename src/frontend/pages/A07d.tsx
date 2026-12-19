@@ -30,15 +30,15 @@ export default function A07d() {
     >
       <ResultCard title="내 제안">
         <InfoRow label="마지막 제안" value={r.lastOffer} />
-        <InfoRow label="상태" value="제안 종료" />
-        <p className="t-body-xs c-alt">다른 지원자의 정보와 제안 금액은 공개되지 않아요.</p>
+        <InfoRow label="상태" value="제안이 끝났어요" />
+        <p className="t-body-xs c-alt">다른 지원자의 정보와 제안 금액은 볼 수 없어요.</p>
       </ResultCard>
 
       <section className="a07-hint">
         <p className="t-heading-s c-strong">먼저 제안받아 보세요</p>
         <p className="t-body-xs c-alt">가능 시간을 등록하면 먼저 근무를 제안받을 수 있어요.</p>
         <Button variant="secondary" onClick={() => navigate({ to: "/availability" })}>
-          근무 가능 시간 등록
+          가능 시간 등록하기
         </Button>
       </section>
     </A07Result>

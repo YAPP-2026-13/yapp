@@ -51,7 +51,7 @@ export default function C01() {
         </section>
 
         <p className="t-body-xs c-assist" style={{ textAlign: "center" }}>
-          새 거래가 확정되면 상대방과의 채팅방이 자동으로 열려요.
+          거래가 확정되면 상대와 채팅방이 자동으로 열려요.
         </p>
       </Body>
       <BottomNav active="chat" />

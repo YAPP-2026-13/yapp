@@ -29,7 +29,7 @@ export default function A06() {
       <Screen>
         <AppBar title="최종 확인" back />
         <Body>
-          <Empty title="아직 최종 선택되지 않았어요" description="요청자가 나를 선택하면 알림으로 알려드려요." action={<Button onClick={() => navigate({ to: `/bids/${bidId}/negotiate` })}>협상 내역 보기</Button>} />
+          <Empty title="아직 최종 선택되지 않았어요" description="요청자가 나를 선택하면 알려드릴게요." action={<Button onClick={() => navigate({ to: `/bids/${bidId}/negotiate` })}>협상 내역 보기</Button>} />
         </Body>
       </Screen>
     );
@@ -45,9 +45,9 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
   const steps: Step[] = [
     { label: "사장님 승인", meta: [d.approvedAt] },
     { label: "대타 선택", meta: [d.selectedAt] },
-    { label: "근무 시간 확인", meta: ["겹치는 확정 근무 없음"] },
-    { label: "나의 최종 동의", meta: agreed ? [d.workerAgreedAt ?? "방금"] : ["지금 내 차례", `${d.confirmBy}까지`], state: agreed ? "done" : "current" },
-    { label: "추가 보상 예치", meta: [d.requesterAgreedAt ?? (agreed ? "요청자 차례" : "동의 후 요청자가 진행")], state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
+    { label: "근무 시간 확인", meta: ["겹치는 근무가 없어요"] },
+    { label: "내 최종 동의", meta: agreed ? [d.workerAgreedAt ?? "방금"] : ["내 차례예요", `${d.confirmBy}까지`], state: agreed ? "done" : "current" },
+    { label: "추가 보상 예치", meta: [d.requesterAgreedAt ?? (agreed ? "요청자 차례예요" : "동의하면 요청자가 진행해요")], state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
   ];
   const left = steps.filter((s) => (s.state ?? "done") !== "done").length;
   const hourly = Math.round(d.total / d.workHours / 100) * 100;
@@ -107,21 +107,21 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
           <Row label="추가 보상">
             +{won(d.extra)}원
             <br />
-            예치 후 근무 완료 시 지급
+            근무를 마치면 받아요
           </Row>
           <Row label="예상 총 보상" highlight>
             {won(d.total)}원
           </Row>
-          <Row label="시간당 환산">
+          <Row label="시급">
             약 {won(hourly)}원 (휴게 제외 {+d.workHours.toFixed(1)}시간)
           </Row>
         </section>
 
         <StepCard
           title={left ? `근무 확정까지 ${left}단계 남았어요` : "근무가 확정됐어요"}
-          caption={!left ? undefined : agreed ? "요청자가 추가 보상을 예치하면 확정돼요." : d.requesterAgreedAt ? "내가 동의하면 바로 확정돼요." : "내가 동의하면 요청자가 추가 보상을 예치해요."}
+          caption={!left ? undefined : agreed ? "요청자가 추가 보상을 예치하면 확정돼요." : d.requesterAgreedAt ? "내가 동의하면 바로 확정돼요." : "이제 내 동의만 남았어요."}
           steps={steps}
-          note="확정 후에는 어느 한쪽도 조건을 일방적으로 바꿀 수 없어요."
+          note="확정한 뒤에는 한쪽이 혼자 조건을 바꿀 수 없어요."
         />
 
         <label className="a06-agree">
@@ -137,16 +137,16 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
           (d.status === "confirmed"
             ? "근무가 확정됐어요."
             : d.status === "canceled" || d.status === "expired"
-              ? "이 거래는 종료됐어요."
+              ? "이 거래는 끝났어요."
               : agreed
-                ? `동의했어요. ${d.requester}님이 예치하면 근무가 확정돼요.`
+                ? `동의했어요. ${d.requester} 님이 예치하면 근무가 확정돼요.`
                 : d.requesterAgreedAt
-                  ? `${d.requester}님이 예치를 마쳤어요. 동의하면 바로 확정돼요.`
-                  : "동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.")
+                  ? `${d.requester} 님이 예치를 마쳤어요. 동의하면 바로 확정돼요.`
+                  : "동의하면 시간이 겹치는 다른 제안은 자동으로 마감돼요.")
         }
       >
         <Button variant="secondary" disabled={act.pending || d.status !== "pending"} onClick={() => setAsking(true)}>
-          제안 거절
+          거절하기
         </Button>
         {d.status === "confirmed" ? (
           <Button className="a06-cta" onClick={() => navigate({ to: `/result/won?deal=${d.dealId}` })}>
@@ -154,7 +154,7 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
           </Button>
         ) : (
           <Button className="a06-cta" disabled={!agree || agreed || act.pending || d.status !== "pending"} onClick={() => act.run("agree")}>
-            {agreed ? "예치 기다리는 중" : "조건에 동의하기"}
+            {agreed ? "예치를 기다려요" : "조건에 동의하기"}
           </Button>
         )}
       </CtaBar>

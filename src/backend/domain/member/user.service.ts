@@ -21,7 +21,7 @@ export class UserService {
   }
 
   register(input: Omit<SignupInput, "password">, passwordHash: string): User {
-    if (this.users.findByLoginId(input.loginId)) throw conflict("이미 쓰고 있는 아이디예요.", "LOGIN_ID_TAKEN");
+    if (this.users.findByLoginId(input.loginId)) throw conflict("이미 쓰고 있는 아이디예요. 다른 아이디를 입력해 주세요.", "LOGIN_ID_TAKEN");
     const user: UserRecord = {
       id: newId("usr"),
       loginId: input.loginId,
@@ -42,7 +42,7 @@ export class UserService {
   async verifyCredentials(loginId: string, password: string): Promise<User> {
     const user = this.users.findByLoginId(loginId);
     const ok = user ? await Bun.password.verify(password, user.passwordHash) : false;
-    if (!user || !ok) throw unauthorized("아이디 또는 비밀번호가 맞지 않아요.", "INVALID_CREDENTIALS");
+    if (!user || !ok) throw unauthorized("아이디나 비밀번호가 맞지 않아요. 다시 확인해 주세요.", "INVALID_CREDENTIALS");
     return toUser(user);
   }
 

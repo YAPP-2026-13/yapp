@@ -91,7 +91,7 @@ export default function RS2() {
           이력서 수정하기
         </Link>
         <button type="button" className="rs-remove t-body-xs" style={{ alignSelf: "center" }} disabled={remove.pending} onClick={() => void remove.run()}>
-          {remove.pending ? "삭제 중…" : "이력서 삭제"}
+          {remove.pending ? "삭제 중…" : "이력서 삭제하기"}
         </button>
         {remove.error && <p className="t-body-xs c-alt" style={{ textAlign: "center" }}>{remove.error}</p>}
       </main>

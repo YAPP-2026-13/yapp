@@ -38,7 +38,7 @@ export default function S16() {
 
   return (
     <BottomSheet
-      label="나의 크리스마스 캐릭터를 골라보세요"
+      label="내 크리스마스 캐릭터를 골라 보세요"
       className="s16-sheet"
       backdrop={<My />}
       onClosed={() => navigate({ to: "/my" })}
@@ -46,17 +46,17 @@ export default function S16() {
         <>
           <div className="handle" />
           <h2 className="t-heading-xl c-strong">
-            나의 크리스마스 캐릭터를 골라보세요
+            내 크리스마스 캐릭터를 골라 보세요
           </h2>
         </>
       )}
       footer={(close) => (
         <>
           <Button variant="secondary" block={false} onClick={() => setSelected(DEFAULT)}>
-            기본 이미지로 변경
+            기본 이미지로 바꾸기
           </Button>
           <Button disabled={save.pending} onClick={() => void save.run(close)}>
-            {save.pending ? "저장 중…" : "저장"}
+            {save.pending ? "저장 중…" : "저장하기"}
           </Button>
         </>
       )}

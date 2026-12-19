@@ -25,7 +25,7 @@ export class OfferService {
 
   /** shift를 주면 그 공고 조건을 기본값으로 쓴다 */
   create(requesterId: string, input: CreateOfferInput, shift: Shift | null): Offer {
-    if (shift && shift.status !== "open") throw conflict("진행 중인 내 대타 공고만 제안에 쓸 수 있어요.", "SHIFT_NOT_OPEN");
+    if (shift && shift.status !== "open") throw conflict("모집 중인 내 대타만 제안에 쓸 수 있어요.", "SHIFT_NOT_OPEN");
     const storeName = shift?.storeName ?? input.storeName!;
     const date = shift?.date ?? input.date!;
     const basePay = input.basePay ?? shift?.basePay ?? 0;
@@ -71,7 +71,7 @@ export class OfferService {
   private decide(offer: Offer, userId: string, as: "requester" | "worker", status: OfferStatus): Offer {
     const owner = as === "worker" ? offer.workerId : offer.requesterId;
     if (owner !== userId) throw forbidden(as === "worker" ? "제안받은 근무자만 할 수 있어요." : "제안한 요청자만 할 수 있어요.");
-    if (offer.status !== "pending") throw conflict("이미 처리된 제안이에요.", "OFFER_NOT_PENDING");
+    if (offer.status !== "pending") throw conflict("이미 답한 제안이에요.", "OFFER_NOT_PENDING");
     this.repo.setStatus(offer.id, status, iso(this.now()));
     return this.get(offer.id);
   }

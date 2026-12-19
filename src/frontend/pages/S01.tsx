@@ -48,12 +48,12 @@ export default function S01() {
         ) : !shifts.data ? (
           <Loading />
         ) : shifts.data.length === 0 ? (
-          <Empty title="지금 열린 대타가 없어요" description="대타를 등록하면 여기에 보여요." />
+          <Empty title="지금 열린 대타가 없어요" description="새 대타가 올라오면 여기에 보여요." />
         ) : (
           shifts.data.map((s) => <ShiftCard key={s.id} shift={withDistance(s, here)} to={`/shifts/${s.id}`} />)
         )}
       </main>
-      <Fab to="/shifts/new" label="대타 등록" />
+      <Fab to="/shifts/new" label="대타 구하기" />
       <BottomNav active="home" />
     </Screen>
   );
@@ -78,7 +78,7 @@ export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
             <p className="t-heading-s c-strong">크리스마스 대타 시세</p>
             <Badge tone="green">실시간</Badge>
           </div>
-          <Meta items={[`진행 중 경매 ${MARKET.open}`, "1시간마다 갱신"]} />
+          <Meta items={[`진행 중 경매 ${MARKET.open}`, "1시간마다 업데이트"]} />
         </div>
       </div>
 

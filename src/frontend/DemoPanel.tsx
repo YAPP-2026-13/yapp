@@ -46,7 +46,7 @@ export function DemoPanel() {
                   try {
                     await login(p.loginId, DEMO_PASSWORD);
                   } catch (e) {
-                    setError(e instanceof Error ? e.message : "로그인하지 못했어요.");
+                    setError(e instanceof Error ? e.message : "로그인하지 못했어요. 다시 눌러 주세요.");
                     return;
                   }
                 }

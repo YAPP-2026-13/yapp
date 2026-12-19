@@ -5,8 +5,8 @@ export type ShareView = { shiftId: string; link: string; url: string; applicantC
 
 export const SHARE_VIEW: ShareView = {
   shiftId: "r1",
-  link: "solo.exchange/a/8F3K2",
-  url: "https://solo.exchange/a/8F3K2",
+  link: "yapp.daeheekim.dev/approve/own-r1",
+  url: "https://yapp.daeheekim.dev/approve/own-r1",
   applicantCount: 4,
   pendingCount: 3,
   validUntil: "12/24 22:00",

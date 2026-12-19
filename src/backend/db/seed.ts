@@ -209,11 +209,11 @@ export async function seed(db: Database, now: Date = new Date()): Promise<void> 
 
     // ── 알림 (S13) ──
     const noti = db.query("INSERT INTO notifications (user_id, kind, text, link, ref_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)");
-    noti.run("u1", "bid.created", "카페 소복 성수점에 새로운 대타 지원자가 있어요.", "/shifts/r1/applicants", "b3", at(-2));
-    noti.run("u1", "offer.countered", "카페 소복 성수점 대타에 새로운 보상 제안(28,000원)이 도착했어요.", "/applicants/b1", "b1", at(-3));
-    noti.run("w5", "offer.received", "윤하늘님이 하루오븐 베이커리 근무를 제안했어요.", "/deals", "o2", at(-0.5));
-    noti.run("w5", "offer.countered", "카페 소복 성수점 대타에 새로운 보상 제안(25,000원)이 도착했어요.", "/bids/b1/negotiate", "b1", at(-3.5));
-    noti.run("w5", "deal.won", "카페 소복 성수점 대타 거래가 확정됐어요! 채팅을 시작해 보세요.", "/chat/c1", "d1", at(-2));
+    noti.run("u1", "bid.created", "카페 소복 성수점에 새 지원자가 있어요.", "/shifts/r1/applicants", "b3", at(-2));
+    noti.run("u1", "offer.countered", "카페 소복 성수점 대타에 새 보상 제안(28,000원)이 왔어요.", "/applicants/b1", "b1", at(-3));
+    noti.run("w5", "offer.received", "윤하늘 님이 하루오븐 베이커리 근무를 제안했어요.", "/deals", "o2", at(-0.5));
+    noti.run("w5", "offer.countered", "카페 소복 성수점 대타에 새 보상 제안(25,000원)이 왔어요.", "/bids/b1/negotiate", "b1", at(-3.5));
+    noti.run("w5", "deal.won", "카페 소복 성수점 대타 거래가 확정됐어요. 채팅으로 인사해 보세요.", "/chat/c1", "d1", at(-2));
 
     // ── M01 시세 표 (분야·지역별, 지난 24시간 대비) + 승인 시각 ──
     db.run("UPDATE bids SET approved_at = updated_at WHERE owner_approval = 'approved'");

@@ -32,7 +32,7 @@ export function ConfirmSheet({ title, description, confirmLabel, onConfirm, onCl
         </div>
         <div className="ds-sheet-footer">
           <Button variant="secondary" autoFocus onClick={close}>
-            돌아가기
+            닫기
           </Button>
           <Button onClick={onConfirm}>{confirmLabel}</Button>
         </div>

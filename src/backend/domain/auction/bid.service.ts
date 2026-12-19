@@ -62,13 +62,13 @@ export class BidService {
 
   /** S06 지원. 공고 추가 보상 그대로면 바로 합의, 다르면 협상이 시작된다. */
   apply(shift: Shift, workerId: string, input: ApplyInput): Bid {
-    if (shift.requesterId === workerId) throw forbidden("내 공고에는 지원할 수 없어요.");
+    if (shift.requesterId === workerId) throw forbidden("내가 올린 대타에는 지원할 수 없어요.");
     const amount = input.amount ?? shift.extraPay;
     if (!shift.negotiable && amount !== shift.extraPay) {
-      throw conflict("보상 협상이 안 되는 공고예요. 제시된 추가 보상으로만 지원할 수 있어요.", "NOT_NEGOTIABLE");
+      throw conflict("보상 협상을 받지 않는 대타예요. 정해진 추가 보상으로 지원해 주세요.", "NOT_NEGOTIABLE");
     }
     const prev = this.repo.findByShiftAndWorker(shift.id, workerId);
-    if (prev && prev.status !== "withdrawn") throw conflict("이미 지원한 공고예요.", "ALREADY_APPLIED");
+    if (prev && prev.status !== "withdrawn") throw conflict("이미 지원한 대타예요.", "ALREADY_APPLIED");
     if (prev) this.repo.delete(prev.id); // 철회했던 지원은 지우고 새로 낸다
 
     const at = iso(this.now());
@@ -82,8 +82,8 @@ export class BidService {
   /** 다시 제안. 상대 제안이 대기 중이면 그 제안을 밀어내고 새 제안을 건다. */
   counter(bid: Bid, shift: Shift, side: Side, input: CounterOfferInput): Bid {
     this.assertActive(bid);
-    if (!shift.negotiable) throw conflict("보상 협상이 안 되는 공고예요.", "NOT_NEGOTIABLE");
-    if (bid.pendingOffer?.fromRole === side) throw conflict("상대의 응답을 기다리고 있어요.", "NOT_YOUR_TURN");
+    if (!shift.negotiable) throw conflict("보상 협상을 받지 않는 대타예요.", "NOT_NEGOTIABLE");
+    if (bid.pendingOffer?.fromRole === side) throw conflict("상대가 답할 때까지 기다려 주세요.", "NOT_YOUR_TURN");
     if (side === "requester") this.assertWithinMax(shift, input.amount);
     const at = iso(this.now());
     if (bid.pendingOffer) this.repo.setOfferStatus(bid.pendingOffer.id, "superseded");
@@ -137,9 +137,9 @@ export class BidService {
    * 근무자 제안이 대기 중이면 선택 = 수락으로 본다. 확정할 추가 보상을 돌려준다.
    */
   settleForSelection(bid: Bid, shift: Shift): number {
-    if (bid.shiftId !== shift.id) throw notFound("이 공고의 지원자가 아니에요.", "BID_NOT_FOUND");
+    if (bid.shiftId !== shift.id) throw notFound("이 대타의 지원자가 아니에요.", "BID_NOT_FOUND");
     this.assertActive(bid);
-    if (bid.ownerApproval !== "approved") throw conflict("사장님이 승인한 지원자만 선택할 수 있어요.", "NOT_APPROVED");
+    if (bid.ownerApproval !== "approved") throw conflict("사장님이 승인한 지원자만 고를 수 있어요.", "NOT_APPROVED");
     let extra = bid.agreedAmount;
     if (bid.pendingOffer?.fromRole === "requester") throw conflict("근무자가 보상 제안에 아직 답하지 않았어요.", "WAITING_WORKER");
     if (bid.pendingOffer?.fromRole === "worker") {
@@ -148,7 +148,7 @@ export class BidService {
       this.repo.setOfferStatus(bid.pendingOffer.id, "accepted");
       this.repo.setNegotiation(bid.id, extra, extra, iso(this.now()));
     }
-    if (extra === null) throw conflict("추가 보상 합의가 아직 안 됐어요.", "NOT_AGREED");
+    if (extra === null) throw conflict("추가 보상을 먼저 합의해 주세요.", "NOT_AGREED");
     this.assertWithinMax(shift, extra);
     return extra;
   }
@@ -177,7 +177,7 @@ export class BidService {
 
   private pendingFrom(bid: Bid, from: Side) {
     const pending = bid.pendingOffer;
-    if (!pending || pending.fromRole !== from) throw conflict("응답할 상대 제안이 없어요.", "NO_PENDING_OFFER");
+    if (!pending || pending.fromRole !== from) throw conflict("답할 제안이 없어요.", "NO_PENDING_OFFER");
     return pending;
   }
 }

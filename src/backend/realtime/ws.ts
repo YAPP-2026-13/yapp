@@ -66,7 +66,7 @@ export function createWsHandler(realtime: RealtimeAppService, chat: ChatAppServi
           return send(ws, { type: "unsubscribed", topic: parsed.topic });
         case "chat.send": {
           const user = ws.data.user;
-          if (!user) return send(ws, { type: "error", code: "UNAUTHORIZED", message: "로그인이 필요해요." });
+          if (!user) return send(ws, { type: "error", code: "UNAUTHORIZED", message: "로그인하면 이용할 수 있어요." });
           try {
             const message = chat.send(user, parsed.roomId, { body: parsed.body });
             return send(ws, { type: "chat.sent", roomId: parsed.roomId, messageId: message.id });

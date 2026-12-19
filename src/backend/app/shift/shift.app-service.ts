@@ -75,7 +75,7 @@ export class ShiftAppService {
       this.deals.cancelPendingForShift(id);
       this.approvals.revokeAll(id);
       for (const workerId of this.shifts.bidderIds(id)) {
-        out.notify({ userId: workerId, kind: "shift.closed", text: `${s.storeName} 대타 요청이 취소됐어요.`, refId: id });
+        out.notify({ userId: workerId, kind: "shift.closed", text: `요청자가 ${s.storeName} 대타 요청을 취소했어요.`, refId: id });
       }
       return s;
     });
@@ -87,7 +87,7 @@ export class ShiftAppService {
 
   private mustOwn(user: AuthUser, id: string): Shift {
     const shift = this.shifts.get(id);
-    if (shift.requesterId !== user.id) throw forbidden("내 대타 공고가 아니에요.", "NOT_SHIFT_OWNER");
+    if (shift.requesterId !== user.id) throw forbidden("내가 올린 대타에서만 할 수 있어요.", "NOT_SHIFT_OWNER");
     return shift;
   }
 

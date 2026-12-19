@@ -66,11 +66,11 @@ export default function L01() {
           void submit.run();
         }}
       >
-        <Input label="아이디" placeholder="아이디를 입력하세요" autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} />
+        <Input label="아이디" placeholder="아이디를 입력해 주세요" autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} />
         <Input
           label="비밀번호"
           type={showPw ? "text" : "password"}
-          placeholder="비밀번호를 입력하세요"
+          placeholder="비밀번호를 입력해 주세요"
           autoComplete="current-password"
           value={pw}
           onChange={(e) => setPw(e.target.value)}
@@ -86,7 +86,7 @@ export default function L01() {
       </form>
 
       <button type="button" className="l01-peek t-body-xs" onClick={() => navigate({ to: "/" })}>
-        로그인 없이 구경하기 →
+        로그인하지 않고 둘러보기 →
       </button>
     </div>
   );

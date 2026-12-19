@@ -127,13 +127,13 @@ export class ApprovalAppService {
         this.bids.setApproval(bid, shift.id, decision);
         if (decision === "approved") approved++;
         if (before !== decision && bid.status === "active" && decision === "approved") {
-          out.notify({ userId: bid.workerId, kind: "approval.updated", text: `${shift.storeName} 사장님의 OK를 받았어요!`, link: `/bids/${bid.id}/negotiate`, refId: bid.id });
+          out.notify({ userId: bid.workerId, kind: "approval.updated", text: `${shift.storeName} 사장님이 승인했어요.`, link: `/bids/${bid.id}/negotiate`, refId: bid.id });
         }
       }
       out.notify({
         userId: shift.requesterId,
         kind: "approval.updated",
-        text: approved ? `사장님이 지원자 ${approved}명을 승인했어요. 최종 선택을 해 주세요.` : "사장님이 지원자를 확인했어요.",
+        text: approved ? `사장님이 지원자 ${approved}명을 승인했어요. 이제 최종 선택만 남았어요.` : "사장님이 지원자를 확인했어요.",
         link: `/shifts/${shift.id}/select`,
         refId: shift.id,
       });
@@ -149,7 +149,7 @@ export class ApprovalAppService {
 
   private mustOwn(user: AuthUser, shiftId: string): Shift {
     const shift = this.shifts.get(shiftId);
-    if (shift.requesterId !== user.id) throw forbidden("내 대타 공고가 아니에요.", "NOT_SHIFT_OWNER");
+    if (shift.requesterId !== user.id) throw forbidden("내가 올린 대타에서만 할 수 있어요.", "NOT_SHIFT_OWNER");
     return shift;
   }
 }

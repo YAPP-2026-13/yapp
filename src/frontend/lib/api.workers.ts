@@ -53,7 +53,7 @@ const toWorkerRow = (w: WorkerSummaryView): WorkerRow => {
     character: toChar(w.character),
     meta: [hoursText(a), [a.areas[0], a.distanceKm ? `${a.distanceKm}km` : ""].filter(Boolean).join(" ") || "지역 무관", a.fields[0] ?? "분야 무관"],
     pay: payText(a),
-    note: a.arrivalMinutes !== null ? `${arrival(a.arrivalMinutes)} 내 도착 가능` : WORK_TYPE[a.workType],
+    note: a.arrivalMinutes !== null ? `${arrival(a.arrivalMinutes)} 안에 도착 가능` : WORK_TYPE[a.workType],
   };
 };
 
@@ -65,7 +65,7 @@ const toWorkerProfile = (w: WorkerDetailView): WorkerProfile => {
   const r = w.resume;
   const hours = a.endHour - a.startHour;
   const badges: WorkerDetail["badges"] = [];
-  if (a.arrivalMinutes !== null) badges.push({ label: `${arrival(a.arrivalMinutes)} 내 도착 가능`, tone: "red" });
+  if (a.arrivalMinutes !== null) badges.push({ label: `${arrival(a.arrivalMinutes)} 안에 도착 가능`, tone: "red" });
   if (a.workType !== "normal") badges.push({ label: "대기 가능" });
   return {
     id: w.id,
@@ -82,7 +82,7 @@ const toWorkerProfile = (w: WorkerDetailView): WorkerProfile => {
       { label: "경력", values: [r?.summary ?? "신규", ...(r?.documents.slice(0, 2) ?? [])] },
       { label: "희망 보상", values: [`${a.payType === "hourly" ? "시급" : "총"} ${won(a.minPay)}원 이상`] },
       { label: "근무 방식", values: [WORK_TYPE[a.workType]] },
-      { label: "긴급 대응", values: [a.arrivalMinutes === null ? "어려움" : `호출 후 ${arrival(a.arrivalMinutes)} 내 도착`] },
+      { label: "긴급 대응", values: [a.arrivalMinutes === null ? "어려움" : `부르면 ${arrival(a.arrivalMinutes)} 안에 도착`] },
     ].filter((c) => c.values.length),
     wantedTotal: a.minPay ? (a.payType === "hourly" ? a.minPay * Math.min(hours, 8) : a.minPay) : null,
     wantedText: a.payType === "hourly" ? `${Math.min(hours, 8)}시간` : "총 보상",

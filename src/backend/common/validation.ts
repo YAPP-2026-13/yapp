@@ -15,9 +15,9 @@ export function onInvalid(result: { success: true } | { success: false; error: $
 }
 
 // 자주 쓰는 필드
-export const zDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD 형식이어야 해요");
-export const zTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, "HH:MM 형식이어야 해요");
-export const zDateTime = z.string().refine((s) => !Number.isNaN(new Date(s).getTime()), "날짜·시간 형식이 아니에요");
+export const zDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 YYYY-MM-DD 형식으로 입력해 주세요");
+export const zTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, "시간을 HH:MM 형식으로 입력해 주세요");
+export const zDateTime = z.string().refine((s) => !Number.isNaN(new Date(s).getTime()), "날짜와 시간을 다시 확인해 주세요");
 export const zWon = z.number().int().min(0).max(10_000_000);
 export const zCsv = z
   .string()
