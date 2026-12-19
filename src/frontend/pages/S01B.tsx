@@ -24,7 +24,7 @@ export default function S01B() {
 
   return (
     <Screen bg="home">
-      <AppBar title="대타 클로스" brand action={<AlarmLink />} />
+      <AppBar title="대타클로스" brand action={<AlarmLink />} />
       <main className="ds-body">
         <div className="s01b-filters">
           <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "workers" } })}>
