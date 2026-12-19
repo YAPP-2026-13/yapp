@@ -1,0 +1,184 @@
+// SOLO EXCHANGE 서버(SQLite) 연결용 fetch 래퍼. 백엔드 워커 소유. 사용법: docs/API.md
+//
+// 불러오기만 해서는 아무 요청도 보내지 않는다. 정적 공개 링크(dist 한 파일)는 CSP 가 connect-src 'none' 이라
+// 서버 없이 지금처럼 localStorage 로 돈다. 서버 모드는 http(s) 로 열고 ?server=1 을 붙였을 때만 켜진다
+// (localStorage 'solo-exchange:server' = '1' 로 기억, ?server=0 으로 끔).
+//
+//   import { api, pullState } from './api.js';
+//   if (api.enabled()) { api.setUser(store.get().me.id); await pullState(store); }
+//   await api.requests.apply('r1', { proposedExtra: 30000, message: '...' });
+
+const FLAG = 'solo-exchange:server';
+let userId = null;
+
+export function serverEnabled() {
+  try {
+    if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return false;
+    const q = new URLSearchParams(location.search).get('server');
+    if (q === '1') localStorage.setItem(FLAG, '1');
+    if (q === '0') localStorage.removeItem(FLAG);
+    return localStorage.getItem(FLAG) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export class ApiError extends Error {
+  constructor(status, data) {
+    super((data && data.message) || `API ${status}`);
+    this.status = status;
+    this.code = data && data.error;
+    this.data = data;
+  }
+}
+
+async function call(method, path, body, headers = {}) {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(userId ? { 'X-User-Id': userId } : {}), ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data;
+}
+const get = (p, h) => call('GET', p, undefined, h);
+const post = (p, b, h) => call('POST', p, b === undefined ? {} : b, h);
+const patch = (p, b) => call('PATCH', p, b);
+const qs = (o = {}) => {
+  const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString();
+  return s ? `?${s}` : '';
+};
+const enc = encodeURIComponent;
+
+export const api = {
+  enabled: serverEnabled,
+  setUser(id) {
+    userId = id || null;
+  },
+  get user() {
+    return userId;
+  },
+
+  health: () => get('/health'),
+  // store.js 상태 모양 그대로 (me, owner, requests, applications, workers, offers, standby, standbyOffers, emergencies, notifications, ui + deals, market, meta)
+  state: (me = userId) => get(`/state${qs({ me })}`),
+  reset: () => post('/admin/reset'),
+  market: () => get('/market'),
+
+  requests: {
+    list: (filters) => get(`/requests${qs(filters)}`), // region, category, urgent, negotiable, minBase, minExtra, minTotal, sort=total|hourly|deadline|distance, mine
+    get: (id) => get(`/requests/${enc(id)}`),
+    create: (data) => post('/requests', data),
+    update: (id, data) => patch(`/requests/${enc(id)}`, data),
+    share: (id) => post(`/requests/${enc(id)}/share`),
+    cancel: (id, reason) => post(`/requests/${enc(id)}/cancel`, { reason }),
+    applications: (id) => get(`/requests/${enc(id)}/applications`),
+    apply: (id, { proposedExtra, message, workerId } = {}) => post(`/requests/${enc(id)}/applications`, { proposedExtra, message, workerId }),
+    negotiations: (id) => get(`/requests/${enc(id)}/negotiations`),
+    select: (id, applicationId) => post(`/requests/${enc(id)}/select`, { applicationId }),
+    deposit: (id) => post(`/requests/${enc(id)}/deposit`),
+    confirm: (id) => post(`/requests/${enc(id)}/confirm`),
+    deal: (id) => get(`/requests/${enc(id)}/deal`),
+  },
+
+  applications: {
+    list: (opts) => get(`/applications${qs(opts)}`), // { mine: 1 } | { incoming: 1 }
+    get: (id) => get(`/applications/${enc(id)}`),
+    rebid: (id, { proposedExtra, message } = {}) => patch(`/applications/${enc(id)}`, { proposedExtra, message }),
+    counter: (id, amount, reason) => post(`/applications/${enc(id)}/counter`, { amount, reason }),
+    acceptCounter: (id) => post(`/applications/${enc(id)}/accept-counter`),
+    agree: (id) => post(`/applications/${enc(id)}/agree`),
+    negotiations: (id) => get(`/applications/${enc(id)}/negotiations`),
+  },
+
+  owner: {
+    view: (token, code) => get(`/owner/${enc(token)}`, { 'X-Owner-Code': String(code ?? '') }),
+    // approve: 승인할 지원 id 들, rejectAll: 전원 거절, reviewed: 이번에 본 지원 id 들(기본: 전부)
+    decide: (token, code, { approve = [], rejectAll = false, reviewed } = {}) => post(`/owner/${enc(token)}/decisions`, { code, approve, rejectAll, reviewed }),
+  },
+
+  deals: {
+    list: () => get('/deals'),
+    get: (id) => get(`/deals/${enc(id)}`),
+    setStatus: (id, status, reason) => post(`/deals/${enc(id)}/status`, { status, reason }), // working | done | settled | canceled
+  },
+
+  workers: {
+    list: (filters) => get(`/workers${qs(filters)}`),
+    get: (id) => get(`/workers/${enc(id)}`),
+    create: (data) => post('/workers', data),
+    update: (id, data) => patch(`/workers/${enc(id)}`, data),
+  },
+
+  offers: {
+    list: () => get('/offers'),
+    create: (data) => post('/offers', data), // { workerId, pay, hours, message }
+    accept: (id) => post(`/offers/${enc(id)}/accept`),
+    reject: (id) => post(`/offers/${enc(id)}/reject`),
+  },
+
+  standby: {
+    list: () => get('/standby'),
+    create: (data) => post('/standby', data),
+    offer: (standbyId, data) => post(`/standby/${enc(standbyId)}/offers`, data), // { ownerShop, standbyPay, hourly, callRule }
+    offers: (standbyId) => get(`/standby-offers${qs({ standbyId })}`),
+    acceptOffer: (id) => post(`/standby-offers/${enc(id)}/accept`),
+    rejectOffer: (id) => post(`/standby-offers/${enc(id)}/reject`),
+  },
+
+  emergencies: {
+    list: () => get('/emergencies'),
+    create: (data) => post('/emergencies', data),
+    accept: (id, workerId) => post(`/emergencies/${enc(id)}/accept`, { workerId }),
+    confirm: (id) => post(`/emergencies/${enc(id)}/confirm`),
+  },
+
+  notifications: {
+    list: () => get('/notifications'),
+    read: (id) => post(`/notifications/${enc(id)}/read`),
+    readAll: () => post('/notifications/read-all'),
+  },
+
+  ai: (fn, payload) => post(`/ai/${enc(fn)}`, payload), // 키가 없으면 501 (ai.js 가 시뮬레이션으로 대신함)
+};
+
+// 서버 상태로 store 를 통째로 바꾼다. 화면 상태(ui)는 지금 것을 유지한다.
+export async function pullState(store, me) {
+  const s = await api.state(me || userId || store.get()?.me?.id);
+  store.set((cur) => ({ ...s, ui: (cur && cur.ui) || s.ui }));
+  return s;
+}
+
+// 서버 동작 한 번 + 상태 다시 받기. 실패하면 ApiError(status, code, message)를 던진다.
+//   await act(store, (a) => a.requests.select(r.id, pick));
+export async function act(store, fn) {
+  const out = await fn(api);
+  await pullState(store);
+  return out;
+}
+
+// 다른 탭·다른 사람이 바꾼 내용을 주기적으로 받아온다. 멈출 때는 돌려받은 함수를 부른다.
+export function startSync(store, intervalMs = 5000) {
+  let stopped = false;
+  const tick = async () => {
+    if (stopped) return;
+    try {
+      await pullState(store);
+    } catch (e) {
+      console.warn('[api] 상태 받기 실패', e);
+    }
+    if (!stopped) setTimeout(tick, intervalMs);
+  };
+  setTimeout(tick, intervalMs);
+  return () => {
+    stopped = true;
+  };
+}
+
+export default api;
