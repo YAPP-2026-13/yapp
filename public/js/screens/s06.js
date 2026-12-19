@@ -8,8 +8,8 @@ export const title = '보상 제안하기';
 const stepKeys = DEAL_STEPS.map(step => step.key);
 const closedStatuses = [...stepKeys.slice(stepKeys.indexOf('confirmed')), ...Object.keys(DEAL_END)];
 const plus = amount => `+${won(amount)}`;
-const hasMax = req => req.maxExtra != null && req.maxExtra !== '' && Number.isFinite(Number(req.maxExtra));
-const capOf = req => Math.max(Number(req.extraPay) || 0, hasMax(req) ? Number(req.maxExtra) : Number(req.basePay) || 0);
+// 추가 보상 상한은 공개된 기본 급여만 쓴다. 요청자의 비공개 상한은 근무자 화면에 쓰지 않는다 (넘으면 역제안이 온다).
+const capOf = req => Math.max(Number(req.extraPay) || 0, Number(req.basePay) || 0);
 
 export default function render(root, params) {
   const page = setup(root);
@@ -27,9 +27,9 @@ export default function render(root, params) {
   const breakMin = Number(request.breakMin) || 0;
   const breakText = breakMin ? (breakMin % 60 ? `${breakMin}분` : `${breakMin / 60}시간`) : '없음';
   const hours = workHours(request.start, request.end, breakMin);
-  // 추가 보상 상한: 요청의 maxExtra, 없으면 기본 급여. 제시된 추가 보상보다 낮게 막지는 않는다.
+  // 추가 보상 상한: 기본 급여. 제시된 추가 보상보다 낮게 막지는 않는다.
   const cap = capOf(request);
-  const capReason = hasMax(request) ? `이 요청의 추가 보상은 최대 ${won(cap)}까지 제안할 수 있어요.` : `추가 보상은 기본 급여(${won(base)})까지만 제안할 수 있어요.`;
+  const capReason = cap === base ? `추가 보상은 기본 급여(${won(base)})까지만 제안할 수 있어요.` : `추가 보상은 최대 ${won(cap)}까지 제안할 수 있어요.`;
   const sliderMax = cap;
   const quick = [5000, 10000, 15000].map(step => initialExtra + step).filter(value => value <= cap);
   const proposing0 = request.negotiable && initialProposal !== initialExtra;
