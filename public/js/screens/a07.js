@@ -14,12 +14,18 @@ export const title = '경매 결과';
 
 const VARIANTS = ['a', 'b', 'c', 'd'];
 
+// 이 거래의 당사자인지: 요청자 본인이거나, 최종 선택된 지원이 내 것일 때. (역할 전환 버튼과 상관없이)
+function relation(r, st) {
+  const mine = myAppOf(r.id, st);
+  const sel = st.applications.find((a) => a.requestId === r.id && a.selected);
+  const isRequester = r.requesterId === st.me.id;
+  return { mine, sel, isRequester, party: isRequester || (!!mine && !!sel && sel.id === mine.id) };
+}
+
 function pickVariant(r, st) {
   const apps = st.applications.filter((a) => a.requestId === r.id);
-  const mine = myAppOf(r.id, st);
-  const sel = apps.find((a) => a.selected);
-  const workerView = store.role === 'worker' && mine && r.requesterId !== st.me.id;
-  if (workerView && sel && sel.id !== mine.id) return 'd';
+  const { mine, sel, isRequester } = relation(r, st);
+  if (!isRequester && mine && sel && sel.id !== mine.id) return 'd';
   if (isConfirmed(r)) return 'a';
   if (apps.filter((a) => !a.withdrawn).length === 0 && (isPast(r.deadline) || ['canceled', 'expired'].includes(r.status))) return 'b';
   if (isPast(confirmByOf(r)) || r.status === 'expired') return 'c';
@@ -45,7 +51,16 @@ export default function render(root, params) {
     screen(root, h('div', { class: 'au-empty' }, '경매를 찾을 수 없어요.', button('홈으로', () => nav('s01'), 'primary')));
     return;
   }
-  const v = forced || pickVariant(r, st);
+  let v = forced || pickVariant(r, st);
+  // 비공개 입찰: 낙찰 화면(금액·근무자)은 당사자만. 진 지원자는 d(내 제안만), 그 밖의 사람은 금액 없는 안내.
+  const rel = relation(r, st);
+  if (v === 'a' && !rel.party) {
+    if (rel.mine) v = 'd';
+    else {
+      screen(root, h('div', { class: 'au-empty' }, '이 경매는 마감됐어요. 다른 지원자의 정보와 제안 금액은 공개되지 않아요.', button('다른 경매 둘러보기', () => nav('s01'), 'primary')));
+      return;
+    }
+  }
   if (!v) {
     const mine = myAppOf(r.id, st);
     screen(root, h('div', { class: 'au-empty' }, '아직 경매가 진행 중이에요.',

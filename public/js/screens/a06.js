@@ -59,12 +59,17 @@ export default function render(root, params) {
       const R = s.requests.find((x) => x.id === r.id);
       A.agreed = true;
       A.agreedAt = nowIso();
-      // 동의하면 겹치는 시간의 내 다른 지원(확정 전)은 자동으로 끝낸다
+      // 동의하면 겹치는 시간의 내 다른 지원(확정 전)은 자동으로 끝낸다 (지원서를 지우고 요청자에게 알린다)
+      const closedIds = new Set();
       s.applications.forEach((o) => {
-        if (o.id === A.id || o.workerId !== A.workerId || o.withdrawn || (o.selected && o.agreed)) return;
+        if (o.id === A.id || o.workerId !== A.workerId || (o.selected && o.agreed)) return;
         const other = s.requests.find((x) => x.id === o.requestId);
-        if (other && overlaps(R, other)) { o.withdrawn = true; o.autoClosed = true; o.counterExtra = null; }
+        if (other && overlaps(R, other)) {
+          closedIds.add(o.id);
+          store.notify(other.requesterId, `지원자가 다른 근무를 확정해 지원이 종료됐어요. (${other.shop})`, s);
+        }
       });
+      if (closedIds.size) s.applications = s.applications.filter((o) => !closedIds.has(o.id));
       if (R.deposit?.paid) {
         if (!isConfirmed(R)) R.status = 'confirmed';
         done = true;

@@ -46,8 +46,10 @@ export default function render(root, params) {
   if (state === 'agreed') head = ['추가 보상에 합의했어요.', app.selected ? '대타 요청자가 나를 최종 선택했어요. 조건을 확인하고 동의해 주세요.' : '사장님 승인과 요청자의 최종 선택이 끝나면 근무가 확정돼요.'];
   if (state === 'withdrawn') head = ['지원을 철회했어요.', '이 경매에는 더 이상 제안할 수 없어요.'];
   if (closed && state !== 'agreed' && state !== 'withdrawn') head = ['경매가 마감됐어요.', `${mdDayTime(r.deadline)}에 마감돼 새 제안과 보상 변경이 멈췄어요.`];
+  if (isConfirmed(r)) head = app.selected ? ['근무가 확정됐어요.', '경매 결과에서 확정된 거래를 확인할 수 있어요.'] : ['경매가 끝났어요.', '이번 근무는 다른 지원자에게 확정됐어요.'];
 
-  const auctionBadge = closed || isConfirmed(r) ? badge('경매 종료', 'neutral') : badge('경매 진행 중', 'strong');
+  const ended = closed || isConfirmed(r);
+  const auctionBadge = ended ? badge('경매 종료', 'neutral') : badge('경매 진행 중', 'strong');
 
   // ── 협상 내역 (금액 있는 제안만 카드로, 수락·거절·철회는 배지로) ──
   const isPrice = (x) => priceEntries([x]).length > 0;
@@ -206,7 +208,7 @@ export default function render(root, params) {
     h('h1', { class: 'au-h1' }, head[0]),
     h('p', { class: 'au-lead' }, head[1]),
     h('div', { class: 'au-box', style: 'margin-top:20px' },
-      h('div', { class: 'au-badges' }, auctionBadge, live(() => leftChip(r.deadline), { class: 'au-badge au-badge-outline' })),
+      h('div', { class: 'au-badges' }, auctionBadge, ended ? null : live(() => leftChip(r.deadline), { class: 'au-badge au-badge-outline' })),
       h('div', { class: 'au-shop' }, `${r.shop} · ${r.category}`),
       h('div', { class: 'au-shop-sub' }, `${mdDay(r.date)} ${r.start}–${r.end} · 기본 급여 ${won(r.basePay)} (사장님 지급)`),
     ),

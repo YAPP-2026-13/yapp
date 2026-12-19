@@ -164,16 +164,12 @@ export function workerReject(s, appId) {
   a.counterExtra = null;
   store.notify(r.requesterId, `지원자가 역제안을 거절했어요. (${r.shop})`, s);
 }
-// 근무자: 지원 철회
+// 근무자: 지원 철회 — 지원서를 지운다 (S07·S10·S11·S13·수익 계산이 따로 걸러 내지 않아도 되게)
 export function workerWithdraw(s, appId) {
   const a = s.applications.find((x) => x.id === appId);
   const r = a && s.requests.find((x) => x.id === a.requestId);
   if (!a || !r) return;
-  push(a, s, { by: 'worker', kind: 'withdraw', amount: 0 });
-  a.withdrawn = true;
-  a.counterExtra = null;
-  a.selected = false;
-  a.agreed = false;
+  s.applications = s.applications.filter((x) => x.id !== appId);
   store.notify(r.requesterId, `지원자가 지원을 철회했어요. (${r.shop})`, s);
 }
 
@@ -285,13 +281,16 @@ export function offerCard({ from, who, at, status, title, amount, message }) {
     message ? h('div', { class: 'au-offer-msg' }, message) : null,
   );
 }
-// CTA Bar: 위에 안내 한 줄 + 버튼들
+// CTA Bar: 위에 안내 한 줄 + 버튼들. 화면 아래 고정(fixed)이라, 바깥 틀이 바 높이만큼 자리를 비운다.
 export function ctaBar(note, ...buttons) {
   const list = buttons.flat().filter(Boolean);
-  return h('div', { class: 'au-cta' },
+  const bar = h('div', { class: 'au au-cta' },
     note ? h('p', { class: 'au-cta-note' }, note) : null,
     h('div', { class: `au-cta-row au-cta-${list.length}` }, list),
   );
+  const wrap = h('div', { class: 'au-cta-wrap' }, bar);
+  requestAnimationFrame(() => { if (wrap.isConnected) wrap.style.height = `${bar.offsetHeight}px`; });
+  return wrap;
 }
 // WF/Button: kind = 'primary' | 'secondary' | 'text'
 export function button(label, onclick, kind = 'secondary', attrs = {}) {
