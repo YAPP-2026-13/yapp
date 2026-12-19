@@ -1,3 +1,21 @@
 node_modules/
 npm-debug.log*
+
+# 로컬 SQLite (npm run seed로 다시 만든다)
 data/
+data/*.db*
+
+# 빌드 결과 (node scripts/build-single.mjs)
+dist/
+
+# 비밀값
+.env*
+!.env.example
+
+# 팀 피그마 캡처 원본 (공개 저장소에 올리지 않는다)
+docs/design-ref.png
+docs/figma-overview.png
+
+# OS 파일
+.DS_Store
+Thumbs.db
