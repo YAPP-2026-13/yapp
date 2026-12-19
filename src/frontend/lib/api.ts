@@ -461,6 +461,7 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
       progressLabel: "3/4 단계",
       status: { icon: "moneySafe", strong: `${deal.worker.name} 님을 선택했어요`, text: workerOk ? "근무자가 동의했어요. 예치만 남았어요" : "근무자 동의를 기다리고 있어요" },
       action: { label: deal.requesterAgreedAt ? "확정 대기 보기" : "예치하고 확정하기", to: `/shifts/${s.id}/confirm` },
+      needsMe: !deal.requesterAgreedAt,
     };
   }
   return {
@@ -471,10 +472,11 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
     progressLabel: s.applicantCount ? "1/4 단계" : "지원 대기",
     status: { icon: "clockAlarm", strong: s.biddingOpen ? `${deadlineLabel(s.auctionDeadline)}` : "지원자를 최종 선택해 주세요" },
     action: { label: "지원자 보기", to: `/shifts/${s.id}/applicants` },
+    needsMe: !s.biddingOpen && s.applicantCount > 0,
   };
 };
 
-const dealCardFromBid = (b: BidDetailView): DealCardData => {
+const dealCardFromBid = (b: BidDetailView, deal: DealView | undefined): DealCardData => {
   const time = timeRange(b.shift.date, b.shift.startTime, b.shift.endTime, " – ");
   const base = { id: `b-${b.id}`, tab: "내 지원 내역" as const, store: `${b.shift.storeName} (지원)`, time };
   const offer = { icon: "handCoin" as const, items: [`내 제안 +${won(b.agreedAmount ?? b.amount)}`] };
@@ -497,7 +499,7 @@ const dealCardFromBid = (b: BidDetailView): DealCardData => {
     return { ...base, badge: "확정", info: offer, step: 4, progressLabel: "4/4 단계", status: { icon: "moneySafe", strong: "낙찰됐어요" }, action: b.deal ? { label: "근무 정보 보기", to: `/result/won?deal=${b.deal.id}` } : undefined };
   }
   if (b.deal?.status === "pending") {
-    return { ...base, badge: "최종 선택됨", info: offer, step: 3, progressLabel: "3/4 단계", status: { icon: "moneySafe", strong: "최종 선택됐어요", text: "조건을 확인해 주세요" }, action: { label: "최종 확인하기", to: `/bids/${b.id}/final` } };
+    return { ...base, badge: "최종 선택됨", info: offer, step: 3, progressLabel: "3/4 단계", status: { icon: "moneySafe", strong: "최종 선택됐어요", text: "조건을 확인해 주세요" }, action: { label: "최종 확인하기", to: `/bids/${b.id}/final` }, needsMe: !deal?.workerAgreedAt };
   }
   if (b.ownerApproval === "approved") {
     return { ...base, badge: "승인 완료", info: offer, step: 2, progressLabel: "2/4 단계", status: { icon: "clockAlarm", strong: "사장님이 승인했어요", text: "최종 선택을 기다려요" }, action: { label: "협상 보기", to: `/bids/${b.id}/negotiate` } };
@@ -511,6 +513,7 @@ const dealCardFromBid = (b: BidDetailView): DealCardData => {
     progressLabel: "1/4 단계",
     status: { icon: "clockAlarm", strong: myTurn ? "새 보상 제안이 왔어요" : "사장님 승인을 기다리고 있어요" },
     action: { label: "협상 보기", to: `/bids/${b.id}/negotiate` },
+    needsMe: myTurn,
   };
 };
 
@@ -524,7 +527,7 @@ const dealCardFromOffer = (o: OfferView, meId: string): DealCardData => {
   const base = { id: `o-${o.id}`, tab, store: o.storeName, time, info: { icon: "coin" as const, items: [`총 보상 ${won(o.totalPay)}원`, `${who} 님`] } };
   if (o.status === "pending") {
     return role === "worker"
-      ? { ...base, badge: "제안 도착", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who} 님이 근무를 제안했어요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "respond", action: { label: "수락하기" } }
+      ? { ...base, badge: "제안 도착", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who} 님이 근무를 제안했어요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "respond", action: { label: "수락하기" }, needsMe: true }
       : { ...base, badge: "응답 대기", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who} 님의 응답을 기다려요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "cancel" };
   }
   if (o.status === "accepted") {
@@ -833,7 +836,7 @@ export const api = {
       for (const d of deals) if (d.shiftId && d.status !== "canceled") byShift.set(d.shiftId, d);
       return [
         ...shifts.map((s) => dealCardFromShift(s, byShift.get(s.id))),
-        ...bids.map(dealCardFromBid),
+        ...bids.map((b) => dealCardFromBid(b, deals.find((d) => d.id === b.deal?.id))),
         ...offers.map((o) => dealCardFromOffer(o, meId)),
         ...deals.filter((d) => d.status === "confirmed" || (d.status === "canceled" && d.depositStatus === "forfeited")).map(dealCardConfirmed),
       ];

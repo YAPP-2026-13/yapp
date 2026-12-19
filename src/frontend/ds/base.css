@@ -54,17 +54,21 @@ img { display: block; }
 
 /* ── Bottom Nav ────────────────────────────────────── */
 .ds-bottomnav {
-  position: sticky; bottom: 0; z-index: 10;
-  height: calc(64px + env(safe-area-inset-bottom)); flex: none;
-  padding-bottom: env(safe-area-inset-bottom);
+  position: sticky; bottom: 0; z-index: 10; flex: none;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
   display: flex; align-items: center;
   background: var(--background-normal-normal);
   border-top: 1px solid var(--line-normal-neutral);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
-.ds-bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-normal-assistive); }
-.ds-bottomnav a > span:last-child { color: var(--text-normal-alternative); }
+.ds-bottomnav a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-normal-alternative); }
+.ds-bottomnav .tile { position: relative; width: 56px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-lg); }
 .ds-bottomnav a.on { color: var(--accent-red-default); }
+.ds-bottomnav a.on .tile { background: var(--accent-lime-neutral); }
 .ds-bottomnav a.on > span:last-child { color: var(--text-primary-normal); }
+/* 채팅 안 읽은 수 · 내 거래 확인 필요 점 */
+.ds-bottomnav .count { position: absolute; top: -2px; left: 34px; min-width: 18px; height: 18px; padding: 0 3.5px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--background-normal-normal); border-radius: var(--radius-rounded); background: var(--fill-primary-normal-normal); color: var(--static-white); font-size: 11px; line-height: 1; font-weight: 600; }
+.ds-bottomnav .dot { position: absolute; top: 4px; left: 38px; width: 6px; height: 6px; border-radius: var(--radius-rounded); background: var(--fill-primary-normal-normal); }
 
 /* ── Button ────────────────────────────────────────── */
 .ds-btn {
@@ -84,7 +88,7 @@ img { display: block; }
 
 /* FAB */
 .ds-fab {
-  position: sticky; bottom: 80px; align-self: flex-end; margin: -64px 16px 16px 0; z-index: 9;
+  position: sticky; bottom: 87px; align-self: flex-end; margin: -64px 16px 16px 0; z-index: 9;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 12px 18px; border-radius: var(--radius-xl);
   background: var(--fill-primary-normal-normal); color: var(--static-white);

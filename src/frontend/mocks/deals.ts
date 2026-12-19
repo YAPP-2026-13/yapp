@@ -105,6 +105,8 @@ export type DealCardData = {
   /** 직접 제안 카드: respond = 받은 제안 수락·거절, cancel = 보낸 제안 취소 */
   offerId?: string;
   offerAction?: "respond" | "cancel";
+  /** 내가 할 일이 남은 거래 → 하단 탭 "내 거래"에 빨간 점 */
+  needsMe?: boolean;
 };
 
 export const DEAL_CARDS: DealCardData[] = [
@@ -119,6 +121,7 @@ export const DEAL_CARDS: DealCardData[] = [
     progressLabel: "3/4 단계",
     status: { icon: "moneySafe", strong: "김하린 님을 선택했어요", text: "조건 합의와 예치가 남았어요" },
     action: { label: "예치하고 확정하기", to: "/shifts/r1/confirm" },
+    needsMe: true,
   },
   {
     id: "d2",

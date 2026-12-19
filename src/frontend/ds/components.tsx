@@ -7,6 +7,7 @@ import brandSanta from "../assets/img/brand-santa.png";
 import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
 import { homeOf, useMe } from "../lib/session.ts";
 import { signedWon } from "../lib/format.ts";
+import { useNavBadges } from "../lib/navBadges.ts";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -57,23 +58,33 @@ export function AppBar({ title, back = false, brand = false, bell = true, action
 
 /** WF/Bottom Nav — Active=홈|채팅|내 거래|마이 */
 export type Tab = "home" | "chat" | "deals" | "my";
-const TABS: { key: Tab; label: string; icon: IconName; to: string }[] = [
-  { key: "home", label: "홈", icon: "home-active", to: "/" },
-  { key: "chat", label: "채팅", icon: "chat-bubble", to: "/chat" },
-  { key: "deals", label: "내 거래", icon: "assignment", to: "/deals" },
-  { key: "my", label: "마이", icon: "account-circle", to: "/my" },
+const TABS: { key: Tab; label: string; icon: IconName; on: IconName; to: string }[] = [
+  { key: "home", label: "홈", icon: "home-active", on: "home-filled", to: "/" },
+  { key: "chat", label: "채팅", icon: "chat-bubble", on: "chat-bubble-filled-24", to: "/chat" },
+  { key: "deals", label: "내 거래", icon: "assignment", on: "assignment-filled", to: "/deals" },
+  { key: "my", label: "마이", icon: "person", on: "person-filled", to: "/my" },
 ];
 export function BottomNav({ active }: { active: Tab }) {
   // 홈 탭은 지금 역할의 홈으로 (근무자 → 대타 찾기, 요청자 → 근무 가능 인력)
   const home = homeOf(useMe().me?.role);
+  const badges = useNavBadges();
   return (
     <nav className="ds-bottomnav">
-      {TABS.map((t) => (
-        <Link key={t.key} to={t.key === "home" ? home : t.to} className={cx(t.key === active && "on")}>
-          <Icon name={t.icon} tint />
-          <span className="t-label-xs-md">{t.label}</span>
-        </Link>
-      ))}
+      {TABS.map((t) => {
+        const on = t.key === active;
+        return (
+          <Link key={t.key} to={t.key === "home" ? home : t.to} className={cx(on && "on")}>
+            <span className="tile">
+              <Icon name={on ? t.on : t.icon} tint />
+              {t.key === "chat" && badges.chat > 0 && (
+                <span className="count" role="img" aria-label={`안 읽은 메시지 ${badges.chat}개`}>{badges.chat > 99 ? "99+" : badges.chat}</span>
+              )}
+              {t.key === "deals" && badges.deals && <span className="dot" role="img" aria-label="확인이 필요한 거래가 있어요" />}
+            </span>
+            <span className="t-label-xs-md">{t.label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

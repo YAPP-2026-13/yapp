@@ -53,7 +53,6 @@
 .ds-chip, .ds-card, .ds-btn, .ds-role-card { transition: transform .25s var(--rs-ease), box-shadow .3s var(--rs-ease), background .3s, border-color .3s, color .3s, filter .3s; }
 .ds-bottomnav a { transition: color .3s var(--rs-ease); }
 .ds-bottomnav a > * { transition: transform .35s var(--rs-ease); }
-.ds-bottomnav a.on > :first-child { transform: translateY(-2px) scale(1.06); }
 .ds-bottomnav a:active > :first-child { transform: scale(.9); }
 .ds-segmented button { transition: background .35s var(--rs-ease), color .35s var(--rs-ease), box-shadow .35s var(--rs-ease); }
 .ds-segmented button.on { box-shadow: 0 2px 8px -3px #0003; }
@@ -66,7 +65,7 @@ a.ds-card:active, button.ds-card:active { transform: scale(.985); }
 @media (hover: hover) {
   a.ds-card:hover, button.ds-card:hover { box-shadow: 0 10px 24px -14px #02623c66; transform: translateY(-2px); }
   .ds-btn.primary:hover:not(:disabled) { filter: brightness(1.05); }
-  .ds-bottomnav a:hover { color: var(--text-normal-strong); }
+  .ds-bottomnav a:not(.on):hover { color: var(--text-normal-strong); }
 }
 
 @media (prefers-reduced-motion: reduce) {
