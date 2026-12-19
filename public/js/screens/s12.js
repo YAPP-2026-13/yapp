@@ -1,7 +1,7 @@
 // S12 거래 확정 · 낙찰 조건 (Claude) — 팀 피그마 프레임 37:619
 // 추가 보상 예치(모의) + 근무자 동의 → 근무 확정. 금액은 store.extraOf 하나 (QA #4).
 import { store, workerOf, myWorkerIds, nowIso, extraOf } from '../store.js';
-import { h, won, nav, toast, fmtDate, fmtDateTime } from '../ui.js';
+import { h, won, nav, toast, fmtDate, fmtDateTime, maskName } from '../ui.js';
 
 export const title = '거래 확정';
 
@@ -17,7 +17,8 @@ export default function render(root, params) {
     root.append(h('div', { class: 'empty' }, '최종 선택된 근무자가 없어요.', r ? h('div', { class: 'mt' }, h('button', { class: 'btn btn-sm', onclick: () => nav('s11', { id: r.id }) }, '최종 선택하러 가기')) : null));
     return;
   }
-  const w = workerOf(a.workerId, st);
+  const w = { ...workerOf(a.workerId, st) };
+  w.name = maskName(w.name); // 피그마: 이름 일부만 (김○○)
   const extra = extraOf(a);
   const paid = !!r.deposit?.paid;
   const confirmed = paid && a.agreed;

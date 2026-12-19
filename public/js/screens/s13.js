@@ -1,6 +1,6 @@
 // S13 내 거래 (Claude) — 팀 피그마 프레임 38:675: 칩 탭, 카드(제목 + 검정 상태 배지, 10칸 막대, 다음 할 일), 최근 알림
 import { store, DEAL_STEPS, dealStage, stageLabel, totalOf, workerOf, myWorkerIds, extraOf } from '../store.js';
-import { h, won, nav, toast, fmtDateTime } from '../ui.js';
+import { h, won, nav, toast, fmtDateTime, maskName } from '../ui.js';
 
 export const title = '내 거래';
 
@@ -71,7 +71,7 @@ function badge(stage) {
 
 // 다음 할 일 한 줄
 function nextLine(r, stage, sel, st) {
-  const name = sel ? workerOf(sel.workerId, st).name : '';
+  const name = sel ? maskName(workerOf(sel.workerId, st).name) : '';
   switch (stage) {
     case 'recruiting': return '지원자를 기다리고 있어요';
     case 'applied': return '지원자를 비교하고 보상을 협상하세요';
@@ -169,7 +169,7 @@ function appliedCard(a, st) {
 
 function offerCard(o, received, st) {
   return h('div', { class: 'card' },
-    h('div', { class: 'row between' }, h('span', { class: 'card-title' }, received ? o.fromName || o.fromId : workerOf(o.workerId, st).name), h('span', { class: `chip ${o.status === 'accepted' ? 'chip-dark' : o.status === 'declined' ? 'chip-dim' : 'chip-line'}` }, { pending: '응답 대기', accepted: '수락', declined: '거절' }[o.status] || o.status)),
+    h('div', { class: 'row between' }, h('span', { class: 'card-title' }, received ? o.fromName || o.fromId : maskName(workerOf(o.workerId, st).name)), h('span', { class: `chip ${o.status === 'accepted' ? 'chip-dark' : o.status === 'declined' ? 'chip-dim' : 'chip-line'}` }, { pending: '응답 대기', accepted: '수락', declined: '거절' }[o.status] || o.status)),
     h('div', { class: 'card-sub' }, `${o.fromRole === 'owner' ? '사업주' : '요청자'} 제안 · ${o.hours ?? '-'}시간 · ${won(o.pay)}`),
     o.message ? h('div', { class: 'small muted' }, `“${o.message}”`) : null,
     received && o.status === 'pending'

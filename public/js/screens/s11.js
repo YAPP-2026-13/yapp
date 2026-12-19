@@ -1,6 +1,6 @@
 // S11 최종 선택 (Claude) — 팀 피그마 프레임 37:544. 사장님이 승인한 사람만 고를 수 있다.
 import { store, totalOf, workerOf, extraOf } from '../store.js';
-import { h, won, nav, toast, avatar } from '../ui.js';
+import { h, won, nav, toast, avatar, maskName } from '../ui.js';
 import { workerLine } from './s07.js';
 
 export const title = '최종 선택';
@@ -42,17 +42,17 @@ export default function render(root, params) {
         ),
       ));
     }
-    send.textContent = a ? `${workerOf(a.workerId, st).name}님에게 확정 요청 보내기` : '승인된 지원자를 골라 주세요';
+    send.textContent = a ? `${maskName(workerOf(a.workerId, st).name)}님에게 확정 요청 보내기` : '승인된 지원자를 골라 주세요';
     send.disabled = !a;
   };
 
   const person = (a, selectable) => {
     const w = workerOf(a.workerId, st);
-    const radio = selectable ? h('input', { type: 'radio', class: 'radio-dot', name: 'pick', checked: pick === a.id, 'aria-label': w.name, onchange: () => { pick = a.id; drawSummary(); } }) : null;
+    const radio = selectable ? h('input', { type: 'radio', class: 'radio-dot', name: 'pick', checked: pick === a.id, 'aria-label': maskName(w.name), onchange: () => { pick = a.id; drawSummary(); } }) : null;
     return h(selectable ? 'label' : 'div', { class: `person${selectable ? '' : ' dim'}`, style: selectable ? 'cursor:pointer' : '' },
       radio,
       avatar(),
-      h('div', { class: 'p-main' }, h('div', { class: 'p-name' }, w.name), h('div', { class: 'p-sub' }, workerLine(w))),
+      h('div', { class: 'p-main' }, h('div', { class: 'p-name' }, maskName(w.name)), h('div', { class: 'p-sub' }, workerLine(w))),
       h('div', { class: 'p-right' }, h('div', { class: 'p-amt' }, `+${extraOf(a).toLocaleString('ko-KR')}`), h('div', { class: 'p-state' }, selectable ? '승인 완료' : a.ownerApproved === false ? '미승인' : '승인 대기')),
     );
   };
@@ -84,7 +84,7 @@ export default function render(root, params) {
       const sel = s.applications.find((a) => a.id === pick);
       store.notify(sel.workerId, `최종 선택됐어요. 조건을 확인해 주세요. (${r.shop})`, s);
     });
-    toast(`${w.name}님에게 확정 요청을 보냈어요`, 'success');
+    toast(`${maskName(w.name)}님에게 확정 요청을 보냈어요`, 'success');
     nav('s12', { id: r.id });
   };
   root.append(summary, h('div', { class: 'cta-bar' }, h('div', { class: 'cta-note' }, '근무자가 조건에 동의하면 거래가 확정돼요'), send));

@@ -1,7 +1,7 @@
 // S01 홈 (Claude) — 팀 피그마 프레임 34:40(대타 구해요) · 38:587(S01-B 일할 수 있어요)
 // 시세 카드 → S25, 필터 칩 → S02, 긴급 띠 → S20, 대타 카드 → S03, 근무자 → S14, + 대타 등록 → S04
 import { store, hourlyOf, totalOf, workHours, dealStage } from '../store.js';
-import { h, won, nav, fmtLeft } from '../ui.js';
+import { h, won, nav, fmtLeft, maskName } from '../ui.js';
 
 export const title = '홈';
 
@@ -167,7 +167,8 @@ function renderWorkers(root, st) {
     if (hs.length >= 12) return '종일';
     return `${Math.min(...hs)}–${(Math.max(...hs) + 1) % 24 || 24}시`;
   };
-  const kind = (w) => (w.mode === 'standby' ? '대기 가능' : w.mode === 'both' ? `긴급 ${w.arriveMin ?? 30}분` : '일반');
+  const kind = (w) => (w.mode === 'standby' ? '대기 가능' : w.mode === 'both' && Number(w.arriveMin) > 0 ? `긴급 ${w.arriveMin}분` : '일반');
+  const pay = (w) => (w.payType === 'total' && Number(w.minTotal) > 0 ? `총 ${Number(w.minTotal).toLocaleString('ko-KR')}~` : `시급 ${Number(w.minHourly || 0).toLocaleString('ko-KR')}~`);
   root.append(
     h('div', { class: 'seg', style: 'margin-top:20px;align-items:center' },
       h('button', { class: 'seg-icon', 'aria-label': '필터', onclick: () => nav('s02') }, svg('filter', 22)),
@@ -180,8 +181,8 @@ function renderWorkers(root, st) {
     h('div', null, list.map((w) =>
       h('button', { class: 'person', onclick: () => nav('s14', { id: w.id }) },
         h('span', { class: 'avatar', 'aria-hidden': 'true' }),
-        h('div', { class: 'p-main' }, h('div', { class: 'p-name' }, w.name), h('div', { class: 'p-sub' }, `${hours(w)} · ${w.region || '-'} ${w.radiusKm ?? '-'}km · ${(w.categories || []).join('·')}`)),
-        h('div', { class: 'p-right' }, h('div', { class: 'p-amt' }, `시급 ${Number(w.minHourly || 0).toLocaleString('ko-KR')}~`), h('div', { class: 'p-state' }, kind(w))),
+        h('div', { class: 'p-main' }, h('div', { class: 'p-name' }, maskName(w.name)), h('div', { class: 'p-sub' }, `${hours(w)} · ${w.region || '-'} ${w.radiusKm ?? '-'}km · ${(w.categories || []).join('·')}`)),
+        h('div', { class: 'p-right' }, h('div', { class: 'p-amt' }, pay(w)), h('div', { class: 'p-state' }, kind(w))),
       ),
     )),
     h('div', { class: 'card', style: 'margin-top:20px' },

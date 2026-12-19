@@ -2,7 +2,7 @@
 // 역제안은 0원 이상 · 1,000원 단위만 (QA #3). 금액은 store.extraOf 하나 (QA #4):
 //   수락하기 = 근무자의 지금 제안에 합의(agreedExtra), 역제안 보내기 = 근무자 응답 대기(counterExtra, 금액엔 아직 안 들어감).
 import { store, totalOf, workerOf, extraOf, negotiationOf, acceptCounter, nowIso } from '../store.js';
-import { h, won, nav, toast, fmtDateTime, avatar } from '../ui.js';
+import { h, won, nav, toast, fmtDateTime, avatar, maskName } from '../ui.js';
 import { approvalChip } from './s07.js';
 
 export const title = '지원자 상세';
@@ -18,6 +18,9 @@ export default function render(root, params) {
     return;
   }
   const w = workerOf(a.workerId, st);
+  const nm = maskName(w.name); // 피그마: 이름 일부만 (김○○)
+  const owner = store.role === 'owner'; // 사업주에게는 추가 보상 금액을 보이지 않는다 (피그마 S09·S10)
+  const amt = (v) => (owner ? '비공개' : `+${won(v)}`);
   const hist = negotiationOf(a, st);
   const extra = extraOf(a);
   const agreed = a.agreedExtra != null;
@@ -36,7 +39,7 @@ export default function render(root, params) {
     h('div', { class: 'row gap', style: 'align-items:flex-start' },
       avatar('lg'),
       h('div', { class: 'grow' },
-        h('div', { style: 'font-size:19px;font-weight:600;letter-spacing:-0.04em' }, w.name),
+        h('div', { style: 'font-size:19px;font-weight:600;letter-spacing:-0.04em' }, nm),
         h('div', { class: 'small muted' }, `신뢰도 ${w.trust || '-'} · 완료 거래 ${w.doneCount ?? Math.max(1, Math.round((w.expYears || 0) * 5))}건 · 취소 ${w.cancelCount ?? 0}건`),
         h('div', { class: 'chips mt-sm' },
           h('span', { class: 'chip' }, '본인 인증'),
@@ -58,9 +61,9 @@ export default function render(root, params) {
       const last = i === hist.length - 1;
       const state = x.kind === 'accept' ? '합의' : last && !agreed ? '응답 대기' : '만료';
       return h('div', { class: `offer${mine ? ' mine' : ''}` },
-        h('div', { class: 'o-head' }, h('span', null, `${mine ? '나' : w.name} · ${fmtDateTime(x.at) || '-'}`), h('span', { class: 'chip chip-line', style: 'min-height:22px;font-size:12px' }, state)),
+        h('div', { class: 'o-head' }, h('span', null, `${mine ? (owner ? '요청자' : '나') : nm} · ${fmtDateTime(x.at) || '-'}`), h('span', { class: 'chip chip-line', style: 'min-height:22px;font-size:12px' }, state)),
         h('div', { class: 'o-title' }, KIND_TITLE[x.kind] || '제안'),
-        h('div', { class: 'o-amt' }, `+${won(x.amount)}`),
+        h('div', { class: 'o-amt' }, amt(x.amount)),
         x.reason ? h('div', { class: 'o-msg' }, x.reason) : null,
       );
     })),
@@ -70,10 +73,10 @@ export default function render(root, params) {
   // 회색 상자: 수락 시 총보상 + 새 금액 제안
   const err = h('div', { class: 'hint' }, `1,000원 단위 · 경매 마감(${fmtDateTime(r.deadline)}) 전까지 유효해요`);
   const box = h('div', { class: 'info-box' },
-    h('div', { class: 'strong' }, agreed ? `${w.name}님과 합의했어요 · 총보상 ${won(totalOf(r, extra))}` : `${w.name}님 제안을 수락하면 · 총보상 ${won(totalOf(r, extra))}`),
-    h('div', { class: 'small muted mt-sm' }, `기본 급여 ${won(r.basePay).replace('원', '')} (사업주) + 추가 보상 ${won(extra).replace('원', '')} (나)`),
+    h('div', { class: 'strong' }, owner ? `기본 급여 ${won(r.basePay)} · 추가 보상은 요청자와 근무자만 봐요` : agreed ? `${nm}님과 합의했어요 · 총보상 ${won(totalOf(r, extra))}` : `${nm}님 제안을 수락하면 · 총보상 ${won(totalOf(r, extra))}`),
+    owner ? null : h('div', { class: 'small muted mt-sm' }, `기본 급여 ${won(r.basePay).replace('원', '')} (사업주) + 추가 보상 ${won(extra).replace('원', '')} (나)`),
   );
-  if (r.negotiable && !locked && !agreed) {
+  if (r.negotiable && !locked && !agreed && !owner) {
     box.append(
       h('div', { class: 'label', style: 'margin-top:16px' }, '새로운 금액으로 제안하기'),
       h('div', { class: 'input-wrap mt-sm' },
@@ -123,12 +126,13 @@ export default function render(root, params) {
   };
 
   const cta = h('div', { class: 'cta-bar' });
-  if (locked || agreed) {
+  if (locked || agreed || owner) {
     cta.append(
       h('div', { class: 'cta-note' }, a.declined ? '거절한 지원자예요.' : '근무 확정은 사장님 승인과 최종 선택 뒤에 이뤄져요.'),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn', onclick: () => nav('s07', { id: r.id }) }, '목록'),
-        a.ownerApproved === true && !a.declined
+        owner ? h('button', { class: 'btn btn-primary', onclick: () => nav('s10', { token: r.ownerToken }) }, '승인 화면으로')
+        : a.ownerApproved === true && !a.declined
           ? h('button', { class: 'btn btn-primary', onclick: () => nav('s11', { id: r.id, pick: a.id }) }, '선택하기')
           : h('button', { class: 'btn btn-primary', onclick: () => nav('s09', { id: r.id }) }, '사장님께 승인 요청'),
       ),

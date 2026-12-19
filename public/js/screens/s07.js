@@ -1,7 +1,7 @@
 // S07 지원자 목록 · A04 지원자 리스팅 (Claude) — 팀 피그마 프레임 36:379
 // 금액은 store.extraOf(지원서) 하나만 쓴다 (QA #4: 역제안은 근무자가 받아들이기 전까지 금액에 안 들어감).
 import { store, workerOf, dealStage, nowIso, extraOf, negotiationOf } from '../store.js';
-import { h, won, nav, toast, loadAi, fmtDateTime, fmtLeft, fmtExp, avatar } from '../ui.js';
+import { h, won, nav, toast, loadAi, fmtDateTime, fmtLeft, fmtExp, avatar, maskName } from '../ui.js';
 
 export const title = '지원자 목록';
 
@@ -74,7 +74,7 @@ export default function render(root, params) {
       left && left !== '마감' ? h('span', { class: 'chip' }, `마감 ${left} 전`) : null,
     ),
     h('div', { class: 'card-title mt-sm' }, `${r.shop} · ${String(r.date).slice(5).replace('-', '/')} ${r.start}–${r.end}`),
-    h('div', { class: 'small muted mt-sm' }, `기본 급여 ${won(r.basePay).replace('원', '')} · 최초 추가 보상 +${won(r.extraPay).replace('원', '')} · ${r.negotiable ? '협상 가능' : '조건 고정'} · 마감 ${fmtDateTime(r.deadline)}`),
+    h('div', { class: 'small muted mt-sm' }, `기본 급여 ${won(r.basePay).replace('원', '')} · ${store.role === 'owner' ? '추가 보상 비공개' : `최초 추가 보상 +${won(r.extraPay).replace('원', '')}`} · ${r.negotiable ? '협상 가능' : '조건 고정'} · 마감 ${fmtDateTime(r.deadline)}`),
     h('div', { class: 'stat-grid', style: 'margin-top:16px' },
       h('div', { class: 'stat-box' }, h('span', { class: 'num' }, apps.length), h('span', { class: 'stat-label' }, '지원')),
       h('div', { class: 'stat-box' }, h('span', { class: 'num' }, pending), h('span', { class: 'stat-label' }, '승인 대기')),
@@ -110,12 +110,12 @@ function bidCard(r, a, w) {
     h('div', { class: 'row gap' },
       avatar(),
       h('div', { class: 'grow' },
-        h('div', { class: 'strong' }, w.name),
+        h('div', { class: 'strong' }, maskName(w.name)),
         h('div', { class: 'small muted', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, workerLine(w), matchSlot(r, a, w)),
       ),
       a.selected ? h('span', { class: 'chip chip-dark' }, '최종 선택') : approvalChip(a.ownerApproved),
     ),
-    h('div', { class: 'ask-strip' }, h('span', { class: 'stat-label' }, '희망 추가 보상'), h('span', { class: 'num' }, `+${won(extraOf(a))}`)),
+    h('div', { class: 'ask-strip' }, h('span', { class: 'stat-label' }, '희망 추가 보상'), h('span', { class: 'num' }, store.role === 'owner' ? '비공개' : `+${won(extraOf(a))}`)),
     h('div', { class: 'small', style: 'margin:10px 0 12px' }, negotiationLine(a)),
     h('div', { class: 'btn-row' },
       h('button', { class: 'btn', onclick: () => nav('s08', { id: a.id }) }, '보상 협상'),
