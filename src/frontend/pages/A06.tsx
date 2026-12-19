@@ -7,6 +7,8 @@ import { api } from "../lib/api.ts";
 import { won } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
 import type { DealSummary } from "../mocks/deals.ts";
 import { Pending } from "./_pending.tsx";
 import heroCheck from "../assets/icons/a06-hero-check.svg";
@@ -21,6 +23,9 @@ export default function A06() {
   const navigate = useNavigate();
   const { bidId = "b1" } = useParams({ strict: false }) as { bidId?: string };
   const q = useQuery(() => api.dealForBid(bidId), [bidId]);
+  // 요청자가 예치(동의)·취소하면 내 알림(user:<me>)으로 온다 → 다시 불러서 대기/확정 상태를 바꾼다
+  const { me } = useMe();
+  useTopic(me ? `user:${me.id}` : null, (e) => e.event === "notification.created" && String(e.data?.kind ?? "").startsWith("deal.") && q.reload());
   if (q.data === undefined) return <Pending q={q} title="최종 확인" />;
   if (q.data === null)
     return (
@@ -31,10 +36,10 @@ export default function A06() {
         </Body>
       </Screen>
     );
-  return <Final d={q.data} />;
+  return <Final d={q.data} reload={q.reload} />;
 }
 
-function Final({ d }: { d: DealSummary }) {
+function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
   const navigate = useNavigate();
   const [agree, setAgree] = useState(true);
   const agreed = !!d.workerAgreedAt;
@@ -53,7 +58,9 @@ function Final({ d }: { d: DealSummary }) {
       return navigate({ to: "/deals" });
     }
     const deal = await api.confirmDeal(d.dealId);
-    navigate({ to: deal.status === "confirmed" ? `/result/won?deal=${deal.id}` : "/deals" });
+    // 요청자가 아직 예치 전이면 이 화면에 남아 "기다리는 중"을 보여준다
+    if (deal.status === "confirmed") navigate({ to: `/result/won?deal=${deal.id}` });
+    else reload();
   });
 
   return (
@@ -125,13 +132,32 @@ function Final({ d }: { d: DealSummary }) {
         </label>
       </main>
 
-      <CtaBar hint={act.error ?? (agreed ? "동의했어요. 요청자가 예치하면 근무가 확정돼요." : "동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.")}>
+      <CtaBar
+        hint={
+          act.error ??
+          (d.status === "confirmed"
+            ? "근무가 확정됐어요."
+            : d.status === "canceled" || d.status === "expired"
+              ? "이 거래는 종료됐어요."
+              : agreed
+                ? `동의했어요. ${d.requester}님이 예치하면 근무가 확정돼요.`
+                : d.requesterAgreedAt
+                  ? `${d.requester}님이 예치를 마쳤어요. 동의하면 바로 확정돼요.`
+                  : "동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.")
+        }
+      >
         <Button variant="secondary" disabled={act.pending || d.status !== "pending"} onClick={() => act.run("reject")}>
           제안 거절
         </Button>
-        <Button className="a06-cta" disabled={!agree || agreed || act.pending || d.status !== "pending"} onClick={() => act.run("agree")}>
-          {agreed ? "동의 완료" : "조건에 동의하기"}
-        </Button>
+        {d.status === "confirmed" ? (
+          <Button className="a06-cta" onClick={() => navigate({ to: `/result/won?deal=${d.dealId}` })}>
+            확정된 거래 보기
+          </Button>
+        ) : (
+          <Button className="a06-cta" disabled={!agree || agreed || act.pending || d.status !== "pending"} onClick={() => act.run("agree")}>
+            {agreed ? "예치 기다리는 중" : "조건에 동의하기"}
+          </Button>
+        )}
       </CtaBar>
     </Screen>
   );

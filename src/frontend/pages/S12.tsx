@@ -9,6 +9,7 @@ import { won } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
 import type { DealSummary } from "../mocks/deals.ts";
 import { Pending } from "./_pending.tsx";
 import moneySafeHero from "../assets/icons/money-safe-hero.svg";
@@ -31,7 +32,10 @@ export default function S12() {
   const navigate = useNavigate();
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
   const q = useQuery(() => api.dealForShift(shiftId), [shiftId]);
+  const { me } = useMe();
   useTopic(`shift:${shiftId}`, (e) => e.event.startsWith("deal.") && q.reload());
+  // 근무자 동의(deal.agreed)는 공고 토픽이 아니라 내 알림으로만 온다
+  useTopic(me ? `user:${me.id}` : null, (e) => e.event === "notification.created" && String(e.data?.kind ?? "").startsWith("deal.") && q.reload());
   if (q.data === undefined) return <Pending q={q} title="거래 확정" />;
   if (q.data === null)
     return (
