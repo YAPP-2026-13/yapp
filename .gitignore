@@ -19,3 +19,6 @@ docs/figma-overview.png
 # OS 파일
 .DS_Store
 Thumbs.db
+
+# local-only paper drafts
+docs/paper/
