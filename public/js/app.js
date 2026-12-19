@@ -8,10 +8,10 @@ const modules = {}; // id → { mod } | { error }
 
 const ROLE_LABEL = { requester: '요청자', worker: '근무자', owner: '사업주' };
 const TABS = [
-  { id: 'home', label: '홈', icon: '🏠', screen: 's01', match: ['s01', 's02', 's03', 's14', 's25'] },
-  { id: 'reg', label: '등록', icon: '➕', screen: 'reg', match: ['reg', 's04', 's05', 's16', 's19'] },
-  { id: 'deals', label: '내 거래', icon: '🤝', screen: 's13', match: ['s13', 's07', 's08', 's09', 's11', 's12', 's18', 's21', 's22'] },
-  { id: 'my', label: '마이', icon: '👤', screen: 's24', match: ['s24', 's23'] },
+  { id: 'home', label: '홈', icon: '🎄', screen: 's01', match: ['s01', 's02', 's03', 's14', 's25'] },
+  { id: 'reg', label: '등록', icon: '🎁', screen: 'reg', match: ['reg', 's04', 's05', 's16', 's19'] },
+  { id: 'deals', label: '내 거래', icon: '🔔', screen: 's13', match: ['s13', 's07', 's08', 's09', 's11', 's12', 's18', 's21', 's22'] },
+  { id: 'my', label: '마이', icon: '⭐', screen: 's24', match: ['s24', 's23'] },
 ];
 const TAB_ROOTS = new Set(['s01', 'reg', 's13', 's24']);
 

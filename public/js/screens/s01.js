@@ -1,5 +1,5 @@
 // S01 홈: 대타 목록 · 근무 가능 인력 · 긴급 요청, 정렬 (Claude)
-import { store, hourlyOf, totalOf, workHours, dealStage, stageLabel } from '../store.js';
+import { store, hourlyOf, totalOf, workHours, dealStage, stageLabel, myWorkerIds } from '../store.js';
 import { h, won, nav, fmtDateTime } from '../ui.js';
 
 export const title = '홈';
@@ -43,13 +43,46 @@ export default function render(root) {
   const avgTotal = open.length ? open.reduce((a, r) => a + totalOf(r), 0) / open.length : 0;
   const maxExtra = Math.max(0, ...open.map((r) => Number(r.extraPay) || 0));
 
+  // 내 크리스마스 수익: 내가 지원해 승인·선택된 건과 수락한 제안의 총보상 합
+  const mine = myWorkerIds(st);
+  const myApps = st.applications.filter((a) => mine.includes(a.workerId) && a.ownerApproved !== false);
+  const earn = myApps.reduce((sum, a) => {
+    const r = st.requests.find((x) => x.id === a.requestId);
+    return r ? sum + totalOf(r, a.counterExtra ?? a.proposedExtra) : sum;
+  }, 0) + st.offers.filter((o) => mine.includes(o.workerId) && o.status === 'accepted').reduce((s, o) => s + (Number(o.pay) || 0), 0);
+  const premium = open.length ? open.reduce((s, r) => s + (Number(r.extraPay) || 0) / (Number(r.basePay) || 1), 0) / open.length : 0;
+  const demand = open.length + st.emergencies.length;
+  const supply = st.workers.filter((w) => w.public).length || 1;
+  const index = Math.min(100, Math.round((demand / (demand + supply)) * 100));
+
+  const series = [...st.requests].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).map((r) => totalOf(r));
+
   root.append(
-    h('div', { class: 'ticker' },
-      h('button', { class: 'tick tick-link', onclick: () => nav('s25') }, '📈 ', h('b', null, '시세판'), ' →'),
-      h('div', { class: 'tick' }, '평균 총보상 ', h('b', null, won(avgTotal))),
-      h('div', { class: 'tick' }, '최고 추가 보상 ', h('b', { class: 'red' }, won(maxExtra))),
-      h('div', { class: 'tick' }, '모집 중 ', h('b', null, `${open.length}건`)),
-      h('div', { class: 'tick' }, '긴급 ', h('b', { class: 'red' }, `${st.emergencies.length}건`)),
+    h('div', { class: 'hero orn', dataset: { orn: '🎄' } },
+      h('div', { class: 'hero-label' }, '내 크리스마스 수익 (예상)', h('span', { class: 'pill pill-up' }, `+${Math.round(premium * 100)}%`)),
+      h('div', { class: 'hero-amount' }, Math.round(earn).toLocaleString('ko-KR'), h('small', null, '원')),
+      h('div', { class: 'small muted' }, `진행 ${myApps.length}건 · 평소 대비 크리스마스 추가 보상 평균 +${Math.round(premium * 100)}%`),
+      h('div', { class: 'btn-row mt' },
+        h('button', { class: 'btn btn-sm', onclick: () => nav('s13', { tab: 'applied' }) }, '내 거래'),
+        h('button', { class: 'btn btn-sm btn-primary', onclick: () => nav('s04') }, '대타 요청'),
+      ),
+    ),
+    h('div', { class: 'icon-row' },
+      [['📈', '시세판', 's25'], ['🎁', '대타 등록', 's04'], ['🕒', '가능 시간', 's05'], ['🚨', '긴급', 's19'], ['⏳', '대기', 's16']].map(([ic, label, scr]) =>
+        h('button', { class: 'icon-circle', onclick: () => nav(scr) }, h('span', null, ic), h('span', null, label))),
+    ),
+    h('div', { class: 'widgets' },
+      h('button', { class: 'widget card-link orn', dataset: { orn: '⭐' }, onclick: () => nav('s25') },
+        h('div', { class: 'widget-title' }, '평균 총보상'),
+        h('div', { class: 'widget-value' }, won(avgTotal)),
+        sparkline(series),
+        h('div', null, h('span', { class: 'pill pill-up' }, `최고 추가 ${won(maxExtra)}`)),
+      ),
+      h('div', { class: 'widget orn', dataset: { orn: '🔔' } },
+        h('div', { class: 'widget-title' }, '크리스마스 일손 지수'),
+        gauge(index),
+        h('div', { class: 'tiny faint', style: 'text-align:center' }, `구인 ${demand} · 가능 인력 ${supply} · ${index >= 50 ? '일손 부족' : '여유'}`),
+      ),
     ),
     h('div', { class: 'tabs-line' },
       [['requests', `대타 목록 ${open.length}`], ['workers', `근무 가능 인력 ${st.workers.filter((w) => w.public).length}`], ['emergencies', `긴급 요청 ${st.emergencies.length}`]].map(([k, label]) =>
@@ -110,7 +143,7 @@ export function requestCard(r, st) {
     h('div', { class: 'card-sub' }, `${String(r.date).slice(5).replace('-', '/')} ${r.start}–${r.end} · ${workHours(r.start, r.end, r.breakMin)}시간 · ${r.region || ''}`),
     h('div', { class: 'row between mt' },
       h('div', { class: 'small muted' }, `기본 ${won(r.basePay)} + 추가 `, h('span', { class: 'red' }, won(r.extraPay))),
-      h('div', { class: 'num num-lg' }, won(totalOf(r))),
+      h('div', { class: 'row gap-sm' }, h('span', { class: 'num num-lg' }, won(totalOf(r))), h('span', { class: 'pill pill-up' }, `+${Math.round(((Number(r.extraPay) || 0) / (Number(r.basePay) || 1)) * 100)}%`)),
     ),
     h('div', { class: 'row between tiny faint mt-sm' }, h('span', null, `지원 ${apps}명 · 시급 ${won(hourlyOf(r))}`), h('span', null, `마감 ${fmtDateTime(r.deadline)}`)),
   );
@@ -153,4 +186,27 @@ function renderEmergencies(root, st) {
       ),
     ),
   )));
+}
+
+// 작은 선 그래프 (인라인 SVG)
+function sparkline(values) {
+  const box = h('span');
+  if (values.length < 2) return box;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${30 - ((v - min) / (max - min || 1)) * 26}`).join(' ');
+  box.innerHTML = `<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  return box;
+}
+
+// 반원 게이지 0~100 (인라인 SVG)
+function gauge(value) {
+  const box = h('span');
+  const color = value >= 70 ? 'var(--red)' : value >= 50 ? 'var(--gold)' : 'var(--green)';
+  box.innerHTML = `<svg class="gauge" viewBox="0 0 100 60" aria-label="일손 지수 ${value}">
+    <path d="M10 52 A40 40 0 0 1 90 52" fill="none" stroke="var(--card-2)" stroke-width="9" stroke-linecap="round" pathLength="100"/>
+    <path d="M10 52 A40 40 0 0 1 90 52" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${value} 100"/>
+    <text x="50" y="50" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)">${value}</text>
+  </svg>`;
+  return box;
 }
