@@ -225,11 +225,14 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 /* ── Hour Timeline (S05 · S14) ─────────────────────── */
 .ds-timeline { display: flex; flex-direction: column; gap: 6px; width: 100%; user-select: none; }
 .ds-timeline .bar { position: relative; display: flex; gap: 2px; height: 40px; touch-action: none; }
-.ds-timeline .bar.readonly { height: 28px; }
+/* 보기 전용은 낮은 막대 (Figma 38:828) */
+.ds-timeline.readonly { gap: 8px; }
+.ds-timeline.readonly .bar { height: 28px; }
+.ds-timeline.readonly .cell { border-radius: 3px; }
 .ds-timeline .cell { flex: 1; border-radius: 4px; background: var(--fill-normal-interaction-pressed); transition: background .1s; }
-.ds-timeline .cell.on { background: var(--accent-green-default); }
-.ds-timeline .handle { position: absolute; top: 50%; width: 8px; height: 24px; margin: -12px 0 0 -4px; border-radius: 4px; background: #fff; border: 2px solid var(--accent-green-default); pointer-events: none; }
-.ds-timeline .scale { display: flex; justify-content: space-between; color: var(--text-normal-assistive); }
+.ds-timeline .cell.on { background: var(--color-green-50); }
+.ds-timeline .handle { position: absolute; top: 50%; width: 8px; height: 24px; margin: -12px 0 0 -4px; border-radius: 4px; background: var(--background-normal-normal); border: 2px solid var(--color-green-50); pointer-events: none; }
+.ds-timeline .scale { display: flex; justify-content: space-between; color: var(--text-normal-alternative); }
 
 /* ── Bottom Sheet ──────────────────────────────────── */
 .ds-sheet-backdrop { position: fixed; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 430px; transform: translateX(-50%); overflow: hidden; }

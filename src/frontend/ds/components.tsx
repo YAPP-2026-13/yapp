@@ -488,10 +488,10 @@ export function HourTimeline({
 
   const pct = (h: number) => `${((h - from) / hours.length) * 100}%`;
   return (
-    <div className="ds-timeline">
+    <div className={cx("ds-timeline", readOnly && "readonly")}>
       <div
         ref={barRef}
-        className={cx("bar", readOnly && "readonly")}
+        className="bar"
         onPointerDown={
           readOnly
             ? undefined
