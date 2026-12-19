@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 // GET /workers?region&date&startHour&endHour&field&urgent&sort (로그인 필요). 요청자 역할의 홈. 칩·정렬을 누르면 다시 불러온다.
 // 역할을 요청자로 바꾼 근무자도 가능 시간을 공개했으면 보인다 (나 자신은 빠짐).
-import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
+import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle } from "../ds/index.ts";
 import { filterFromChips, workersApi, type WorkerSort } from "../lib/api.workers.ts";
 import { useQuery } from "../lib/query.ts";
 import { useMe } from "../lib/session.ts";
@@ -17,7 +17,6 @@ const SORT_KEY: Record<(typeof SORTS)[number], WorkerSort> = { "희망 시급순
 
 export default function S01B() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("근무자 찾기");
   const [filters, setFilters] = useState<string[]>(["성수동 3km"]);
   const [sort, setSort] = useState<(typeof SORTS)[number]>("희망 시급순");
   const q = useQuery(() => workersApi.list({ ...filterFromChips(filters), sort: SORT_KEY[sort] }), [filters.join("|"), sort]);
@@ -27,15 +26,6 @@ export default function S01B() {
     <Screen bg="home">
       <AppBar title="SOLO EXCHANGE" brand action={<AlarmLink />} />
       <main className="ds-body">
-        <Segmented
-          options={["대타 찾기", "근무자 찾기"]}
-          value={tab}
-          onChange={(v) => {
-            setTab(v);
-            if (v === "대타 찾기") navigate({ to: "/" });
-          }}
-        />
-
         <div className="s01b-filters">
           <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "workers" } })}>
             <Icon name="tune" />

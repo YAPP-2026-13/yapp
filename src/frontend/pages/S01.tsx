@@ -1,7 +1,6 @@
 // S01 홈 · 대타 찾기 — Figma 34:40
-import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, BottomNav, Card, Chip, Empty, ErrorBox, Fab, Icon, icons, Loading, Meta, Screen, SectionTitle, Segmented, ShiftCard, TrendChip } from "../ds/index.ts";
+import { AppBar, Badge, BottomNav, Card, Chip, Empty, ErrorBox, Fab, Icon, icons, Loading, Meta, Screen, SectionTitle, ShiftCard, TrendChip } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { useMyLocation, withDistance } from "../lib/geo.ts";
 import { useQuery } from "../lib/query.ts";
@@ -12,7 +11,6 @@ import "./S01.css";
 
 export default function S01() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("대타 찾기");
   const shifts = useQuery(() => api.homeShifts(), []);
   const { here } = useMyLocation();
   useTopic("market", () => shifts.reload());
@@ -20,16 +18,7 @@ export default function S01() {
   return (
     <Screen bg="home">
       <AppBar title="SOLO EXCHANGE" brand action={<AlarmLink />} />
-      <main className="ds-body">
-        <Segmented
-          options={["대타 찾기", "근무자 찾기"]}
-          value={tab}
-          onChange={(v) => {
-            setTab(v);
-            if (v === "근무자 찾기") navigate({ to: "/workers" });
-          }}
-        />
-
+      <main className="ds-body s01-body">
         <MarketCard />
 
         <Card tone="red" className="s01-emergency">

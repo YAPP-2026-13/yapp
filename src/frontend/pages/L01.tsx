@@ -6,7 +6,7 @@ import { Button, Icon, Input } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
-import { homeOf, login } from "../lib/session.ts";
+import { currentMe, homeOf, login } from "../lib/session.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import "./L01.css";
 
@@ -26,7 +26,7 @@ export default function L01() {
   const { next } = useSearch({ strict: false }) as { next?: string };
   const market = useQuery(() => api.market(), []);
   const submit = useAction(async () => {
-    if (isMock()) return navigate({ to: "/" });
+    if (isMock()) return navigate({ to: homeOf(currentMe()?.role) });
     const me = await login(id.trim(), pw);
     navigate({ to: next && next.startsWith("/") ? next : homeOf(me.role) });
   });

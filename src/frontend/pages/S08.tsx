@@ -3,7 +3,7 @@
 // shift:<id> 의 offer.countered(이 지원)가 오면 다시 부른다.
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, SpeechBubble, signedWon } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, Chip, ConfirmSheet, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, SpeechBubble, signedWon } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -37,6 +37,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
   const [offers, setOffers] = useState<Offer[]>(v.offers);
   const [amount, setAmount] = useState<number | null>(null);
   const [reason, setReason] = useState("");
+  const [asking, setAsking] = useState(false);
   // 서버에서 다시 받으면 내역을 바꾼다
   const [seen, setSeen] = useState(v.offers);
   if (seen !== v.offers) {
@@ -217,7 +218,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
               : "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.")
         }
       >
-        <Button variant="secondary" disabled={act.pending} onClick={() => act.run("reject")}>
+        <Button variant="secondary" disabled={act.pending || !waitingMe} onClick={() => setAsking(true)}>
           제안 거절
         </Button>
         <Button variant="secondary" disabled={act.pending || amount === null || (!isMock() && (!v.active || mine))} onClick={() => act.run("counter")}>
@@ -227,6 +228,19 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
           제안 수락
         </Button>
       </CtaBar>
+
+      {asking && (
+        <ConfirmSheet
+          title={`${v.workerName}님 제안을 거절할까요?`}
+          description="거절한 제안은 다시 수락할 수 없어요."
+          confirmLabel="거절하기"
+          onConfirm={() => {
+            setAsking(false);
+            void act.run("reject");
+          }}
+          onClosed={() => setAsking(false)}
+        />
+      )}
     </Screen>
   );
 }

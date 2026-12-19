@@ -3,7 +3,7 @@
 // shift:<id> 의 offer.countered(이 지원)·deal.selected 가 오면 다시 부른다.
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Button, CtaBar, Dot, Input, OfferCard, Screen, SectionDivider, SectionTitle, signedWon } from "../ds/index.ts";
+import { AppBar, Button, ConfirmSheet, CtaBar, Dot, Input, OfferCard, Screen, SectionDivider, SectionTitle, signedWon } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -39,6 +39,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
   }
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
+  const [asking, setAsking] = useState<"reject" | "withdraw" | null>(null);
 
   const latestOther = [...offers].reverse().find((o) => o.from === "other")!;
   const last = offers[offers.length - 1]!;
@@ -164,7 +165,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
         </section>
 
         <div className="a05-withdraw">
-          <Button variant="text" block={false} disabled={!v.active && !isMock()} onClick={() => act.run("withdraw")}>
+          <Button variant="text" block={false} disabled={!v.active && !isMock()} onClick={() => setAsking("withdraw")}>
             지원 철회하기
           </Button>
           <p className="t-body-xs c-assist">최종 확정 전까지 철회할 수 있어요</p>
@@ -177,7 +178,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
         </CtaBar>
       ) : (
         <CtaBar hint={act.error ?? "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요."}>
-          <Button variant="secondary" disabled={act.pending || (!isMock() && !othersPending)} onClick={() => act.run("reject")}>
+          <Button variant="secondary" disabled={act.pending || (!isMock() && !othersPending)} onClick={() => setAsking("reject")}>
             제안 거절
           </Button>
           <Button variant="secondary" disabled={!amountNum || act.pending || (!isMock() && (!v.active || (last.from === "me" && last.status === "pending")))} onClick={() => act.run("counter")}>
@@ -187,6 +188,19 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
             제안 수락
           </Button>
         </CtaBar>
+      )}
+
+      {asking && (
+        <ConfirmSheet
+          title={asking === "reject" ? "제안을 거절할까요?" : "지원을 철회할까요?"}
+          description={asking === "reject" ? "거절한 제안은 다시 수락할 수 없어요." : "철회하면 주고받은 보상 제안도 함께 끝나요."}
+          confirmLabel={asking === "reject" ? "거절하기" : "철회하기"}
+          onConfirm={() => {
+            setAsking(null);
+            void act.run(asking);
+          }}
+          onClosed={() => setAsking(null)}
+        />
       )}
     </Screen>
   );
