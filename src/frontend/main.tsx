@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { router } from "./router.tsx";
 import "./ds/base.css";
+import "./ds/responsive.css"; // 태블릿·데스크톱 배치 (휴대폰은 Figma 그대로)
 import { isMock } from "./lib/mockMode.ts"; // ?mock=1 플래그를 앱 시작 때 읽어 둔다
 import { setUnauthorizedHandler } from "./lib/http.ts";
 
