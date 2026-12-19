@@ -7,18 +7,23 @@ import assignment from "../assets/icons/assignment.svg";
 import calendarClockFilled from "../assets/icons/calendar-clock-filled.svg";
 import chatBubble from "../assets/icons/chat-bubble.svg";
 import chevronRight from "../assets/icons/chevron-right.svg";
-import chevronRightStrong from "../assets/icons/chevron-right-strong.svg";
+import chevronRight20 from "../assets/icons/chevron-right-20.svg";
 import christmasClock from "../assets/icons/christmas-clock.svg";
 import clock from "../assets/icons/clock.svg";
 import flame from "../assets/icons/flame.svg";
+import groupFilled from "../assets/icons/group-filled.svg";
 import homeActive from "../assets/icons/home-active.svg";
 import legendDotLime from "../assets/icons/legend-dot-lime.svg";
 import legendDotRed from "../assets/icons/legend-dot-red.svg";
 import lightning from "../assets/icons/lightning.svg";
 import locationFilled from "../assets/icons/location-filled.svg";
 import lock from "../assets/icons/lock.svg";
+import lockFilled from "../assets/icons/lock-filled.svg";
 import moneyCandle from "../assets/icons/money-candle.svg";
+import notch from "../assets/icons/notch.svg";
+import trendUp from "../assets/icons/trend-up.svg";
 import tune from "../assets/icons/tune.svg";
+import wallet from "../assets/icons/wallet.svg";
 
 export const icons = {
   "account-circle": accountCircle,
@@ -29,18 +34,23 @@ export const icons = {
   "calendar-clock-filled": calendarClockFilled,
   "chat-bubble": chatBubble,
   "chevron-right": chevronRight,
-  "chevron-right-strong": chevronRightStrong,
+  "chevron-right-20": chevronRight20,
   "christmas-clock": christmasClock,
   clock,
   flame,
+  "group-filled": groupFilled,
   "home-active": homeActive,
   "legend-dot-lime": legendDotLime,
   "legend-dot-red": legendDotRed,
   lightning,
   "location-filled": locationFilled,
   lock,
+  "lock-filled": lockFilled,
   "money-candle": moneyCandle,
+  notch,
+  "trend-up": trendUp,
   tune,
+  wallet,
 } as const;
 
 export type IconName = keyof typeof icons;

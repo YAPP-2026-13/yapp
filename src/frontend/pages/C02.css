@@ -3,11 +3,6 @@
 .c02-messages { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .c02-system { display: flex; justify-content: center; }
 .c02-system .ds-meta { padding: 4px 12px; border-radius: var(--radius-md); background: var(--fill-normal-interaction-hover); }
-.c02-line { display: flex; align-items: flex-end; gap: 6px; }
-.c02-line.me { justify-content: flex-end; }
-.c02-bubble { max-width: 240px; padding: 10px 12px; border-radius: var(--radius-lg); white-space: pre-line; overflow-wrap: anywhere; }
-.c02-bubble.other { background: var(--fill-normal-interaction-hover); color: var(--text-normal-normal); }
-.c02-bubble.me { background: var(--accent-green-default); color: var(--static-white); }
 .c02-composer { position: sticky; bottom: 0; z-index: 9; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 28px; background: var(--background-normal-normal); border-top: 1px solid var(--line-normal-neutral); margin: 0; }
 .c02-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .c02-icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex: none; }

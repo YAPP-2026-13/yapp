@@ -56,8 +56,9 @@ img { display: block; }
   border-top: 1px solid var(--line-normal-neutral);
 }
 .ds-bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-normal-assistive); }
-.ds-bottomnav a.on { color: var(--text-primary-normal); }
-.ds-bottomnav a.on img { filter: none; }
+.ds-bottomnav a > span:last-child { color: var(--text-normal-alternative); }
+.ds-bottomnav a.on { color: var(--accent-red-default); }
+.ds-bottomnav a.on > span:last-child { color: var(--text-primary-normal); }
 
 /* ── Button ────────────────────────────────────────── */
 .ds-btn {
@@ -80,7 +81,7 @@ img { display: block; }
   display: inline-flex; align-items: center; gap: 6px;
   padding: 12px 18px; border-radius: var(--radius-xl);
   background: var(--fill-primary-normal-normal); color: var(--static-white);
-  box-shadow: 0 6px 16px #ea494f40; cursor: pointer;
+  cursor: pointer;
 }
 
 /* CTA 바 (화면 하단 고정 버튼 영역) */
@@ -114,7 +115,7 @@ img { display: block; }
   transition: background .15s, color .15s, transform .08s;
 }
 .ds-chip:active { transform: scale(0.97); }
-.ds-chip.on { background: var(--accent-lime-default); border-color: var(--accent-lime-default); color: var(--text-primary-assistive); }
+.ds-chip.on { background: var(--accent-lime-default); border-color: var(--accent-lime-default); color: var(--text-primary-normal); }
 
 /* ── Badge / Tag ───────────────────────────────────── */
 .ds-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-md); white-space: nowrap; flex: none; }
@@ -133,7 +134,7 @@ img { display: block; }
 /* ── Section Title ─────────────────────────────────── */
 .ds-section-title { display: flex; align-items: center; width: 100%; }
 .ds-section-title .title { flex: 1; color: var(--text-normal-strong); }
-.ds-section-title .action { color: var(--text-normal-alternative); background: none; border: 0; padding: 0; cursor: pointer; }
+.ds-section-title .action { color: var(--text-normal-neutral); background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* ── Card ──────────────────────────────────────────── */
 .ds-card {
@@ -148,15 +149,32 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-card.red { background: var(--surface-red-subtle); border-color: var(--line-primary-assistive); }
 
 /* ── Pay Box (기본 급여 / 추가 보상 / 총 보상) ───────── */
-.ds-pay { display: flex; gap: 8px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--accent-green-default); }
-.ds-pay > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ds-pay { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--accent-green-default); white-space: nowrap; }
+.ds-pay .breakdown { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ds-pay .line { display: flex; justify-content: space-between; }
 .ds-pay .k { color: var(--accent-green-neutral); }
-.ds-pay .v { color: var(--static-white); }
-.ds-pay .v.total { color: var(--accent-lime-default); }
+.ds-pay .v { color: var(--static-white); font-weight: 600; }
+.ds-pay .tear { align-self: stretch; border-left: 1px dashed var(--accent-green-neutral); opacity: .6; }
+.ds-pay .sum { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ds-pay .total { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.0075em; color: var(--accent-lime-default); }
+/* 절취선 위아래 홈. 가운데가 절취선에 오도록: 오른쪽 여백 14 + 총 보상 92 + 간격 14 - 반지름 */
+.ds-pay .notch { position: absolute; right: 115px; }
+.ds-pay .notch.top { top: -6px; }
+.ds-pay .notch.bottom { bottom: -6px; }
+
+/* ── Trend Chip ────────────────────────────────────── */
+.ds-trend { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: var(--radius-md); background: var(--accent-red-default); color: var(--static-white); font-weight: 600; white-space: nowrap; flex: none; }
+
+/* ── Chat Bubble ───────────────────────────────────── */
+.ds-chat-bubble { display: flex; align-items: flex-end; gap: 6px; width: 100%; }
+.ds-chat-bubble.me { flex-direction: row-reverse; }
+.ds-chat-bubble .bubble { max-width: 240px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--fill-normal-interaction-hover); color: var(--text-normal-normal); white-space: pre-line; overflow-wrap: anywhere; }
+.ds-chat-bubble.me .bubble { background: var(--accent-green-default); color: var(--static-white); }
+.ds-chat-bubble .time { flex: none; color: var(--text-normal-assistive); white-space: nowrap; }
 
 /* ── Segmented ─────────────────────────────────────── */
 .ds-segmented { display: flex; height: 44px; padding: 4px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); width: 100%; }
-.ds-segmented button { flex: 1; border: 0; background: none; border-radius: var(--radius-lg); cursor: pointer; color: var(--text-normal-alternative); transition: background .15s, color .15s; }
+.ds-segmented button { flex: 1; border: 0; background: none; border-radius: var(--radius-lg); cursor: pointer; color: var(--text-normal-neutral); transition: background .15s, color .15s; }
 .ds-segmented button.on { background: var(--accent-lime-default); color: var(--text-normal-strong); }
 
 /* ── Info Row (라벨 · 값) ──────────────────────────── */

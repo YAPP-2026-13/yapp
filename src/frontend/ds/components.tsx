@@ -2,7 +2,7 @@
 // 스타일은 base.css의 ds-* 클래스, 색·글자는 tokens.css 변수를 쓴다.
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon, icons, type IconName } from "./icons.tsx";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -241,6 +241,27 @@ export function Placeholder({ label, height = 140 }: { label: string; height?: n
   );
 }
 
+/** WF/Trend Chip — 상승 표시 (위 삼각형 + 값) */
+export function TrendChip({ value }: { value: string }) {
+  return (
+    <span className="ds-trend t-label-xs-md">
+      <img src={icons["trend-up"]} width={11} height={8} alt="상승" />
+      {value}
+    </span>
+  );
+}
+
+/** WF/Chat Bubble — From=Other|Me. 상대 말풍선만 왼쪽에 아바타(28)를 둔다. 최대 폭 240px, 줄바꿈(\n) 유지 */
+export function ChatBubble({ from, message, time, avatar }: { from: "other" | "me"; message: string; time?: string; avatar?: ReactNode }) {
+  return (
+    <div className={cx("ds-chat-bubble", from)}>
+      {from === "other" && avatar}
+      <p className="bubble t-body-s">{message}</p>
+      {time && <span className="time t-label-xs-md">{time}</span>}
+    </div>
+  );
+}
+
 /* ── 조합 컴포넌트 ────────────────────────────────── */
 
 /** WF/Segmented — Active=Left|Right */
@@ -256,22 +277,27 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   );
 }
 
-/** 기본 급여 / 추가 보상 / 총 보상 초록 박스 (Shift Card 안 Pay) */
+/** 기본 급여 + 추가 보상 | 총 보상 — 절취선이 있는 초록 티켓 (Shift Card 안 Pay) */
 export function PayBox({ base, extra, total }: { base: string; extra: string; total: string }) {
   return (
-    <div className="ds-pay">
-      <div>
-        <span className="k t-label-xs-md">기본 급여</span>
-        <span className="v t-body-s">{base}</span>
+    <div className="ds-pay t-label-xs-md">
+      <div className="breakdown">
+        <div className="line">
+          <span className="k">기본 급여</span>
+          <span className="v">{base}</span>
+        </div>
+        <div className="line">
+          <span className="k">추가 보상</span>
+          <span className="v">{extra}</span>
+        </div>
       </div>
-      <div>
-        <span className="k t-label-xs-md">추가 보상</span>
-        <span className="v t-body-s">{extra}</span>
+      <span className="tear" aria-hidden />
+      <div className="sum">
+        <span className="k">총 보상</span>
+        <span className="total">{total}</span>
       </div>
-      <div>
-        <span className="k t-label-xs-md">총 보상</span>
-        <span className="v total t-heading-s">{total}</span>
-      </div>
+      <Icon name="notch" size={12} className="notch top" />
+      <Icon name="notch" size={12} className="notch bottom" />
     </div>
   );
 }
@@ -297,7 +323,7 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
   const inner = (
     <>
       <div className="ds-row" style={{ gap: 6 }}>
-        <Badge tone="gold">{shift.category}</Badge>
+        <Badge>{shift.category}</Badge>
         {shift.negotiable && <Badge tone="green">협상 가능</Badge>}
         <span style={{ flex: 1 }} />
         <Icon name="christmas-clock" size={18} />
@@ -310,12 +336,13 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
       </div>
       <PayBox base={shift.base} extra={shift.extra} total={shift.total} />
       <div className="ds-row">
-        <span className="t-body-xs c-alt" style={{ flex: 1 }}>
-          {shift.applicants}
-        </span>
+        <div className="ds-row" style={{ flex: 1, gap: 4 }}>
+          <Icon name="group-filled" size={18} />
+          <span className="t-body-xs c-alt">{shift.applicants}</span>
+        </div>
         <div className="ds-row" style={{ gap: 4 }}>
-          <Icon name="lock" size={18} />
-          <Meta items={shift.bidInfo} className="t-body-xs c-strong" />
+          <Icon name="lock-filled" size={18} />
+          <Meta items={shift.bidInfo} className="t-body-xs c-alt" />
         </div>
       </div>
     </>

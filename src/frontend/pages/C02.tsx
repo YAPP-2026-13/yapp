@@ -1,7 +1,7 @@
 // C02 채팅방 — Figma 69:1210 (거래 확정 후 1:1 채팅)
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, Chip, Icon, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Button, ChatBubble, Chip, Icon, Meta, Screen } from "../ds/index.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import addIcon from "../assets/icons/c02-add.svg";
 import sendIcon from "../assets/icons/c02-arrow-send.svg";
@@ -71,20 +71,9 @@ export default function C02() {
         <div className="c02-system">
           <Meta items={["12/24 16:40", "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
         </div>
-        {messages.map((m) =>
-          m.from === "other" ? (
-            <div key={m.id} className="c02-line">
-              <CharAvatar character="reindeer" size={28} />
-              <p className="c02-bubble other t-body-s">{m.text}</p>
-              <span className="t-label-xs-md c-assist">{m.time}</span>
-            </div>
-          ) : (
-            <div key={m.id} className="c02-line me">
-              <span className="t-label-xs-md c-assist">{m.time}</span>
-              <p className="c02-bubble me t-body-s">{m.text}</p>
-            </div>
-          ),
-        )}
+        {messages.map((m) => (
+          <ChatBubble key={m.id} from={m.from} message={m.text} time={m.time} avatar={<CharAvatar character="reindeer" size={28} />} />
+        ))}
         <div ref={endRef} className="c02-end" />
       </div>
 
