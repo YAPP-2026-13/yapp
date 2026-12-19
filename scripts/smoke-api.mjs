@@ -111,6 +111,17 @@ try {
   const hist = await call('GET', `/applications/${a1.data.id}/negotiations`, { as: W(1) });
   check('협상 내역 initial→offer→counter→accept', hist.data.map((x) => x.kind).join(',') === 'initial,offer,counter,accept', hist.data);
 
+  r = await call('POST', `/applications/${a3.data.id}/counter`, { as: R, body: { amount: 22000 } });
+  r = await call('POST', `/applications/${a3.data.id}/reject-counter`, { as: W(3) });
+  check('근무자가 역제안 거절 → 역제안 비움, 내역에 reject', r.status === 200 && r.data.counterExtra == null && r.data.history.at(-1).kind === 'reject' && r.data.proposedExtra === 20000, r.data);
+  r = await call('POST', `/applications/${a2.data.id}/accept`, { as: R });
+  check('요청자가 근무자2 희망 25,000 에 합의', r.status === 200 && r.data.agreedExtra === 25000 && r.data.history.at(-1).by === 'requester', r.data);
+  const a8 = await call('POST', `/requests/${req1.id}/applications`, { as: W(8), body: { proposedExtra: 21000 } });
+  r = await call('POST', `/applications/${a8.data.id}/withdraw`, { as: W(8) });
+  pub = await call('GET', `/requests/${req1.id}`);
+  check('지원 철회 → 지원서 삭제, 지원자 수 3 으로', r.status === 200 && pub.data.applicantCount === 3 && hasNote(await notes(R), '지원을 철회했어요'), [r.data, pub.data.applicantCount]);
+  check('지원자에게 maxExtra(요청자 상한)는 안 보임, 요청자에게는 보임', !('maxExtra' in pub.data) && (await call('GET', `/requests/${req1.id}`, { as: R })).data.maxExtra === 35000);
+
   console.log('4) 사업주 승인');
   r = await call('POST', `/requests/${req1.id}/select`, { as: R, body: { applicationId: a1.data.id } });
   check('승인 전 선택은 409 not_approved', r.status === 409 && r.data.error === 'not_approved', r.data);
@@ -153,6 +164,10 @@ try {
   check('요청 상태 confirmed + deposit.paid', pub.data.status === 'confirmed' && pub.data.deposit?.paid === true, pub.data);
   check('확정 알림: 요청자·근무자', hasNote(await notes(R), '크리스마스 근무가 확정됐어요') && hasNote(await notes(W(1)), '크리스마스 근무가 확정됐어요'));
   check('떨어진 근무자에게 알림', hasNote(await notes(W(2)), '다른 지원자에게 확정됐어요'));
+  const loser = await call('GET', `/requests/${req1.id}`, { as: W(2) });
+  const anon = await call('GET', `/requests/${req1.id}`);
+  check('낙찰 금액(예치액)은 떨어진 근무자·익명에게 안 보임', loser.data.deposit?.paid === true && !('amount' in loser.data.deposit) && !('amount' in anon.data.deposit), [loser.data.deposit, anon.data.deposit]);
+  check('낙찰 근무자에게는 예치액이 보임', (await call('GET', `/requests/${req1.id}`, { as: W(1) })).data.deposit?.amount === 28000);
   r = await call('POST', `/requests/${req1.id}/applications`, { as: W(4), body: { proposedExtra: 20000 } });
   check('확정 뒤 새 지원은 409', r.status === 409, r.data);
 
@@ -185,7 +200,17 @@ try {
   const eDep = await call('POST', `/requests/${reqE.id}/deposit`, { as: R });
   check('E 는 확정 불가 (409)', r.status === 409 || eDep.status === 409, [r.data, eDep.data]);
   pub = await call('GET', `/requests/${reqE.id}`);
-  check('E 는 confirmed 가 아님', pub.data.status !== 'confirmed', pub.data);
+  check('E 는 confirmed 가 아님 (선택이 풀려 approved 로)', pub.data.status === 'approved', pub.data);
+  const w5state = await call('GET', `/state?me=${W(5)}`);
+  check('겹쳐서 닫힌 지원은 /api/state 에서 빠짐', w5state.data.applications.some((a) => a.id === dA.id) && !w5state.data.applications.some((a) => a.id === eA.id), w5state.data.applications.map((a) => a.id));
+
+  const reqF = (await call('POST', '/requests', { as: R2, body: { ...baseReq, shop: `거절 F ${run}`, date: '2026-12-26' } })).data;
+  const fA = (await call('POST', `/requests/${reqF.id}/applications`, { as: W(9), body: { proposedExtra: 20000 } })).data;
+  await call('POST', `/owner/${reqF.ownerToken}/decisions`, { body: { code: '1225', approve: [fA.id] } });
+  await call('POST', `/requests/${reqF.id}/select`, { as: R2, body: { applicationId: fA.id } });
+  await call('POST', `/requests/${reqF.id}/deposit`, { as: R2 });
+  r = await call('POST', `/applications/${fA.id}/decline`, { as: W(9) });
+  check('선택된 근무자가 최종 확정 거절 → 승인 완료로, 거래 취소·예치 환불', r.status === 200 && r.data.requestStatus === 'approved' && r.data.deal.status === 'canceled' && r.data.deal.escrowStatus === 'refunded', r.data);
 
   console.log('8) 근무 중 → 완료 → 정산');
   r = await call('POST', `/deals/${deal1.id}/status`, { as: R, body: { status: 'settled' } });
@@ -218,6 +243,10 @@ try {
   check('하나 수락 → 나머지 자동 거절 + 대기 계약 거래', r.status === 200 && r.data.autoRejected.includes(so2.data.id) && r.data.deal.status === 'contracted', r.data);
   const so2after = (await call('GET', `/standby-offers?standbyId=${sb.data.id}`)).data.find((x) => x.id === so2.data.id);
   check('두 번째 제안 상태 auto_rejected', so2after?.status === 'auto_rejected', so2after);
+  const sbDeal = r.data.deal;
+  r = await call('POST', `/deals/${sbDeal.id}/status`, { as: W(6), body: { status: 'done' } });
+  const sbSettle = await call('POST', `/deals/${sbDeal.id}/status`, { as: OWNER, body: { status: 'settled' } });
+  check('호출 없이 대기 종료 → 완료 → 정산 (대기 보상)', r.status === 200 && sbSettle.status === 200 && sbSettle.data.status === 'settled', [r.data, sbSettle.data]);
 
   console.log('11) 긴급 호출');
   r = await call('POST', '/emergencies', { as: OWNER, body: { shop: '긴급 가게', task: '홀', start: '2026-12-27T19:00', end: '2026-12-27T23:00', basePay: 30000, urgentExtra: 20000 } });

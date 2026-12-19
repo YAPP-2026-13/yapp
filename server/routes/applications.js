@@ -42,6 +42,29 @@ router.post('/applications/:id/accept-counter', wrap((req, res) => {
   res.json(flow.acceptCounter(req.params.id, requireViewer(req)));
 }));
 
+// 근무자가 역제안 거절 (내 마지막 제안은 그대로)
+router.post('/applications/:id/reject-counter', wrap((req, res) => {
+  res.json(flow.rejectCounter(req.params.id, requireViewer(req)));
+}));
+
+// 요청자가 근무자 희망 금액에 합의 (상한 안)
+router.post('/applications/:id/accept', wrap((req, res) => {
+  res.json(flow.requesterAccept(req.params.id, requireViewer(req)));
+}));
+
+// 근무자 지원 철회 (지원서 삭제)
+router.post('/applications/:id/withdraw', wrap((req, res) => {
+  res.json(flow.withdraw(req.params.id, requireViewer(req)));
+}));
+router.delete('/applications/:id', wrap((req, res) => {
+  res.json(flow.withdraw(req.params.id, requireViewer(req)));
+}));
+
+// 선택된 근무자가 최종 확정 거절
+router.post('/applications/:id/decline', wrap((req, res) => {
+  res.json(flow.decline(req.params.id, requireViewer(req)));
+}));
+
 router.post('/applications/:id/agree', wrap((req, res) => {
   res.json(flow.agree(req.params.id, requireViewer(req)));
 }));

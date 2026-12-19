@@ -33,6 +33,7 @@ function buildState(meId, ownerId) {
   const myReqIds = new Set(requests.filter((r) => r.requesterId === meId).map((r) => r.id));
   // 비공개 입찰: 내 요청에 들어온 지원 + 내가 낸 지원만
   const applications = findAll('applications', {}, 'rowid ASC')
+    .filter((a) => a.state !== 'closed_overlap') // 화면은 겹쳐서 닫힌 지원을 지운다 (a06)
     .filter((a) => myReqIds.has(a.requestId) || mine.includes(a.workerId))
     .map(flow.appView)
     .map(({ currentExtra, closed, ...a }) => (closed ? { ...a, closed } : a)); // eslint-disable-line no-unused-vars

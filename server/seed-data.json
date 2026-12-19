@@ -483,7 +483,7 @@
       "standbyPay": 20000,
       "hourly": 13000,
       "maxHours": 6,
-      "status": "available"
+      "status": "대기 가능"
     }
   ],
   "standbyOffers": [
@@ -559,7 +559,7 @@
   ],
   "ui": {
     "homeTab": "requests",
-    "sort": "total",
+    "sort": "deadline",
     "filters": {
       "region": "",
       "category": "",

@@ -92,8 +92,12 @@ export const api = {
     get: (id) => get(`/applications/${enc(id)}`),
     rebid: (id, { proposedExtra, message } = {}) => patch(`/applications/${enc(id)}`, { proposedExtra, message }),
     counter: (id, amount, reason) => post(`/applications/${enc(id)}/counter`, { amount, reason }),
-    acceptCounter: (id) => post(`/applications/${enc(id)}/accept-counter`),
-    agree: (id) => post(`/applications/${enc(id)}/agree`),
+    acceptCounter: (id) => post(`/applications/${enc(id)}/accept-counter`), // 근무자: 역제안(없으면 최초 추가 보상)에 합의
+    rejectCounter: (id) => post(`/applications/${enc(id)}/reject-counter`), // 근무자: 역제안 거절
+    accept: (id) => post(`/applications/${enc(id)}/accept`), // 요청자: 근무자 희망 금액에 합의 (상한 안)
+    withdraw: (id) => post(`/applications/${enc(id)}/withdraw`), // 근무자: 지원 철회 (지원서 삭제)
+    agree: (id) => post(`/applications/${enc(id)}/agree`), // 선택된 근무자: 조건 동의 (예치까지 돼 있으면 확정)
+    decline: (id) => post(`/applications/${enc(id)}/decline`), // 선택된 근무자: 최종 확정 거절
     negotiations: (id) => get(`/applications/${enc(id)}/negotiations`),
   },
 
@@ -148,10 +152,18 @@ export const api = {
   ai: (fn, payload) => post(`/ai/${enc(fn)}`, payload), // 키가 없으면 501 (ai.js 가 시뮬레이션으로 대신함)
 };
 
-// 서버 상태로 store 를 통째로 바꾼다. 화면 상태(ui)는 지금 것을 유지한다.
-export async function pullState(store, me) {
+// 시각만 다른 응답은 같은 것으로 본다 (startSync 가 입력 중인 화면을 다시 그리지 않게)
+let lastKey = '';
+const keyOf = (s) => JSON.stringify({ ...s, meta: null, market: s.market ? { ...s.market, at: null } : null });
+
+// 서버 상태로 store 를 바꾼다. 화면 상태(ui)와 서버에 없는 클라이언트 전용 칸은 지금 것을 유지한다.
+// 바뀐 게 없으면 store.set 을 부르지 않는다 (force 로 강제).
+export async function pullState(store, me, { force = false } = {}) {
   const s = await api.state(me || userId || store.get()?.me?.id);
-  store.set((cur) => ({ ...s, ui: (cur && cur.ui) || s.ui }));
+  const key = keyOf(s);
+  if (!force && key === lastKey) return s;
+  lastKey = key;
+  store.set((cur) => ({ ...(cur || {}), ...s, ui: (cur && cur.ui) || s.ui }));
   return s;
 }
 
@@ -159,7 +171,7 @@ export async function pullState(store, me) {
 //   await act(store, (a) => a.requests.select(r.id, pick));
 export async function act(store, fn) {
   const out = await fn(api);
-  await pullState(store);
+  await pullState(store, undefined, { force: true });
   return out;
 }
 

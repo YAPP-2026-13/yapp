@@ -1,7 +1,7 @@
 // 대타 경매 핵심 흐름. 규칙은 모두 여기서 검사한다 (라우트는 얇게).
 // 등록 → 지원·보상 제안(비공개) → 승인 링크 공유 → 사업주 복수 승인 → 최종 선택 → 근무자 동의 + 예치(모의) → 근무 확정 → 근무 중 → 완료 → 정산
 'use strict';
-const { insert, update, findById, findAll, rawAll, tx } = require('./db');
+const { insert, update, findById, findAll, rawAll, tx, getDb } = require('./db');
 const {
   MIN_WAGE, OWNER_CODE, CONFIRMED_LIKE, bad, forbidden, notFound, conflict,
   nowIso, uid, workHours, minBasePay, requestInterval, overlaps, int, text, personIds, notify, advance, stageIndex,
@@ -42,10 +42,18 @@ const isShopOwner = (r, viewer) => !!viewer && viewer === shopOwnerOf(r);
 // 목록·상세에 내보내는 모양: 비밀(ownerToken·ownerCode)은 요청자·매장 사업주에게만. 지원 금액은 넣지 않는다.
 function publicRequest(r, viewer) {
   const { ord, ownerCode, ...out } = r; // eslint-disable-line no-unused-vars
-  if (!isRequester(r, viewer) && !isShopOwner(r, viewer)) delete out.ownerToken;
-  out.applicantCount = rawAll('applications', 'SELECT id FROM applications WHERE requestId = $id', { id: r.id }).length;
+  const requester = isRequester(r, viewer);
+  const owner = isShopOwner(r, viewer);
+  if (!requester && !owner) delete out.ownerToken;
+  // 추가 보상 상한은 요청자만 보는 값 (피그마: "지원자에게 공개되지 않는 나만의 상한선")
+  if (!requester) delete out.maxExtra;
+  out.applicantCount = rawAll('applications', "SELECT id FROM applications WHERE requestId = $id AND state != 'closed_overlap'", { id: r.id }).length;
   const d = dealFor(r.id);
-  if (d && ['held', 'released'].includes(d.escrowStatus)) out.deposit = { paid: true, amount: d.escrowAmount, at: d.escrowAt };
+  if (d && ['held', 'released'].includes(d.escrowStatus)) {
+    // 예치 금액 = 낙찰 근무자의 합의 금액이라 당사자에게만. 나머지는 예치 여부만.
+    const party = requester || owner || (viewer && personIds(viewer).includes(d.workerId));
+    out.deposit = party ? { paid: true, amount: d.escrowAmount, at: d.escrowAt } : { paid: true };
+  }
   return out;
 }
 
@@ -93,7 +101,7 @@ function canSeeApp(a, viewer, r = findById('requests', a.requestId)) {
 }
 function applicationsFor(requestId, viewer) {
   const r = getRequestRaw(requestId);
-  const all = findAll('applications', { requestId }, 'rowid ASC');
+  const all = findAll('applications', { requestId }, 'rowid ASC').filter((a) => a.state !== 'closed_overlap');
   if (isRequester(r, viewer) || isShopOwner(r, viewer)) return all.map((a) => ({ ...appView(a), worker: workerCard(a.workerId) }));
   const mine = personIds(viewer);
   return all.filter((a) => mine.includes(a.workerId)).map(appView);
@@ -215,7 +223,7 @@ function apply(requestId, body, viewer) {
       if (prior.state !== 'active') throw conflict('closed', '이미 끝난 지원이에요.');
       if (prior.selected) throw conflict('locked', '최종 선택된 뒤에는 보상을 바꿀 수 없어요.');
       const changed = prior.proposedExtra !== amount;
-      a = update('applications', prior.id, { proposedExtra: amount, message, agreedExtra: changed ? null : prior.agreedExtra, ownerApproved: changed ? null : prior.ownerApproved, updatedAt: at });
+      a = update('applications', prior.id, { proposedExtra: amount, message, agreedExtra: null, counterExtra: null, ownerApproved: changed ? null : prior.ownerApproved, updatedAt: at });
       insert('negotiations', { id: uid('h'), requestId, applicationId: a.id, fromRole: 'worker', kind: 'offer', userId: workerId, amount, reason: message, at });
       notify(r.requesterId, `${r.shop} 대타에 새로운 보상이 제안됐어요.`, 'bid_changed', a.id);
     } else {
@@ -251,22 +259,105 @@ function counter(appId, body, viewer) {
   });
 }
 
-// 근무자가 역제안을 받아들임 → 합의 금액(agreedExtra)
+// 근무자가 요청자 제안을 받아들임 → 합의 금액(agreedExtra). 역제안이 없으면 최초 추가 보상으로 합의 (auction.workerAccept)
 function acceptCounter(appId, viewer) {
   const a = findById('applications', appId);
   if (!a) throw notFound('지원');
   if (!personIds(viewer).includes(a.workerId)) throw forbidden('not_worker', '지원한 본인만 받아들일 수 있어요.');
-  if (a.counterExtra == null) throw conflict('no_counter', '받아들일 역제안이 없어요.');
   const r = getRequestRaw(a.requestId);
   if (CLOSED.includes(r.status) || AFTER_CONFIRM.includes(r.status)) throw conflict('closed', '끝난 요청이에요.');
+  if (a.state !== 'active') throw conflict('closed', '이미 끝난 지원이에요.');
   return tx(() => {
     const at = nowIso();
-    const amt = a.counterExtra;
+    const amt = a.counterExtra ?? r.extraPay;
     const next = update('applications', a.id, { proposedExtra: amt, agreedExtra: amt, counterExtra: null, updatedAt: at });
     insert('negotiations', { id: uid('h'), requestId: r.id, applicationId: a.id, fromRole: 'worker', kind: 'accept', userId: a.workerId, amount: amt, at });
     notify(r.requesterId, `근무자가 역제안 ${amt.toLocaleString()}원을 받아들였어요. (${r.shop})`, 'counter_accepted', a.id);
     return appView(next);
   });
+}
+
+// 근무자가 역제안을 거절 (내 마지막 제안은 그대로) — auction.workerReject
+function rejectCounter(appId, viewer) {
+  const a = findById('applications', appId);
+  if (!a) throw notFound('지원');
+  if (!personIds(viewer).includes(a.workerId)) throw forbidden('not_worker', '지원한 본인만 거절할 수 있어요.');
+  if (a.counterExtra == null) throw conflict('no_counter', '거절할 역제안이 없어요.');
+  const r = getRequestRaw(a.requestId);
+  return tx(() => {
+    const at = nowIso();
+    insert('negotiations', { id: uid('h'), requestId: r.id, applicationId: a.id, fromRole: 'worker', kind: 'reject', userId: a.workerId, amount: a.counterExtra, at });
+    const next = update('applications', a.id, { counterExtra: null, updatedAt: at });
+    notify(r.requesterId, `지원자가 역제안을 거절했어요. (${r.shop})`, 'counter_rejected', a.id);
+    return appView(next);
+  });
+}
+
+// 요청자가 근무자 희망 금액에 합의 (상한 안에서만) — auction.demoRequesterReply 의 수락 쪽
+function requesterAccept(appId, viewer) {
+  const a = findById('applications', appId);
+  if (!a) throw notFound('지원');
+  const r = getRequestRaw(a.requestId);
+  if (!isRequester(r, viewer)) throw forbidden('not_requester', '요청자만 합의할 수 있어요.');
+  if (CLOSED.includes(r.status) || AFTER_CONFIRM.includes(r.status)) throw conflict('closed', '끝난 요청이에요.');
+  if (a.state !== 'active') throw conflict('closed', '이미 끝난 지원이에요.');
+  const ask = a.proposedExtra;
+  if (r.maxExtra != null && ask > r.maxExtra) throw bad('over_max_extra', `희망 금액이 추가 보상 상한 ${r.maxExtra.toLocaleString()}원을 넘어요. 역제안해 주세요.`);
+  return tx(() => {
+    const at = nowIso();
+    insert('negotiations', { id: uid('h'), requestId: r.id, applicationId: a.id, fromRole: 'requester', kind: 'accept', userId: viewer, amount: ask, at });
+    const next = update('applications', a.id, { agreedExtra: ask, counterExtra: null, updatedAt: at });
+    notify(a.workerId, `대타 요청자가 추가 보상 ${ask.toLocaleString()}원에 합의했어요. (${r.shop})`, 'requester_accepted', a.id);
+    return appView(next);
+  });
+}
+
+function deleteApplication(a) {
+  getDb().prepare('DELETE FROM negotiations WHERE applicationId = $id').run({ id: a.id });
+  getDb().prepare('DELETE FROM applications WHERE id = $id').run({ id: a.id });
+}
+
+// 근무자 지원 철회: 지원서를 지운다 (auction.workerWithdraw). 확정 뒤에는 거래 취소로.
+function withdraw(appId, viewer) {
+  const a = findById('applications', appId);
+  if (!a) throw notFound('지원');
+  if (!personIds(viewer).includes(a.workerId)) throw forbidden('not_worker', '지원한 본인만 철회할 수 있어요.');
+  const r = getRequestRaw(a.requestId);
+  if (a.selected && AFTER_CONFIRM.includes(r.status)) throw conflict('locked', '확정된 근무는 철회 대신 거래 취소로 처리해요.');
+  return tx(() => {
+    if (a.selected) {
+      const d = dealFor(r.id);
+      if (d) getDb().prepare('DELETE FROM deals WHERE id = $id').run({ id: d.id });
+    }
+    deleteApplication(a);
+    const left = findAll('applications', { requestId: r.id }).filter((x) => x.state === 'active');
+    if (!AFTER_CONFIRM.includes(r.status) && !CLOSED.includes(r.status)) {
+      const status = left.some((x) => x.ownerApproved === true) ? 'approved' : r.sharedAt ? 'pending_approval' : left.length ? 'applied' : 'recruiting';
+      if (a.selected || stageIndex(r.status) > stageIndex(status)) update('requests', r.id, { status });
+    }
+    notify(r.requesterId, `지원자가 지원을 철회했어요. (${r.shop})`, 'withdrawn', r.id);
+    return { withdrawn: a.id, requestStatus: findById('requests', r.id).status };
+  });
+}
+
+// 같은 근무자의 겹치는 다른 지원(확정 전)을 닫는다. /api/state 에서는 빠진다 (화면은 지운다: a06 동의).
+function closeOverlapping(workerId, interval, exceptRequestId) {
+  const mine = personIds(workerId);
+  const at = nowIso();
+  for (const x of rawAll('applications', "SELECT * FROM applications WHERE state = 'active'")) {
+    if (!mine.includes(x.workerId) || x.requestId === exceptRequestId || (x.selected && x.agreed)) continue;
+    const other = findById('requests', x.requestId);
+    if (other && overlaps(requestInterval(other), interval)) {
+      update('applications', x.id, { state: 'closed_overlap', selected: false, updatedAt: at });
+      if (x.selected) {
+        // 그 요청에서 선택된 사람이었으면 거래를 풀고(예치 환불) 다시 고르게 한다
+        const d = dealFor(other.id);
+        if (d && !AFTER_CONFIRM.includes(d.status)) update('deals', d.id, { status: 'canceled', canceledAt: at, escrowStatus: d.escrowStatus === 'held' ? 'refunded' : d.escrowStatus, updatedAt: at });
+        if (!AFTER_CONFIRM.includes(other.status) && !CLOSED.includes(other.status)) update('requests', other.id, { status: 'approved' });
+      }
+      notify(other.requesterId, `지원자가 다른 근무를 확정해 지원이 종료됐어요. (${other.shop})`, 'closed_overlap', x.id);
+    }
+  }
 }
 
 // ── 3. 승인 링크 공유 → 사업주 승인 ───────────────────────
@@ -401,15 +492,7 @@ function tryConfirm(r, deal) {
     notify(x.workerId, `이번 근무는 다른 지원자에게 확정됐어요. (${r.shop})`, 'lost', x.id);
   }
   // 같은 근무자의 겹치는 다른 지원 종료 (중복 지원 가능, 시간 중복 확정 불가)
-  const mine = personIds(a.workerId);
-  for (const x of rawAll('applications', "SELECT * FROM applications WHERE state = 'active'")) {
-    if (!mine.includes(x.workerId) || x.requestId === r.id) continue;
-    const other = findById('requests', x.requestId);
-    if (other && overlaps(requestInterval(other), deal)) {
-      update('applications', x.id, { state: 'closed_overlap', selected: false, updatedAt: at });
-      notify(other.requesterId, `지원자가 겹치는 시간의 다른 근무를 확정해 지원이 닫혔어요. (${other.shop})`, 'closed_overlap', x.id);
-    }
-  }
+  closeOverlapping(a.workerId, deal, r.id);
   const text = `크리스마스 근무가 확정됐어요. (${r.shop})`;
   notify(r.requesterId, text, 'confirmed', deal.id);
   notify(a.workerId, text, 'confirmed', deal.id);
@@ -425,13 +508,34 @@ function agree(appId, viewer) {
   const r = getRequestRaw(a.requestId);
   if (CLOSED.includes(r.status)) throw conflict('closed', '끝난 요청이에요.');
   const deal = dealFor(r.id);
+  assertNoOverlap(a.workerId, { startAt: deal.startAt, endAt: deal.endAt }, deal.id);
   return tx(() => {
     const at = nowIso();
-    update('applications', a.id, { agreed: true, updatedAt: at });
+    update('applications', a.id, { agreed: true, agreedAt: at, updatedAt: at });
+    closeOverlapping(a.workerId, deal, r.id);
     update('deals', deal.id, { workerAgreedAt: at, updatedAt: at });
     notify(r.requesterId, `근무자가 조건에 동의했어요. 예치하면 크리스마스 근무가 확정돼요. (${r.shop})`, 'agreed', a.id);
     const result = AFTER_CONFIRM.includes(r.status) ? { confirmed: true } : tryConfirm(findById('requests', r.id), findById('deals', deal.id));
     return { ...result, deal: findById('deals', deal.id) };
+  });
+}
+
+// 선택된 근무자가 최종 확정을 거절 (a06 거절): 선택 해제, 거래 취소(예치 환불), 요청은 승인 완료로
+function decline(appId, viewer) {
+  const a = findById('applications', appId);
+  if (!a) throw notFound('지원');
+  if (!personIds(viewer).includes(a.workerId)) throw forbidden('not_worker', '선택된 근무자 본인만 거절할 수 있어요.');
+  if (!a.selected) throw conflict('not_selected', '최종 선택된 지원이 아니에요.');
+  const r = getRequestRaw(a.requestId);
+  if (AFTER_CONFIRM.includes(r.status)) throw conflict('locked', '확정된 근무는 거래 취소로 처리해요.');
+  return tx(() => {
+    const at = nowIso();
+    update('applications', a.id, { selected: false, agreed: false, updatedAt: at });
+    const d = dealFor(r.id);
+    if (d) update('deals', d.id, { status: 'canceled', canceledAt: at, escrowStatus: d.escrowStatus === 'held' ? 'refunded' : d.escrowStatus, updatedAt: at });
+    if (!CLOSED.includes(r.status)) update('requests', r.id, { status: 'approved' });
+    notify(r.requesterId, `선택한 근무자가 최종 확정을 거절했어요. 다른 승인 인원을 선택해 주세요. (${r.shop})`, 'declined', a.id);
+    return { declined: a.id, requestStatus: findById('requests', r.id).status, deal: d ? findById('deals', d.id) : null };
   });
 }
 
@@ -465,7 +569,11 @@ function confirm(requestId, viewer) {
 }
 
 // ── 6. 근무 중 → 완료 → 정산 / 취소 ──────────────────────
-const NEXT = { confirmed: ['working'], working: ['done'], done: ['settled'] };
+const NEXT = {
+  confirmed: ['working'], working: ['done'], done: ['settled'],
+  // 대기 계약: 대기 중 → (호출 → 수락 → 이동 중 → 근무 중 →) 근무 완료 → 정산. 호출이 없으면 바로 완료(대기 보상만)
+  contracted: ['waiting', 'called', 'done'], waiting: ['called', 'done'], called: ['accepted'], accepted: ['moving', 'working'], moving: ['working'],
+};
 function setDealStatus(dealId, body, viewer) {
   const d = findById('deals', dealId);
   if (!d) throw notFound('거래');
@@ -477,11 +585,9 @@ function setDealStatus(dealId, body, viewer) {
     if (['settled', 'canceled'].includes(d.status)) throw conflict('locked', '이미 끝난 거래예요.');
     return tx(() => {
       update('deals', d.id, { status: 'canceled', canceledAt: at, escrowStatus: d.escrowStatus === 'held' ? 'refunded' : d.escrowStatus, updatedAt: at, cancelReason: body.reason || '' });
-      if (d.kind === 'substitute') {
-        update('requests', d.refId, { status: 'canceled' });
-        const r = findById('requests', d.refId);
-        for (const p of [d.requesterId, d.workerId, d.ownerId || 'owner']) notify(p, `거래가 취소됐어요${d.escrowStatus === 'held' ? '. 예치금은 환불돼요(모의)' : ''}. (${r?.shop || d.shop})`, 'canceled', d.id);
-      }
+      if (d.kind === 'substitute') update('requests', d.refId, { status: 'canceled' });
+      if (d.kind === 'emergency') update('emergencies', d.refId, { status: 'canceled' });
+      for (const p of new Set([d.requesterId, d.workerId, d.ownerId || 'owner'].filter(Boolean))) notify(p, `거래가 취소됐어요${d.escrowStatus === 'held' ? '. 예치금은 환불돼요(모의)' : ''}. (${d.shop})`, 'canceled', d.id);
       return findById('deals', d.id);
     });
   }
@@ -492,11 +598,16 @@ function setDealStatus(dealId, body, viewer) {
     if (to === 'settled') Object.assign(patch, { settledAt: at, escrowStatus: d.escrowStatus === 'held' ? 'released' : d.escrowStatus });
     update('deals', d.id, patch);
     if (d.kind === 'substitute') update('requests', d.refId, { status: to });
+    if (d.kind === 'emergency') update('emergencies', d.refId, { status: to });
     const msg = {
       working: `근무가 시작됐어요. (${d.shop})`,
       done: `근무 완료가 확인됐어요. 정산을 기다려요. (${d.shop})`,
-      settled: `추가 보상이 지급됐어요. ${d.extraPay.toLocaleString()}원 (${d.shop})`,
-    }[to];
+      settled: d.kind === 'substitute' ? `추가 보상이 지급됐어요. ${d.extraPay.toLocaleString()}원 (${d.shop})` : `보상이 지급됐어요. ${d.total.toLocaleString()}원 (${d.shop})`,
+      waiting: `대기를 시작했어요. (${d.shop})`,
+      called: `지금 근무 가능한가요? 대기 계약 호출이에요. (${d.shop})`,
+      accepted: `호출을 수락했어요. (${d.shop})`,
+      moving: `근무지로 이동 중이에요. (${d.shop})`,
+    }[to] || `거래 상태가 바뀌었어요: ${to} (${d.shop})`;
     notify(d.workerId, msg, to, d.id);
     if (to !== 'settled') notify(d.requesterId || d.ownerId || 'owner', msg, to, d.id);
     else notify(d.requesterId || d.ownerId || 'owner', `정산이 끝났어요. (${d.shop})`, to, d.id);
@@ -544,6 +655,6 @@ function market() {
 
 module.exports = {
   CATEGORIES, extraOf, getRequestRaw, publicRequest, listRequests, applicationsFor, getApplication, appView, historyOf, workerCard, canSeeApp,
-  createRequest, updateRequest, apply, counter, acceptCounter, share, ownerView, ownerDecide, select, agree, deposit, confirm,
+  createRequest, updateRequest, apply, counter, acceptCounter, rejectCounter, requesterAccept, withdraw, decline, share, ownerView, ownerDecide, select, agree, deposit, confirm,
   setDealStatus, cancelRequest, market, assertNoOverlap, busyDeals, dealFor, isRequester, isShopOwner, stageIndex,
 };

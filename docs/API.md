@@ -12,7 +12,7 @@
 npm install
 npm run seed                 # data/solo.db 를 public/js/store.js 목업으로 (다시) 채움. 서버가 돌고 있어도 됨
 npm start                    # http://localhost:3000  (3000 이 쓰이면 PORT=3100 npm start)
-BASE=http://localhost:3100 npm run smoke:api    # 요청자 흐름 전 구간 스모크 (69개 확인)
+BASE=http://localhost:3100 npm run smoke:api    # 요청자 흐름 전 구간 스모크 (78개 확인)
 node scripts/smoke-api.mjs --spawn              # 서버를 따로 띄워 data/smoke.db 로 확인 (시연 DB 안 건드림)
 ```
 
@@ -58,7 +58,9 @@ node scripts/smoke-api.mjs --spawn              # 서버를 따로 띄워 data/s
 |---|---|---|
 | 기본 급여 ≥ 최저임금 10,320원 × 근무시간(휴게 빼고, 자정 넘김 처리) | 요청 등록·수정, 긴급 요청, 직접 제안, 대기 시급·희망 시급 | 400 `below_min_wage` |
 | 경매 대상은 추가 보상뿐. 기본 급여는 지원자가 못 바꿈. 협상 불가 요청은 처음 추가 보상 그대로만 지원 | 지원 | 400 `not_negotiable` |
-| 역제안은 요청자만, `maxExtra` 이하 | 역제안 | 403 / 400 `over_max_extra` |
+| 역제안은 요청자만, `maxExtra` 이하. 요청자가 근무자 희망 금액에 합의할 때도 `maxExtra` 이하 | 역제안·요청자 합의 | 403 / 400 `over_max_extra` |
+| `maxExtra`(요청자 상한)는 요청자에게만 내보낸다 (피그마: "지원자에게 공개되지 않는 나만의 상한선") | 요청 목록·상세·`/api/state` | — |
+| 예치 금액(= 낙찰 근무자의 합의 금액)은 요청자·매장 사업주·낙찰 근무자에게만. 나머지는 `deposit: { paid: true }`만 | 요청 목록·상세·`/api/state` | — |
 | 모집 마감(`deadline`) 뒤에는 새 지원·보상 변경 금지 | 지원·재제안·역제안 | 409 `deadline_passed` |
 | **비공개 입찰**: 지원·협상 내역은 그 요청의 요청자·매장 사업주(ownerToken+코드)와 지원한 본인만 | 지원 목록·지원서·협상 내역·`/api/state` | 403 `private_bid` |
 | 사업주 승인은 ownerToken + 코드 1225. 체크한 사람 승인, `rejectAll`이면 전원 거절, 체크 안 한 사람은 그대로 대기(전에 승인했다가 이번에 뺀 사람은 대기로) — s10 규칙과 같음 | 사업주 | 403 `bad_code` |
@@ -67,9 +69,10 @@ node scripts/smoke-api.mjs --spawn              # 서버를 따로 띄워 data/s
 | 합의 추가 보상이 `maxExtra`를 넘으면 선택 불가 | 선택 | 409 `over_max_extra` |
 | 확정 = 근무자 동의 + 추가 보상 예치(모의) 둘 다. 하나라도 없으면 확정 안 됨 | 동의·예치·확정 | 409 `not_agreed` / `no_escrow` / `not_selected` |
 | 같은 근무자의 **시간 겹침 확정 금지**(맞닿는 18~22 / 22~02는 괜찮음). 중복 지원은 됨 | 선택·확정·대기 계약·긴급 수락 | 409 `time_conflict` |
-| 확정되면 같은 요청의 나머지 지원은 종료(lost)되고, 그 근무자의 겹치는 다른 지원도 닫힘(closed_overlap) | 확정 | — |
+| 근무자가 동의하면 그 근무자의 겹치는 다른 지원(확정 전)은 닫힌다(closed_overlap, a06과 같음). 그 지원이 다른 요청에서 선택된 상태였으면 그 거래는 취소(예치 환불)되고 요청은 승인 완료로 돌아간다. 닫힌 지원은 `/api/state`와 지원 목록에서 빠진다 | 동의·확정 | — |
+| 확정되면 같은 요청의 나머지 지원은 종료(lost)된다. 화면이 "다른 지원자에게 확정됐어요"를 보여 주도록 `/api/state`에 남겨 둔다 | 확정 | — |
 | 확정 기한(`confirmBy`)이 지나도록 확정이 안 되면 만료(expired)되고, 예치금은 환불 | 읽을 때 | — |
-| 거래 상태는 confirmed → working → done → settled 순서로만. 정산하면 예치금 지급(released), 취소하면 환불(refunded) | 거래 상태 | 409 `bad_transition` |
+| 거래 상태는 confirmed → working → done → settled 순서로만. 대기 계약은 contracted → (waiting → called → accepted → moving → working →) done → settled이고, 호출이 없으면 contracted → done으로 바로 간다. 정산하면 예치금 지급(released), 취소하면 환불(refunded) | 거래 상태 | 409 `bad_transition` |
 | 대기 계약 하나를 수락하면 같은 대기 등록의 나머지 제안은 자동 거절(auto_rejected) | 대기 제안 수락 | — |
 | 시세(`/api/market`)는 확정·완료 거래의 집계(최근 체결가·평균)만 낸다. 개별 제안 금액은 내보내지 않는다 | 시세 | — |
 
@@ -109,9 +112,13 @@ node scripts/smoke-api.mjs --spawn              # 서버를 따로 띄워 data/s
 |---|---|---|---|
 | GET | `/api/applications?mine=1` / `?incoming=1` | 본인 | 내가 낸 지원 / 내 요청에 들어온 지원 |
 | GET | `/api/applications/:id` | 요청자·사업주·본인 | `history`(협상 내역), `currentExtra`(= agreedExtra ?? proposedExtra) 포함 |
-| PATCH | `/api/applications/:id` | 본인 | `{ proposedExtra, message }` 재제안 (금액이 바뀌면 승인이 대기로) |
+| PATCH | `/api/applications/:id` | 본인 | `{ proposedExtra, message }` 재제안. 이전 역제안·합의는 비워지고(auction.workerPropose), 금액이 바뀌면 승인이 대기로 돌아간다(s06) |
 | POST | `/api/applications/:id/counter` | 요청자 | `{ amount, reason }` 역제안 (근무자가 받기 전까지 금액은 그대로) |
-| POST | `/api/applications/:id/accept-counter` | 본인 | 역제안 수락 → `agreedExtra = proposedExtra = 역제안`, `counterExtra = null` (store.acceptCounter와 같음) |
+| POST | `/api/applications/:id/accept-counter` | 본인 | 요청자 제안에 합의 → `agreedExtra = proposedExtra = 역제안`(역제안이 없으면 최초 추가 보상), `counterExtra = null` (auction.workerAccept와 같음) |
+| POST | `/api/applications/:id/reject-counter` | 본인 | 역제안 거절. 내 마지막 제안은 그대로 유효하고 내역에 `reject`가 남는다 (auction.workerReject) |
+| POST | `/api/applications/:id/accept` | 요청자 | 근무자 희망 금액에 합의 → `agreedExtra = proposedExtra` (`maxExtra` 이하) |
+| POST | `/api/applications/:id/withdraw` (또는 `DELETE /api/applications/:id`) | 본인 | 지원 철회. 지원서와 내역을 지운다 (auction.workerWithdraw). 확정 뒤에는 409 |
+| POST | `/api/applications/:id/decline` | 선택된 본인 | 최종 확정 거절 (a06 거절). 선택이 풀리고, 거래는 취소(예치 환불)되며, 요청은 승인 완료로 돌아간다 |
 | POST | `/api/applications/:id/agree` | 선택된 본인 | 조건 동의. 예치까지 돼 있으면 바로 확정 |
 | GET | `/api/applications/:id/negotiations` | 요청자·사업주·본인 | 협상 내역 |
 
@@ -160,9 +167,9 @@ store.js는 고치지 않았다. 서버 모드를 켤 때 바꿀 곳만 적는�
 `public/js/api.js`가 내보내는 것은 아래와 같다.
 
 - `api`: 위 엔드포인트 래퍼
-- `pullState(store)`: `/api/state`로 store를 통째로 바꿈(ui는 유지)
+- `pullState(store)`: `/api/state`로 store를 바꿈. ui와 서버에 없는 클라이언트 전용 칸은 유지하고, 시각 말고 바뀐 게 없으면 `store.set`을 부르지 않음(다시 그리지 않음)
 - `act(store, fn)`: 호출 한 번 + pullState
-- `startSync(store, ms)`: 다른 탭·사람이 바꾼 걸 주기적으로 받음
+- `startSync(store, ms)`: 다른 탭·사람이 바꾼 걸 주기적으로 받음. 바뀐 게 있을 때만 다시 그리지만, 그때는 입력 중인 폼도 다시 그려진다. 입력 화면(S04·S06 등)에서는 멈추거나 간격을 길게 잡는다
 - `ApiError`: `status`, `code`, `message`를 가짐
 - `serverEnabled()`: `api.enabled()`와 같음
 
@@ -184,7 +191,15 @@ store.js는 고치지 않았다. 서버 모드를 켤 때 바꿀 곳만 적는�
 | S04 대타 등록 | `s.requests.unshift({...})` | `const r = await api.requests.create(d)` → `nav('s07', { id: r.id })` |
 | S06 대타 지원·재제안 | applications push / 수정 + 알림 | `await act(store, (a) => a.requests.apply(request.id, { proposedExtra: extra, message }))` |
 | S08 / A05 역제안 | `x.counterExtra = counter` | `api.applications.counter(app.id, counter, reason)` |
-| A05 근무자 역제안 수락 | `acceptCounter(app)` | `api.applications.acceptCounter(app.id)` |
+| A05W 다시 제안 | `workerPropose(s, id, v, reason)` | `api.applications.rebid(app.id, { proposedExtra: v, message: reason })` |
+| A05W 수락 | `workerAccept(s, id)` | `api.applications.acceptCounter(app.id)` (역제안이 없으면 최초 추가 보상으로 합의) |
+| A05W 역제안 거절 | `workerReject(s, id)` | `api.applications.rejectCounter(app.id)` |
+| A05W 지원 철회 | `workerWithdraw(s, id)` | `api.applications.withdraw(app.id)` |
+| A05W 데모 "요청자 응답" | `demoRequesterReply` | 요청자 합의는 `api.applications.accept(app.id)`(요청자 id로), 역제안은 `counter`. 1인 시연 흉내라서 서버 모드에서는 빼도 된다 |
+| A06 최종 확정 동의·거절 | `A.agreed = true` + 겹치는 지원 지우기 / `A.selected = false` | `api.applications.agree(app.id)`(겹치는 지원 닫기는 서버가 함) / `api.applications.decline(app.id)` |
+| A06 데모 예치 | `R.deposit = {...}` | `api.requests.deposit(r.id)`(요청자 id로) |
+| A07 대타 요청 닫기 | `R.status = 'canceled'` | `api.requests.cancel(r.id)` |
+| S13 상태 진행·제안 수락 | `advance(r, status)` / `setOffer(o, status)` | `api.deals.setStatus(deal.id, status)` / `api.offers.accept(id)`·`reject(id)` |
 | S09 승인 링크 공유 | `sharedAt` 기록 | `const { link } = await api.requests.share(r.id)` |
 | S10 사업주 승인 | ownerApproved 고치기 + 알림 | 들어올 때 `api.owner.view(token, code)`(코드 확인도 서버가 함), 보낼 때 `api.owner.decide(token, code, { approve:[...approvedIds], rejectAll, reviewed:[...reviewedIds] })` |
 | S11 최종 선택 | selected 고치기 | `api.requests.select(r.id, pick)` (승인 안 된 사람이면 409 `not_approved`) |
@@ -212,7 +227,8 @@ catch (e) { toast(e.message, 'error'); }
 ## 아직 안 한 것
 
 - **화면 연결**: 화면 연결은 프론트 워커 몫이다. store.js와 화면은 아직 localStorage만 쓴다. 위 표대로 바꾸면 된다.
-- **app.js import**: `scripts/build-single.mjs`는 `public/js/*.js` 파일이 모두 `app.js`에서 불려야 빌드를 통과시킨다. 그래서 `app.js`에 `import './api.js';` 한 줄이 들어가야 dist 빌드가 된다. api.js는 불러오기만 해서는 요청을 보내지 않는다. 이 한 줄은 app.js 담당이 넣는다.
+- **app.js import**: `app.js`가 `import './api.js';`로 부른다(12f4099). 그래서 dist 빌드가 통과한다. 아무도 부르지 않는 동안에는 esbuild가 api.js 코드를 빼서 정적 링크에 네트워크 코드가 없다.
+- **지원자 수**: 서버 모드의 `/api/state`에는 남의 요청에 들어온 지원서가 없다(비공개 입찰). 목록 카드의 지원자 수는 `applications`를 세지 말고 `request.applicantCount`를 읽어야 한다.
 - **상태 이름**: 화면 일부(S17·S18·S20)는 한국어 상태('대기 계약 확정', '호출 수락')를 쓴다. 서버는 영어 키를 쓰지만 한국어 값도 저장·비교는 받아 준다.
 - **대기·긴급 목록 공개 범위**: 데모 화면이 그대로 돌도록 대기 제안·긴급 요청 목록은 공개로 두었다. 비공개는 대타 입찰(지원 금액·협상 내역)에만 건다.
 - **사업주 대시보드(S23)**: `/api/state?me=u1`은 내 요청의 ownerToken만 준다. 사업주 id로 부르면(`X-User-Id: own1`, `GET /api/requests`) 그 매장 요청의 토큰도 나온다. 다른 매장 요청의 승인 링크는 그 요청자만 연다.
