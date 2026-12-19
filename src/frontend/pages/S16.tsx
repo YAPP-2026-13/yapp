@@ -1,7 +1,10 @@
 // S16 프로필 이미지 꾸미기 (바텀시트) — Figma 146:2820
+// 저장 = PATCH /auth/me { character } (lib/session updateCharacter). 화면 키(rudolph 등) ↔ 서버 키(reindeer 등)
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button, Icon, Screen } from "../ds/index.ts";
+import { useAction } from "../lib/query.ts";
+import { updateCharacter, useMe } from "../lib/session.ts";
 import characterSheet from "../assets/img/avatar-characters.png";
 import checkWhite from "../assets/icons/s16-check-white.svg";
 import "./S16.css";
@@ -17,12 +20,21 @@ const CHARACTERS: Character[] = [
   { key: "penguin", name: "펭귄", left: "-206.89%", top: "-110.12%" },
 ];
 const DEFAULT = "santa";
+/** 화면 키 → 서버 캐릭터 키 */
+const SERVER_KEY: Record<string, string> = { rudolph: "reindeer", gingerbread: "gingerman" };
+const toServer = (k: string) => SERVER_KEY[k] ?? k;
+const fromServer = (k: string | undefined) => CHARACTERS.find((c) => toServer(c.key) === k)?.key ?? "rudolph";
 
 export default function S16() {
   const navigate = useNavigate();
-  const [selected, setSelected] = useState("rudolph");
+  const { me } = useMe();
+  const [selected, setSelected] = useState(() => fromServer(me?.character));
   const current = CHARACTERS.find((c) => c.key === selected)!;
   const close = () => navigate({ to: "/my" });
+  const save = useAction(async () => {
+    await updateCharacter(toServer(selected));
+    close();
+  });
 
   return (
     <Screen>
@@ -71,11 +83,14 @@ export default function S16() {
             </div>
           </div>
 
+          {save.error && <p className="t-body-xs c-alt">{save.error}</p>}
           <div className="s16-actions">
             <Button variant="secondary" block={false} onClick={() => setSelected(DEFAULT)}>
               기본 이미지로 변경
             </Button>
-            <Button onClick={close}>저장</Button>
+            <Button disabled={save.pending} onClick={() => void save.run()}>
+              {save.pending ? "저장 중…" : "저장"}
+            </Button>
           </div>
         </section>
       </div>

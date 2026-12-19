@@ -1,30 +1,26 @@
 // C02 채팅방 — Figma 69:1210 (거래 확정 후 1:1 채팅)
+// GET /chat/rooms/:id(+/messages: 기록·읽음 처리) · POST 보내기 · chat:<roomId> message.created 실시간 수신
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Button, Chip, Icon, Meta, Screen } from "../ds/index.ts";
+import { useChatRoom } from "../lib/api.chat.ts";
+import { useMe } from "../lib/session.ts";
+import { Pending } from "./_pending.tsx";
 import { CharAvatar } from "./_charAvatar.tsx";
 import addIcon from "../assets/icons/c02-add.svg";
 import sendIcon from "../assets/icons/c02-arrow-send.svg";
 import "./C02.css";
 
-type Message = { id: number; from: "me" | "other"; text: string; time: string };
-
-const INITIAL: Message[] = [
-  { id: 1, from: "other", text: "안녕하세요! 내일 대타 맡은\n김하린이에요.", time: "16:42" },
-  { id: 2, from: "me", text: "감사해요! 오픈 30분 전인\n9시 30분까지 와주시면 돼요.", time: "16:45" },
-  { id: 3, from: "other", text: "복장은 검정 상의면 될까요?", time: "16:46" },
-  { id: 4, from: "me", text: "네, 앞치마는 매장에 있어요.\n매니저님께도 말해둘게요.", time: "16:47" },
-  { id: 5, from: "other", text: "오픈 30분 전에 도착할게요!", time: "16:48" },
-];
-
 const QUICK = ["근무 정보", "매장 위치", "근무 완료 확인"];
-
-const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
 export default function C02() {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<Message[]>(INITIAL);
+  const { roomId = "c1" } = useParams({ strict: false }) as { roomId?: string };
+  const { me } = useMe();
+  const room = useChatRoom(roomId, me?.id);
+  const messages = room.data?.messages ?? [];
   const [draft, setDraft] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,27 +28,33 @@ export default function C02() {
   }, [messages.length]);
 
   const send = (text: string) => {
-    const t = text.trim();
-    if (!t) return;
-    setMessages((m) => [...m, { id: Date.now(), from: "me", text: t, time: now() }]);
+    if (!text.trim()) return;
     setDraft("");
+    setSendError(null);
+    room.send(text).catch((e: Error) => {
+      setSendError(e.message || "메시지를 보내지 못했어요.");
+      setDraft(text);
+    });
   };
+
+  if (!room.data) return <Pending q={room} title="채팅" />;
+  const H = room.data.header;
 
   return (
     <Screen>
-      <AppBar title="김하린" back />
+      <AppBar title={H.partnerName} back />
 
       <div className="c02-pin">
         <div className="ds-row" style={{ gap: 12 }}>
           <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 4, alignItems: "flex-start" }}>
-            <span className="c02-badge t-label-xs-md">거래 확정</span>
+            <span className="c02-badge t-label-xs-md">{H.badge}</span>
             <div className="ds-stack" style={{ gap: 2 }}>
-              <p className="t-heading-s c-strong">카페 소복 성수점</p>
-              <p className="t-heading-s c-strong">12/25 10:00 – 18:00</p>
+              <p className="t-heading-s c-strong">{H.store}</p>
+              <p className="t-heading-s c-strong">{H.time}</p>
             </div>
             <div className="ds-stack" style={{ gap: 2 }}>
-              <p className="t-body-xs c-alt">총 보상 103,000원</p>
-              <p className="t-body-xs c-alt">기본 75,000 + 추가 28,000 (예치 완료)</p>
+              <p className="t-body-xs c-alt">{H.total}</p>
+              {H.breakdown && <p className="t-body-xs c-alt">{H.breakdown}</p>}
             </div>
           </div>
           <Button variant="secondary" block={false} onClick={() => navigate({ to: "/deals" })}>
@@ -69,12 +71,12 @@ export default function C02() {
 
       <div className="c02-messages">
         <div className="c02-system">
-          <Meta items={["12/24 16:40", "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
+          <Meta items={[H.openedAt, "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
         </div>
         {messages.map((m) =>
           m.from === "other" ? (
             <div key={m.id} className="c02-line">
-              <CharAvatar character="reindeer" size={28} />
+              <CharAvatar character={H.partnerCharacter} size={28} />
               <p className="c02-bubble other t-body-s">{m.text}</p>
               <span className="t-label-xs-md c-assist">{m.time}</span>
             </div>
@@ -100,6 +102,7 @@ export default function C02() {
             <Chip key={q} label={q} />
           ))}
         </div>
+        {sendError && <p className="t-body-xs" style={{ color: "var(--status-negative, #e5484d)" }}>{sendError}</p>}
         <div className="ds-row" style={{ gap: 8 }}>
           <button type="button" className="c02-icon-btn" aria-label="첨부">
             <img src={addIcon} width={24} height={24} alt="" />

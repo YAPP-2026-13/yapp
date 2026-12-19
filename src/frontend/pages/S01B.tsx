@@ -1,9 +1,9 @@
 // S01-B 홈 · 근무 가능 인력 — Figma 38:587
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-// GET /workers (로그인 필요: 안 돼 있으면 로그인 화면으로). 요청자 역할의 홈.
+// GET /workers?region&date&startHour&endHour&field (로그인 필요). 요청자 역할의 홈. 칩을 누르면 다시 불러온다.
 import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
-import { api } from "../lib/api.ts";
+import { filterFromChips, workersApi } from "../lib/api.workers.ts";
 import { useQuery } from "../lib/query.ts";
 import { useMe } from "../lib/session.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
@@ -16,7 +16,7 @@ export default function S01B() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("근무자 찾기");
   const [filters, setFilters] = useState<string[]>(["성수동 3km"]);
-  const q = useQuery(() => api.workers(), []);
+  const q = useQuery(() => workersApi.list(filterFromChips(filters)), [filters.join("|")]);
   const { me } = useMe();
 
   return (

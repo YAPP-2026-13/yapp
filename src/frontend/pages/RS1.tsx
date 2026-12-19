@@ -1,17 +1,30 @@
 // RS1 이력서 등록 — Figma 80:1756. /my/resume/edit 로 오면 수정 모드(기존 값 채움)
-// 업무 경험은 여러 건: 가게 · 맡은 일 · 분야 · 기간 · 한 일. (API 연결 전: 저장하면 마이 / 수정이면 내 이력서로)
+// 업무 경험은 여러 건: 가게 · 맡은 일 · 분야 · 기간 · 한 일.
+// 수정 모드는 GET /resumes/me 로 채운다. 저장 = PUT /resumes/me (경력까지 통째로) → 등록이면 마이 / 수정이면 내 이력서로
 import { useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { AppBar, Button, CtaBar, Field, Input, MultiChipGroup, Screen, ChipGroup } from "../ds/index.ts";
-import { DOC_OPTIONS, FIELD_OPTIONS, MY_RESUME, type Experience } from "../mocks/resume.ts";
+import { workersApi } from "../lib/api.workers.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { DOC_OPTIONS, FIELD_OPTIONS, type Experience, type Resume } from "../mocks/resume.ts";
+import { Pending } from "./_pending.tsx";
 import "./RS.css";
 
 const EMPTY: Experience = { place: "", role: "", field: "카페", period: "", duration: "", tasks: "" };
 
+const BLANK: Resume = { name: "", fields: [], experiences: [{ ...EMPTY }], documents: [], intro: "" };
+
 export default function RS1() {
-  const navigate = useNavigate();
   const editing = useLocation().pathname.endsWith("/edit");
-  const init = editing ? MY_RESUME : { name: "", fields: [], experiences: [{ ...EMPTY }], documents: [], intro: "" };
+  const q = useQuery(() => workersApi.myResume(), [], { enabled: editing });
+  if (!editing) return <RS1Form editing={false} init={BLANK} />;
+  if (q.data === undefined) return <Pending q={q} title="이력서 수정" />;
+  // 이력서가 아직 없으면 빈 폼으로 (저장하면 새로 만들어진다)
+  return <RS1Form editing init={q.data ?? BLANK} />;
+}
+
+function RS1Form({ editing, init }: { editing: boolean; init: Resume }) {
+  const navigate = useNavigate();
   const [name, setName] = useState(init.name);
   const [fields, setFields] = useState<string[]>(init.fields);
   const [exps, setExps] = useState<Experience[]>(init.experiences.map((e) => ({ ...e })));
@@ -20,6 +33,10 @@ export default function RS1() {
 
   const setExp = (i: number, patch: Partial<Experience>) => setExps(exps.map((e, j) => (j === i ? { ...e, ...patch } : e)));
   const ready = name.trim() && fields.length > 0 && exps.some((e) => e.place.trim() && e.role.trim());
+  const save = useAction(async () => {
+    await workersApi.saveResume({ name, fields, experiences: exps, documents: docs, intro });
+    navigate({ to: editing ? "/my/resume" : "/my" });
+  });
 
   return (
     <Screen>
@@ -85,9 +102,9 @@ export default function RS1() {
           <p className="t-body-s c-neutral">마이페이지에서 등록한 이력서를 다시 볼 수 있어요.</p>
         </div>
       </main>
-      <CtaBar>
-        <Button disabled={!ready} onClick={() => navigate({ to: editing ? "/my/resume" : "/my" })}>
-          {editing ? "수정 완료" : "이력서 등록하기"}
+      <CtaBar hint={save.error ?? undefined}>
+        <Button disabled={!ready || save.pending} onClick={() => void save.run()}>
+          {save.pending ? "저장 중…" : editing ? "수정 완료" : "이력서 등록하기"}
         </Button>
       </CtaBar>
     </Screen>
