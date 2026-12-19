@@ -75,21 +75,38 @@ function mask(state, viewer) {
       a.offers = [{ by: 'worker', bonus: s.bonus, at: a.appliedAt || last.at || '', sealed: true }];
     }
   }
+  // 알림 글에도 금액이 들어가므로(예: "추가 보상 33,000원") 남에게 간 알림의 금액은 가린다.
+  for (const n of out.notifications || []) {
+    if (n && n.to !== viewer && typeof n.text === 'string' && /\d원/.test(n.text)) {
+      n.text = n.text.replace(/[\d,]+원/g, '(비공개)');
+      n.sealed = true;
+    }
+  }
   return out;
 }
 
-// PUT 으로 돌아온 가린 값이 진짜 금액을 덮지 않게, 볼 수 없는 지원자의 offers 는 저장된 값으로 되돌린다.
+// PUT 으로 돌아온 가린 값이 진짜 금액을 덮지 않게 저장된 값으로 되돌린다.
+// 볼 수 없는 지원자: 저장된 offers 그대로. 볼 수 있는데 가린 값이 섞여 있으면(역할을 바꾼 직후) 저장된 offers 뒤에 새로 붙은 것만 더한다.
 function unmask(incoming, stored, viewer) {
   const old = new Map((stored.shifts || []).map((s) => [s.id, s]));
   for (const s of incoming.shifts || []) {
     const os = old.get(s.id);
     for (const a of s.applicants || []) {
       const oa = os && (os.applicants || []).find((x) => x.id === a.id);
-      const sealed = Array.isArray(a.offers) && a.offers.some((o) => o && o.sealed);
-      if (oa && (sealed || !canSee(viewer, os, oa))) a.offers = oa.offers;
-      else if (sealed) a.offers = a.offers.map(({ sealed: _s, ...o }) => o);
+      const offers = Array.isArray(a.offers) ? a.offers : [];
+      const sealed = offers.some((o) => o && o.sealed);
+      if (oa && !canSee(viewer, os, oa)) a.offers = oa.offers;
+      else if (oa && sealed) a.offers = [...oa.offers, ...offers.filter((o) => o && !o.sealed)];
+      else if (sealed) a.offers = offers.map(({ sealed: _s, ...o }) => o);
     }
   }
+  const oldN = new Map((stored.notifications || []).map((n) => [n && n.id, n]));
+  if (Array.isArray(incoming.notifications)) incoming.notifications = incoming.notifications.map((n) => {
+    const on = n && oldN.get(n.id);
+    if (on && (n.sealed || n.to !== viewer)) return { ...on, read: n.to === viewer ? n.read : on.read };
+    if (n && n.sealed) { const { sealed: _s, ...rest } = n; return rest; }
+    return n;
+  });
   return incoming;
 }
 

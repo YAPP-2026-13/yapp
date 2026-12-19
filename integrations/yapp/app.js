@@ -29,7 +29,7 @@
     const API = '/api/yapp/state', REV = KEY + ':rev';
     let rev = Number(localStorage.getItem(REV)) || 0, seenAs = null, gen = 0, off = false, busy = false, again = false;
     const ok = (b) => b && typeof b.rev === 'number' && b.state && b.state.version === SEED().version && Array.isArray(b.state.shifts);
-    const uiBusy = () => !!(document.querySelector('#sheet-root .sheet, #view form') || document.activeElement?.matches?.('input, textarea, select'));
+    const uiBusy = () => !!(document.querySelector('#sheet-root .sheet, #view form') || document.activeElement?.matches?.('input, textarea'));
     async function call(method, body) {
       const r = await fetch(`${API}?as=${encodeURIComponent(state.personaId)}`, { method, cache: 'no-store',
         headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
