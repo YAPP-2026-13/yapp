@@ -90,9 +90,7 @@ export default function S07() {
           ))}
         </div>
 
-        <p className="t-body-xs c-alt">
-          제안 금액은 나에게만 보여요. 지원자끼리는 서로의 제안과 개인정보를 볼 수 없어요. 최저가 지원자를 자동으로 추천하거나 확정하지 않아요.
-        </p>
+        <p className="t-body-xs c-alt">제안 금액은 나에게만 보이고, 자동으로 확정되지 않아요.</p>
       </Body>
       <CtaBar hint="사장님이 승인한 지원자 중에서 최종 선택할 수 있어요">
         <Button onClick={() => navigate({ to: `/shifts/${shiftId}/share` })}>사장님께 승인 요청하기</Button>

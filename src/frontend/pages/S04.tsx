@@ -62,7 +62,7 @@ export default function S04() {
         <section className="s04-auction">
           <div className="ds-stack" style={{ gap: 4 }}>
             <h2 className="t-heading-m c-strong">추가 보상을 얼마로 정할까요?</h2>
-            <p className="t-body-xs c-alt">기본 급여는 사장님이, 추가 보상은 내가 부담해요. 지원자는 추가 보상만 다시 제안할 수 있어요.</p>
+            <p className="t-body-xs c-alt">추가 보상은 내가 부담하고, 지원자가 다시 제안할 수 있어요.</p>
           </div>
           <Input label="기본 급여 (사장님 지급)" {...money("basePay")} placeholder="75,000" suffix="원" inputMode="numeric" />
           <p className="t-body-xs c-alt">사장님과 협의되지 않은 급여는 확정 정보로 표시되지 않아요.</p>
@@ -74,10 +74,10 @@ export default function S04() {
           </div>
           <ToggleRow label="보상 협상 가능" description="지원자가 금액을 다시 제안할 수 있어요" defaultOn />
           <Input label="경매 마감 시간" {...text("auctionEnd")} placeholder="12월 24일 (목) 22:00" />
-          <p className="t-body-xs c-alt">마감 후엔 새 지원과 보상 변경이 멈춰요. 받은 제안 중에선 계속 고를 수 있어요.</p>
+          <p className="t-body-xs c-alt">마감 후엔 지원·보상 변경이 멈추고, 받은 제안에서 골라요.</p>
           <Input label="근무 확정 기한" {...text("confirmBy")} placeholder="12월 25일 (금) 08:00" />
-          <p className="t-body-xs c-alt">이때까지 사장님 승인과 최종 확정이 끝나지 않으면 거래가 만료돼요.</p>
-          <ToggleRow label="마감 전 확정 가능 (선택)" description="사장님 승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" />
+          <p className="t-body-xs c-alt">이때까지 승인과 최종 확정이 안 되면 거래가 만료돼요.</p>
+          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" />
         </section>
 
         <SectionDivider />

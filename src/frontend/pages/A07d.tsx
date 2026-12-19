@@ -28,7 +28,7 @@ export default function A07d() {
 
       <section className="a07-hint">
         <p className="t-heading-s c-strong">먼저 제안받아 보세요</p>
-        <p className="t-body-xs c-alt">근무 가능 시간을 등록하면 사장님이나 대타가 필요한 알바생이 먼저 근무를 제안해요.</p>
+        <p className="t-body-xs c-alt">가능 시간을 등록하면 먼저 근무를 제안받을 수 있어요.</p>
         <Button variant="secondary" onClick={() => navigate({ to: "/availability" })}>
           근무 가능 시간 등록
         </Button>

@@ -141,11 +141,7 @@ export default function S06() {
                 <Chip key={q} label={`+${won(q)}`} selected={amount === q} onClick={() => setAmount(q)} />
               ))}
             </div>
-            <p className="t-body-xs c-alt">
-              1,000원 단위로 제안해요.
-              <br />
-              다른 지원자의 제안 금액은 공개되지 않아요.
-            </p>
+            <p className="t-body-xs c-alt">1,000원 단위로 제안해요. 다른 지원자는 볼 수 없어요.</p>
           </section>
         )}
 
@@ -157,11 +153,7 @@ export default function S06() {
         </section>
 
         <Input label="제안 사유 (선택)" placeholder="예) 카페 마감 경력 2년이에요." value={reason} onChange={(e) => setReason(e.target.value)} />
-        <p className="t-body-xs c-alt">
-          확정 전까지 다시 제안하거나 철회할 수 있어요.
-          <br />
-          최저가로 자동 선정되지 않고 요청자가 직접 골라요.
-        </p>
+        <p className="t-body-xs c-alt">확정 전까지 수정·철회할 수 있고, 요청자가 직접 골라요.</p>
       </main>
 
       <CtaBar>

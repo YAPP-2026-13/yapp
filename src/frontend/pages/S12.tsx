@@ -98,7 +98,7 @@ export default function S12() {
           ))}
         </section>
       </Body>
-      <CtaBar hint="김하린님이 조건에 동의했어요. 예치하면 크리스마스 근무가 확정돼요.">
+      <CtaBar hint="김하린님이 동의했어요. 예치하면 근무가 확정돼요.">
         <Button disabled={!canSubmit} onClick={() => navigate({ to: "/result/won" })}>
           28,000원 예치하고 확정하기
         </Button>

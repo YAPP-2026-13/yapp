@@ -75,7 +75,7 @@ export default function A05() {
           {offers.map((o, i) => (
             <OfferCard key={i} offer={o} />
           ))}
-          <p className="t-body-xs c-alt">협상 내역은 양측 모두 볼 수 있어요. 다른 지원자의 제안은 공개되지 않아요.</p>
+          <p className="t-body-xs c-alt">양측 모두 볼 수 있고, 다른 지원자의 제안은 공개되지 않아요.</p>
         </section>
 
         <section className="a05-accept">
@@ -116,7 +116,7 @@ export default function A05() {
         </div>
       </main>
 
-      <CtaBar hint="수락해도 바로 확정되지 않아요. 사장님 승인과 최종 선택 뒤에 확정돼요.">
+      <CtaBar hint="수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.">
         <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
           제안 거절
         </Button>

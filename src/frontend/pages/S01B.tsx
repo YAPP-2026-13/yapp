@@ -67,7 +67,7 @@ export default function S01B() {
           <div className="ds-row" style={{ gap: 12 }}>
             <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
               <p className="t-heading-s c-strong">나도 크리스마스에 일할 수 있어요</p>
-              <p className="t-body-xs c-alt">가능 시간을 등록하면 사장님과 알바생이 먼저 제안해요.</p>
+              <p className="t-body-xs c-alt">가능 시간을 등록하면 먼저 제안받을 수 있어요.</p>
             </div>
             <Icon name="money-candle" size={28} className="s01b-candle" />
           </div>

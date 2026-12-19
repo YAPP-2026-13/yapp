@@ -87,7 +87,7 @@ export default function S08() {
           {offers.map((o, i) => (
             <OfferCard key={i} offer={o} />
           ))}
-          <p className="t-body-xs c-alt">협상 내역은 양측 모두 볼 수 있어요. 새 제안이 오면 이전 제안은 만료돼요.</p>
+          <p className="t-body-xs c-alt">양측 모두 볼 수 있고, 새 제안이 오면 이전 제안은 만료돼요.</p>
         </section>
 
         <section className="ds-card s08-counter">
@@ -166,7 +166,7 @@ export default function S08() {
           </div>
         </section>
       </Body>
-      <CtaBar hint="수락하면 추가 보상에 합의돼요. 근무 확정은 사장님 승인과 최종 선택 뒤에 이뤄져요.">
+      <CtaBar hint="수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.">
         <Button variant="secondary" onClick={() => navigate({ to: "/shifts/$shiftId/applicants", params: { shiftId: "r1" } })}>
           제안 거절
         </Button>

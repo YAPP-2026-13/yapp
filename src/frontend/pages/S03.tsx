@@ -73,11 +73,7 @@ export default function S03() {
           <PayRow label="기본 급여" value={[SHIFT.base, "사장님 확정"]} />
           <PayRow label="첫 추가 보상" value={[SHIFT.extra, "요청자 지급"]} />
           <PayRow label="총 보상" value={[SHIFT.total]} highlight />
-          <p className="t-body-xs note">
-            희망 추가 보상을 제안할 수 있어요.
-            <br />
-            마감 전까지 다시 제안할 수 있어요.
-          </p>
+          <p className="t-body-xs note">마감 전까지 희망 추가 보상을 다시 제안할 수 있어요.</p>
         </section>
 
         <SectionDivider />
@@ -104,7 +100,7 @@ export default function S03() {
           <InfoRow label="근무 확정 기한" value={SHIFT.confirmBy} />
           <div className="ds-row" style={{ gap: 6, alignItems: "flex-start" }}>
             <Icon name="lock" size={18} />
-            <p className="t-body-xs c-alt">비공개 입찰이에요. 다른 지원자의 제안 금액과 개인정보는 볼 수 없어요.</p>
+            <p className="t-body-xs c-alt">다른 지원자의 제안 금액과 개인정보는 볼 수 없어요.</p>
           </div>
         </section>
 

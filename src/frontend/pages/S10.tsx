@@ -71,7 +71,7 @@ export default function S10() {
           })}
         </section>
 
-        <p className="t-body-xs c-alt">추가 보상 금액과 연락처는 사장님께 공개되지 않아요. 근무 조건이 바뀌면 다시 승인을 요청드려요.</p>
+        <p className="t-body-xs c-alt">추가 보상과 연락처는 비공개예요. 조건이 바뀌면 다시 요청해요.</p>
       </Body>
 
       <CtaBar hint={result === "approved" ? `${checked.length}명을 승인했어요` : result === "rejected" ? "모든 지원자를 거절했어요" : undefined}>
