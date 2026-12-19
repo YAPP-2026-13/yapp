@@ -26,7 +26,11 @@ export function Tutorial() {
     return seen() ? null : 0;
   });
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const step = i === null ? null : STEPS[i];
+  // "대타 구하기" 버튼(.ds-fab)은 역할에 따라 홈에 없을 수 있어, 화면에 없으면 그 단계를 뺀다
+  const [hasFab, setHasFab] = useState(true);
+  useEffect(() => { setHasFab(!!document.querySelector(".ds-fab")); }, [i]);
+  const steps = hasFab ? STEPS : STEPS.filter((s) => s.target !== ".ds-fab");
+  const step = i === null ? null : steps[i];
 
   const measure = useCallback(() => {
     if (!step?.target) return setRect(null);
@@ -61,8 +65,8 @@ export function Tutorial() {
 
   if (i === null || !step) return null;
   const done = () => { markSeen(); setI(null); };
-  const next = () => (i + 1 < STEPS.length ? setI(i + 1) : done());
-  const last = i === STEPS.length - 1;
+  const next = () => (i + 1 < steps.length ? setI(i + 1) : done());
+  const last = i === steps.length - 1;
 
   // 말풍선은 가리킨 곳 아래(공간이 없으면 위)에, 가로는 화면(앱 틀) 안에 둔다
   const pad = 8;
@@ -89,7 +93,7 @@ export function Tutorial() {
         <div className="tut-dim" />
       )}
       <div className={rect ? "tut-bubble" : "tut-bubble center"} style={bubbleStyle}>
-        <p className="tut-count t-label-xs-md">{i + 1} / {STEPS.length}</p>
+        <p className="tut-count t-label-xs-md">{i + 1} / {steps.length}</p>
         <p className="t-heading-s">{step.title}</p>
         <p className="t-body-s tut-body">{step.body}</p>
         <div className="tut-actions">
