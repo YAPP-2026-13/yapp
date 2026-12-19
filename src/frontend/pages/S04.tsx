@@ -60,7 +60,6 @@ export default function S04() {
     notes: "",
   });
   const [negotiable, setNegotiable] = useState(true);
-  const [earlyConfirm, setEarlyConfirm] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const setVal = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   // 라벨에 "(선택)"이 없는 입력은 모두 필수 — 다 채우기 전엔 등록 버튼을 끈다 (근무 일자는 자동 지정)
@@ -159,7 +158,7 @@ export default function S04() {
       negotiable,
       auctionDeadline: fromLocalInput(f.auctionDeadline),
       confirmBy: fromLocalInput(f.confirmBy),
-      earlyConfirm,
+      earlyConfirm: true, // 마감 전 확정 옵션은 없앴다: 언제나 확정하면 바로 끝난다
       notes: f.notes.trim() || null,
       lat: spot?.lat ?? null,
       lng: spot?.lng ?? null,
@@ -271,7 +270,6 @@ export default function S04() {
           <p className="t-body-xs c-alt">마감하면 새 지원과 보상 변경을 받지 않아요.<br />받은 제안 중에서는 계속 고를 수 있어요.</p>
           <Input label="근무 확정 기한" placeholder="12월 25일 (금) 08:00" type={M ? undefined : "datetime-local"} value={f.confirmBy} onChange={set("confirmBy")} />
           <p className="t-body-xs c-alt">이때까지 승인과 최종 확정이 안 되면 거래가 만료돼요.</p>
-          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양쪽 동의가 끝나면 마감 전에 협상을 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
         </section>
 
         <SectionDivider />

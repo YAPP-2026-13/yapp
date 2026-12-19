@@ -178,14 +178,10 @@ export class ShiftService {
     if (!["open", "selected"].includes(shift.status)) throw conflict("이미 끝난 대타 요청이에요.", "SHIFT_CLOSED");
   }
 
-  /** 최종 선택: 마감 전이면 '마감 전 확정'이 켜져 있어야 한다 */
+  /** 최종 선택: 마감 전이든 후든 언제나 고를 수 있다. 양쪽이 확정하면 협상이 끝난다. */
   markSelected(shift: Shift): void {
     this.assertOpen(shift);
-    const at = iso(this.now());
-    if (at < shift.auctionDeadline && !shift.earlyConfirm) {
-      throw conflict("마감 전 확정을 켜지 않은 협상라 마감 후에 선택할 수 있어요.", "BEFORE_DEADLINE");
-    }
-    this.repo.setStatus(shift.id, "selected", at);
+    this.repo.setStatus(shift.id, "selected", iso(this.now()));
   }
 
   /** 선택이 풀리면 다시 고를 수 있게 */

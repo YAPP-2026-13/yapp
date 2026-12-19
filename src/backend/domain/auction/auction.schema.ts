@@ -32,7 +32,7 @@ const shiftFields = {
   negotiable: z.boolean().default(true),
   auctionDeadline: zDateTime,
   confirmBy: zDateTime,
-  earlyConfirm: z.boolean().default(false),
+  earlyConfirm: z.boolean().default(true), // 옵션 없앰: 언제나 확정 가능 (컬럼은 기존 데이터 때문에 남겨 둠)
   notes: z.string().trim().max(500).nullish(),
   /** 가게 좌표 (지도). 둘 다 주거나 둘 다 비운다 */
   lat: z.number().min(-90).max(90).nullish(),
