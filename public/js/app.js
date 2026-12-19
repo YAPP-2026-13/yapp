@@ -26,10 +26,16 @@ function loadScreen(id) {
   );
 }
 
+// 해시가 비었을 때 갈 곳: 역할을 고른 적 있으면 그 역할의 첫 화면, 없으면 시작 화면
+function defaultRoute() {
+  const saved = localStorage.getItem('solo-exchange:role');
+  return saved ? (saved === 'owner' ? 's23' : 's01') : 'start';
+}
+
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, query = ''] = raw.split('?');
-  const name = (path || 's01').toLowerCase();
+  const name = (path || defaultRoute()).toLowerCase();
   return { name, params: new URLSearchParams(query) };
 }
 
@@ -229,9 +235,9 @@ window.__solo = { store, nav };
 
 Promise.allSettled(SCREEN_IDS.map(loadScreen)).then(() => {
   // 해시가 없으면: 역할을 고른 적 있으면 그 역할의 첫 화면, 없으면 시작 화면
+  // (샌드박스에서 replaceState가 막혀도 parseHash가 같은 곳을 고른다)
   if (!location.hash || location.hash === '#/' || location.hash === '#') {
-    const saved = localStorage.getItem('solo-exchange:role');
-    history.replaceState(null, '', saved ? (saved === 'owner' ? '#/s23' : '#/s01') : '#/start');
+    try { history.replaceState(null, '', `#/${defaultRoute()}`); } catch { /* 무시 */ }
   }
   render();
 });
