@@ -4,6 +4,7 @@ import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/re
 import { SCREENS } from "./screens.ts";
 import Screens from "./pages/Screens.tsx";
 import Confirm from "./pages/Confirm.tsx";
+import My from "./pages/My.tsx";
 import { ScreenStub } from "./pages/_stub.tsx";
 import { DemoPanel } from "./DemoPanel.tsx";
 
@@ -57,8 +58,8 @@ const screenRoutes = SCREENS.map((s) =>
 const extraRoutes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/screens", component: Screens }),
   createRoute({ getParentRoute: () => rootRoute, path: "/confirm", component: Confirm }),
-  // 마이페이지는 아직 디자인이 없어 화면 모음으로 보낸다
-  createRoute({ getParentRoute: () => rootRoute, path: "/my", component: Screens }),
+  // 마이: Figma 디자인 전 임시 화면
+  createRoute({ getParentRoute: () => rootRoute, path: "/my", component: My }),
 ];
 
 export const router = createRouter({
