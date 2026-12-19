@@ -1,6 +1,6 @@
 // S25 노동 시세판: 확정·완료된 거래만 슬롯별로 묶어 최근 체결가·평균 총보상·건수를 보여 준다.
 // 사용자 결정(12-19): 입찰은 피그마대로 비공개, 호가창(개별 제안 금액)은 쓰지 않는다. 피그마 WF 스타일.
-import { store, totalOf, dealStage } from '../store.js';
+import { store, totalOf, dealStage, extraOf } from '../store.js';
 import { won, nav } from '../ui.js';
 
 export const title = '노동 시세판';
@@ -41,13 +41,13 @@ const slotOf = (r) => {
   return `${Number(m)}/${Number(d)} ${h(r.start)}-${h(r.end)}시 · ${r.category} · ${String(r.region || '').replace(/구$/, '')}`;
 };
 
-// 확정·완료 거래만: 요청 단계가 근무 확정 이후인 것 (선택된 지원자의 금액, 없으면 요청 금액)
+// 확정·완료 거래만: 요청 단계가 근무 확정 이후인 것 (선택된 지원자의 합의 금액 store.extraOf, 없으면 요청 금액)
 function confirmedTrades(state) {
   return (state.requests || [])
     .filter((r) => DONE_STAGES.includes(dealStage(r, state)))
     .map((r) => {
       const sel = (state.applications || []).find((a) => a.requestId === r.id && a.selected);
-      return { slot: slotOf(r), total: totalOf(r, sel ? (sel.counterExtra ?? sel.proposedExtra) : undefined) };
+      return { slot: slotOf(r), total: totalOf(r, sel ? extraOf(sel) : undefined) };
     });
 }
 

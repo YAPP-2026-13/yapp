@@ -33,7 +33,7 @@ export default function render(root, params) {
   // S20 긴급 호출에서 오면 ?em=, 대타 거래에서 오면 ?id= 로 그 근무를 보여 준다
   const em = params?.get('em') && (state.emergencies || []).find((e) => e.id === params.get('em'));
   const activeReq = em
-    ? { shop: em.shop, date: String(em.start || '').slice(0, 10), start: hm(em.start), end: hm(em.end), basePay: em.basePay, extraPay: em.urgentExtra }
+    ? { shop: em.shop, date: (String(em.start || '').match(/^\d{4}-\d{2}-\d{2}/) || [])[0], start: hm(em.start), end: hm(em.end), basePay: em.basePay, extraPay: em.urgentExtra }
     : (state.requests || []).find((r) => r.id === params?.get('id')) || (state.requests || [])[0];
   const shopName = activeReq?.shop || '매장';
   const shiftDate = activeReq?.date || '2026-12-25';

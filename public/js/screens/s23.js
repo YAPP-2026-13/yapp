@@ -1,5 +1,5 @@
 // S23 사업주 대시보드: 내 매장 요청·지원자·사전 대기·긴급 공백을 store 값으로 보여 준다 (피그마 WF 스타일)
-import { store, totalOf, dealStage, workerOf, STANDBY_STEPS } from '../store.js';
+import { store, dealStage, workerOf, STANDBY_STEPS } from '../store.js';
 import { won, nav } from '../ui.js';
 
 export const title = '사업주 대시보드';
@@ -57,13 +57,12 @@ export default function render(root) {
     .filter((o) => o.ownerShop === shopName && ['대기 계약 확정', 'accepted'].includes(o.status))
     .reduce((s, o) => s + (Number(o.standbyPay) || 0), 0);
 
-  // 예상 총 인건비: 내 요청마다 선택한 지원자의 제안 금액(없으면 요청 금액) + 확정한 대기 보상
-  const laborCost = myReqs.reduce((sum, r) => {
-    const sel = apps.find((a) => a.requestId === r.id && a.selected);
-    return sum + totalOf(r, sel ? (sel.counterExtra ?? sel.proposedExtra) : undefined);
-  }, 0) + standbyPay;
+  // 예상 인건비: 사업주가 내는 기본 급여 + 확정한 대기 보상.
+  // 추가 보상은 대타 요청자가 내고, 제안 금액·추가 보상은 사업주에게 비공개라 넣지 않는다 (피그마 ③).
+  const basePayTotal = myReqs.reduce((sum, r) => sum + (Number(r.basePay) || 0), 0);
+  const laborCost = basePayTotal + standbyPay;
 
-  const openEmergencies = emergencies.filter((e) => !e.status || ['open', 'calling', 'pending', '호출 요청'].includes(e.status));
+  const openEmergencies = emergencies.filter((e) => e.shop === shopName && (!e.status || ['open', 'calling', 'pending', '호출 요청'].includes(e.status)));
 
   // S10(복수 승인)으로 갈 때 쓸 요청: 승인 대기 지원이 있는 내 요청 → 내 첫 요청 → 아무 요청
   const approvalReq = myReqs.find((r) => r.ownerToken && apps.some((a) => a.requestId === r.id && a.ownerApproved == null))
@@ -88,9 +87,9 @@ export default function render(root) {
       </div>
 
       <div class="ag-card">
-        <div class="ag-help">예상 총 인건비</div>
+        <div class="ag-help">예상 인건비 (사업주 지급)</div>
         <div class="ag-num ag-big">${won(laborCost)}</div>
-        <div class="ag-list-sub">대기 보상 ${won(standbyPay)} 포함 · 내 요청 ${myReqs.length}건 기준</div>
+        <div class="ag-list-sub">기본 급여 ${won(basePayTotal)} + 대기 보상 ${won(standbyPay)} · 추가 보상은 요청자 부담</div>
         <div class="ag-kpi-grid ag-kpi-3">
           <div class="ag-kpi"><span class="ag-kpi-label">근무 확정</span><span class="ag-kpi-val ag-num">${confirmedReqs.length}/${myReqs.length}건</span></div>
           <div class="ag-kpi"><span class="ag-kpi-label">사전 대기 확보</span><span class="ag-kpi-val ag-num">${contracted.length}명</span></div>
@@ -115,7 +114,7 @@ export default function render(root) {
             <div class="ag-avatar">${esc((w.name || '?').slice(0, 1))}</div>
             <div class="ag-list-body">
               <div class="ag-list-title">${esc(w.name)}</div>
-              <div class="ag-list-sub">${esc(r.category)} 대타 · ${esc(r.start)}~${esc(r.end)} · ${won(totalOf(r, a.counterExtra ?? a.proposedExtra))}</div>
+              <div class="ag-list-sub">${esc(r.category)} 대타 · ${esc(r.date?.slice(5).replace('-', '/') || '')} ${esc(r.start)}~${esc(r.end)}</div>
             </div>
             <span class="ag-badge ${tone}">${esc(pill)}</span>
           </button>`;
