@@ -979,3 +979,327 @@
   height: 8px;
   border-radius: 50%;
 }
+
+/* ===== S25 노동 시세판 (Exchange Board) ===== */
+.ag-ex-wrap {
+  padding-bottom: 156px;
+  gap: 10px;
+}
+
+.ag-ex-pair-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.ag-ex-pair-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.ag-ex-pair-btn {
+  appearance: none;
+  border: 1px solid var(--ag-border);
+  background: var(--ag-surface);
+  color: var(--ag-sub);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.ag-ex-pair-btn.active {
+  background: var(--ag-card-hi);
+  border-color: var(--ag-green-border);
+  color: var(--ag-text);
+}
+
+.ag-ex-ticker-card {
+  background: linear-gradient(165deg, #1a1f26 0%, #15181d 100%);
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ag-ex-price-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ag-ex-price-val {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.ag-ex-price-val.up { color: #4cc38a; }
+.ag-ex-price-val.down { color: #ff6b70; }
+
+.ag-ex-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ag-border);
+}
+
+.ag-ex-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ag-ex-stat .k {
+  font-size: 10px;
+  color: var(--ag-muted);
+}
+
+.ag-ex-stat .v {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ag-text);
+}
+
+.ag-ex-chart-card {
+  background: #14171c;
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  padding: 11px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ag-ex-chart-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ag-ex-mini-tabs {
+  display: inline-flex;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ag-ex-mini-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ag-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ag-ex-mini-tab.active {
+  background: var(--ag-card-hi);
+  color: var(--ag-text);
+}
+
+.ag-ex-chart-info {
+  font-size: 11px;
+  color: var(--ag-sub);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 16px;
+}
+
+.ag-ex-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+}
+
+/* Order Book */
+.ag-ex-ob-card {
+  background: #14171c;
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ag-ex-ob-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ag-ex-ob-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ag-ex-ob-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ag-muted);
+  padding: 0 4px 3px;
+  border-bottom: 1px solid var(--ag-border);
+}
+
+.ag-ex-ob-head.bid { color: #63d49b; }
+.ag-ex-ob-head.ask { color: #ff8e92; }
+
+.ag-ex-ob-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-family: inherit;
+  color: var(--ag-text);
+}
+
+.ag-ex-ob-row:hover {
+  filter: brightness(1.15);
+}
+
+.ag-ex-ob-depth {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ag-ex-ob-depth.bid {
+  right: 0;
+  background: rgba(48, 164, 108, 0.18);
+}
+
+.ag-ex-ob-depth.ask {
+  left: 0;
+  background: rgba(229, 72, 77, 0.18);
+}
+
+.ag-ex-ob-row span {
+  position: relative;
+  z-index: 1;
+}
+
+.ag-ex-ob-price.bid { color: #63d49b; font-weight: 700; }
+.ag-ex-ob-price.ask { color: #ff8e92; font-weight: 700; }
+.ag-ex-ob-qty { color: var(--ag-sub); font-size: 11px; }
+
+.ag-ex-spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recent trades */
+.ag-ex-trade-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 78px 46px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ag-ex-trade-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+/* Bottom fixed CTA bar above shell tabbar */
+.ag-ex-cta-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  max-width: 430px;
+  padding: 8px 12px 10px;
+  background: linear-gradient(180deg, rgba(17, 19, 21, 0) 0%, rgba(17, 19, 21, 0.96) 28%, rgba(17, 19, 21, 0.99) 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  z-index: 40;
+}
+
+.ag-ex-cta-btn {
+  appearance: none;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.1s ease, filter 0.14s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.ag-ex-cta-btn:active {
+  transform: scale(0.98);
+}
+
+.ag-ex-cta-btn.buy {
+  background: #30a46c;
+}
+
+.ag-ex-cta-btn.sell {
+  background: #e5484d;
+}
+
+.ag-ex-cta-btn small {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.9;
+}
