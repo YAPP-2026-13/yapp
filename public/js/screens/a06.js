@@ -13,9 +13,12 @@ export const title = '최종 확인';
 
 export default function render(root, params) {
   const st = store.get();
-  const app = params.get('app')
-    ? st.applications.find((a) => a.id === params.get('app'))
-    : myAppOf(params.get('id'), st) || (!params.get('id') && st.applications.find((a) => isMine(a, st) && a.selected));
+  // id는 요청 id 또는 지원서 id 둘 다 받는다
+  const pid = params.get('id');
+  const appId = params.get('app') || (st.applications.some((a) => a.id === pid) ? pid : null);
+  const app = appId
+    ? st.applications.find((a) => a.id === appId)
+    : myAppOf(pid, st) || (!pid && st.applications.find((a) => isMine(a, st) && a.selected));
   const r = app && st.requests.find((x) => x.id === app.requestId);
 
   if (!app || !r || !isMine(app, st)) {

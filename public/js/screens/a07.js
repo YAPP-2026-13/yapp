@@ -45,7 +45,9 @@ function sampleRequest(v, st) {
 export default function render(root, params) {
   const st = store.get();
   const forced = VARIANTS.includes(params.get('v')) ? params.get('v') : null;
-  let r = st.requests.find((x) => x.id === params.get('id'));
+  // id는 요청 id (지원서 id가 오면 그 요청으로)
+  const pid = params.get('id');
+  let r = st.requests.find((x) => x.id === pid) || st.requests.find((x) => x.id === st.applications.find((a) => a.id === pid)?.requestId);
   if (!r) r = sampleRequest(forced || 'a', st);
   if (!r) {
     screen(root, h('div', { class: 'au-empty' }, '경매를 찾을 수 없어요.', button('홈으로', () => nav('s01'), 'primary')));
