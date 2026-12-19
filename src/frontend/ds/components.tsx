@@ -8,6 +8,7 @@ import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
 import { homeOf, useMe } from "../lib/session.ts";
 import { signedWon } from "../lib/format.ts";
 import { useNavBadges } from "../lib/navBadges.ts";
+import { goBack } from "../lib/nav.ts";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -31,13 +32,16 @@ export function SectionDivider() {
   return <hr className="ds-section-divider" />;
 }
 
-/** WF/App Bar — 오른쪽 종은 알림(N01)으로 간다. 로그인 전 화면과 알림 화면은 bell={false} */
-export function AppBar({ title, back = false, brand = false, bell = true, action }: { title: string; back?: boolean; brand?: boolean; bell?: boolean; /** 종 대신 넣을 것 (예: 안 읽은 알림 점이 있는 AlarmLink) */ action?: ReactNode }) {
+/** WF/App Bar — 오른쪽 종은 알림(N01)으로 간다. 로그인 전 화면과 알림 화면은 bell={false}
+ *  뒤로: 앱 안 이전 기록이 있으면 history.back, 없으면(딥링크) 부모 화면(lib/nav.ts parentOf)으로.
+ *  backTo를 주면 기록과 상관없이 그 화면으로 바꾼다(replace) — 결과 화면처럼 뒤가 이미 끝난 흐름일 때 */
+export function AppBar({ title, back = false, backTo, brand = false, bell = true, action }: { title: string; back?: boolean; backTo?: string; brand?: boolean; bell?: boolean; /** 종 대신 넣을 것 (예: 안 읽은 알림 점이 있는 AlarmLink) */ action?: ReactNode }) {
   const router = useRouter();
+  const onBack = () => (backTo ? void router.navigate({ to: backTo, replace: true }) : goBack(router));
   return (
     <header className={cx("ds-appbar", brand && "brand")}>
-      {back && (
-        <button className="icon-btn" aria-label="뒤로" onClick={() => router.history.back()}>
+      {(back || backTo) && (
+        <button className="icon-btn" aria-label="뒤로" onClick={onBack}>
           <Icon name="arrow-left" />
         </button>
       )}

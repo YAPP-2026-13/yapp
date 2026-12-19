@@ -26,9 +26,9 @@ export default function L01() {
   const { next } = useSearch({ strict: false }) as { next?: string };
   const market = useQuery(() => api.market(), []);
   const submit = useAction(async () => {
-    if (isMock()) return navigate({ to: homeOf(currentMe()?.role) });
+    if (isMock()) return navigate({ to: homeOf(currentMe()?.role), replace: true });
     const me = await login(id.trim(), pw);
-    navigate({ to: next && next.startsWith("/") ? next : homeOf(me.role) });
+    navigate({ to: next && next.startsWith("/") ? next : homeOf(me.role), replace: true });
   });
 
   return (

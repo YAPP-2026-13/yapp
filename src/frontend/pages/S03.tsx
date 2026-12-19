@@ -22,7 +22,7 @@ export default function S03() {
   const q = useQuery(() => api.shiftDetail(shiftId), [shiftId]);
   useTopic(me ? `shift:${shiftId}` : null, () => q.reload());
   const applyAsIs = useAction(async () => {
-    if (isMock()) return navigate({ to: "/deals" });
+    if (isMock()) return navigate({ to: "/deals", replace: true });
     const bid = await api.apply(shiftId, {});
     navigate({ to: `/bids/${bid.id}/negotiate` });
   });

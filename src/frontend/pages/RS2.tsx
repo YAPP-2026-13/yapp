@@ -13,7 +13,7 @@ export default function RS2() {
   const remove = useAction(async () => {
     if (!window.confirm("이력서를 삭제할까요? 다시 등록할 수 있어요.")) return;
     await workersApi.deleteResume();
-    navigate({ to: "/my" });
+    navigate({ to: "/my", replace: true });
   });
   if (q.data === undefined) return <Pending q={q} title="내 이력서" />;
   const R = q.data;

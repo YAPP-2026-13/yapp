@@ -12,7 +12,7 @@ setUnauthorizedHandler(() => {
   if (isMock()) return;
   const here = router.state.location;
   if (here.pathname === "/login" || here.pathname.startsWith("/signup") || here.pathname.startsWith("/approve/")) return;
-  void router.navigate({ to: "/login", search: { next: here.href } as never });
+  void router.navigate({ to: "/login", search: { next: here.href } as never, replace: true });
 });
 
 createRoot(document.getElementById("root")!).render(

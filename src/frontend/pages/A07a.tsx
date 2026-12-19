@@ -28,11 +28,11 @@ export default function A07a() {
   const { me } = useMe();
   // 상대가 완료를 확인하거나 거래가 바뀌면 다시 부른다
   useTopic(me && !isMock() ? `user:${me.id}` : null, (e) => e.event === "notification.created" && String(e.data?.kind ?? "").startsWith("deal.") && q.reload());
-  if (q.data === undefined) return <Pending q={q} title="협상 결과" back={false} />;
+  if (q.data === undefined) return <Pending q={q} title="협상 결과" backTo="/deals" />;
   if (q.data === null)
     return (
       <Screen>
-        <AppBar title="협상 결과" back />
+        <AppBar title="협상 결과" backTo="/deals" />
         <Body>
           <Empty title="확정된 거래가 없어요" action={<Button onClick={() => navigate({ to: "/deals" })}>내 거래 보기</Button>} />
         </Body>

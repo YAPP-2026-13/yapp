@@ -35,7 +35,7 @@ function Select({ v }: { v: SelectView }) {
   const submit = useAction(async () => {
     if (!selected) return;
     if (!isMock()) await api.select(v.shiftId, selected.id);
-    navigate({ to: `/shifts/${v.shiftId}/confirm` });
+    navigate({ to: `/shifts/${v.shiftId}/confirm`, replace: true });
   });
 
   return (

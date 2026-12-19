@@ -19,6 +19,7 @@ export function A07Result({
   celebrate = false,
   children,
   actions,
+  backTo = "/deals",
 }: {
   hero: string;
   badge: string;
@@ -28,11 +29,13 @@ export function A07Result({
   celebrate?: boolean;
   children: ReactNode;
   actions: ReactNode;
+  /** 앱바 뒤로 — 결과 화면 뒤는 이미 끝난 흐름이라 기록 대신 이 화면으로 간다 */
+  backTo?: string;
 }) {
   return (
     <Screen>
       <div className={cx("a07-screen a07-info96", celebrate && "celebrate")}>
-        <AppBar title="협상 결과" />
+        <AppBar title="협상 결과" backTo={backTo} />
         <main className="ds-body a07-body">
           <section className="a07-hero">
             {celebrate && <img className="a07-glow" src={heroGlow} width={260} height={200} alt="" />}

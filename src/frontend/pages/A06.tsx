@@ -52,14 +52,14 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
   const left = steps.filter((s) => (s.state ?? "done") !== "done").length;
   const hourly = Math.round(d.total / d.workHours / 100) * 100;
   const act = useAction(async (kind: "agree" | "reject") => {
-    if (isMock()) return kind === "agree" ? setMockAgreed(true) : navigate({ to: "/deals" });
+    if (isMock()) return kind === "agree" ? setMockAgreed(true) : navigate({ to: "/deals", replace: true });
     if (kind === "reject") {
       await api.cancelDeal(d.dealId);
-      return navigate({ to: "/deals" });
+      return navigate({ to: "/deals", replace: true });
     }
     const deal = await api.confirmDeal(d.dealId);
     // 요청자가 아직 예치 전이면 이 화면에 남아 "기다리는 중"을 보여준다
-    if (deal.status === "confirmed") navigate({ to: `/result/won?deal=${deal.id}` });
+    if (deal.status === "confirmed") navigate({ to: `/result/won?deal=${deal.id}`, replace: true });
     else reload();
   });
 

@@ -1,7 +1,7 @@
 // TanStack Router — 코드 기반 라우트, CSR. 경로는 screens.ts에서 가져온다.
-import type { FC } from "react";
-import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { useMe } from "./lib/session.ts";
+import { useEffect, type FC } from "react";
+import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useLocation, useRouter } from "@tanstack/react-router";
+import { currentMe, homeOf, useMe } from "./lib/session.ts";
 import { isMock } from "./lib/mockMode.ts";
 import { SCREENS } from "./screens.ts";
 import Confirm from "./pages/Confirm.tsx";
@@ -51,9 +51,22 @@ const PAGES: Record<string, FC> = {
 // 로그인 없이 볼 수 있는 화면: 로그인·회원가입, 사장님 승인 링크, 화면 확인 보드·목록. 목 모드(?mock=1)는 전부 열어 둔다.
 const PUBLIC = [/^\/login/, /^\/signup/, /^\/approve\//, /^\/confirm/];
 
+const AUTH_PAGE = /^\/(login|signup)(\/|$)/;
+
 function AuthGate() {
-  const { pathname, href } = useLocation();
+  const { pathname, href, state } = useLocation();
   const { me, loaded } = useMe();
+  const router = useRouter();
+  // 로그인한 채로 로그인·가입 화면에 "들어오면"(뒤로가기·새로고침 등) 홈으로 바꾼다.
+  // 기록 한 칸마다 한 번만 본다 — 로그인 버튼을 눌러 me가 생기는 순간에는 화면이 직접 next로 옮긴다.
+  // 데모 패널의 "로그인"(계정 바꾸기)은 state.manualLogin으로 열어 두고 건너뛴다.
+  const entry = (state as { __TSR_key?: string; key?: string }).__TSR_key ?? href;
+  useEffect(() => {
+    if (!loaded || isMock() || !AUTH_PAGE.test(pathname)) return;
+    const who = currentMe();
+    if (who && !(state as { manualLogin?: boolean }).manualLogin) void router.navigate({ to: homeOf(who.role), replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entry, loaded]);
   if (isMock() || PUBLIC.some((r) => r.test(pathname))) return <Outlet />;
   if (!loaded) return null;
   if (!me) return <Navigate to="/login" search={{ next: href } as never} replace />;

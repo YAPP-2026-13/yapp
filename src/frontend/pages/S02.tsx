@@ -5,6 +5,7 @@ import { BottomSheet, Button, ChipGroup, Field, Input, MultiChipGroup, ToggleRow
 import { api, type ShiftQuery } from "../lib/api.ts";
 import { useMyLocation } from "../lib/geo.ts";
 import { isMock } from "../lib/mockMode.ts";
+import { goBack } from "../lib/nav.ts";
 import { useQuery } from "../lib/query.ts";
 import cancelIcon from "../assets/icons/s02-cancel.svg";
 import thumbIcon from "../assets/icons/s02-range-thumb.svg";
@@ -94,7 +95,7 @@ export default function S02() {
   const apply = (close: () => void) => {
     if (isMock()) return close();
     const search = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined && v !== ""));
-    router.navigate({ to: "/shifts", search: search as never });
+    router.navigate({ to: "/shifts", search: search as never, replace: true });
   };
 
   const reset = () => {
@@ -116,7 +117,7 @@ export default function S02() {
       label="필터"
       className="s02-sheet"
       backdrop={from === "workers" ? <S01B /> : from === "shifts" ? <S01L /> : <S01 />}
-      onClosed={() => router.history.back()}
+      onClosed={() => goBack(router, from === "workers" ? "/workers" : from === "shifts" ? "/shifts" : "/")}
       header={(close) => (
         <>
           <div className="s02-handle" />

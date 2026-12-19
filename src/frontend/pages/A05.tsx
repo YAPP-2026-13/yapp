@@ -52,7 +52,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
   const act = useAction(async (kind: "counter" | "accept" | "reject" | "withdraw") => {
     if (isMock()) {
       if (kind === "counter") counter();
-      else navigate({ to: "/deals" });
+      else navigate({ to: "/deals", replace: true });
       return;
     }
     if (kind === "counter") {
@@ -63,7 +63,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
     else if (kind === "reject") await api.rejectOffer(v.bidId);
     else {
       await api.withdraw(v.bidId);
-      return navigate({ to: "/deals" });
+      return navigate({ to: "/deals", replace: true });
     }
     reload();
   });

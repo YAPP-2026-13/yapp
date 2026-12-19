@@ -1,9 +1,10 @@
 // S16 프로필 이미지 꾸미기 (바텀시트) — Figma 146:2820
 // 저장 = PATCH /auth/me { character } (lib/session updateCharacter). 화면 키(rudolph 등) ↔ 서버 키(reindeer 등)
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { BottomSheet, Button, Icon } from "../ds/index.ts";
 import { useAction } from "../lib/query.ts";
+import { goBack } from "../lib/nav.ts";
 import { updateCharacter, useMe } from "../lib/session.ts";
 import characterSheet from "../assets/img/avatar-characters.png";
 import checkWhite from "../assets/icons/s16-check-white.svg";
@@ -27,7 +28,7 @@ const toServer = (k: string) => SERVER_KEY[k] ?? k;
 const fromServer = (k: string | undefined) => CHARACTERS.find((c) => toServer(c.key) === k)?.key ?? "rudolph";
 
 export default function S16() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { me } = useMe();
   const [selected, setSelected] = useState(() => fromServer(me?.character));
   const current = CHARACTERS.find((c) => c.key === selected)!;
@@ -41,7 +42,7 @@ export default function S16() {
       label="내 크리스마스 캐릭터를 골라 보세요"
       className="s16-sheet"
       backdrop={<My />}
-      onClosed={() => navigate({ to: "/my" })}
+      onClosed={() => goBack(router, "/my")}
       header={() => (
         <>
           <div className="handle" />

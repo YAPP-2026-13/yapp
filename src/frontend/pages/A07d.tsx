@@ -12,7 +12,7 @@ export default function A07d() {
   const navigate = useNavigate();
   // 실제 모드: 가장 최근 미선정된 내 지원 (없으면 목 값으로 안내)
   const q = useQuery(() => api.result("lost"), []);
-  if (q.data === undefined) return <Pending q={q} title="협상 결과" back={false} />;
+  if (q.data === undefined) return <Pending q={q} title="협상 결과" backTo="/deals" />;
   const r = q.data ?? RESULT_VIEW;
   return (
     <A07Result

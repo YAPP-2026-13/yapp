@@ -61,9 +61,9 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
   // 지금 예치할 금액 = 추가 보상 + 노쇼 보증금(기본 급여의 절반)
   const toDeposit = d.extra + d.deposit;
   const confirm = useAction(async () => {
-    if (isMock()) return navigate({ to: "/result/won" });
+    if (isMock()) return navigate({ to: "/result/won", replace: true });
     const deal = await api.confirmDeal(d.dealId);
-    if (deal.status === "confirmed") navigate({ to: `/result/won?deal=${deal.id}` });
+    if (deal.status === "confirmed") navigate({ to: `/result/won?deal=${deal.id}`, replace: true });
     else reload();
   });
   const [agreed, setAgreed] = useState<Record<string, boolean>>({ terms: true, policy: true, alarm: false });

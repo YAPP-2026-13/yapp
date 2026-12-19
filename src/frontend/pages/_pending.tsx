@@ -2,10 +2,10 @@
 import { AppBar, Body, Empty, ErrorBox, Loading, Screen } from "../ds/index.ts";
 import type { Query } from "../lib/query.ts";
 
-export function Pending({ q, title, back = true, empty }: { q: Pick<Query<unknown>, "error" | "loading" | "reload">; title: string; back?: boolean; empty?: { title: string; description?: string } }) {
+export function Pending({ q, title, back = true, backTo, empty }: { q: Pick<Query<unknown>, "error" | "loading" | "reload">; title: string; back?: boolean; /** 결과 화면처럼 기록 대신 갈 곳 (AppBar backTo) */ backTo?: string; empty?: { title: string; description?: string } }) {
   return (
     <Screen>
-      <AppBar title={title} back={back} />
+      <AppBar title={title} back={back} backTo={backTo} />
       <Body>
         {q.error ? (
           <ErrorBox message={q.error.message} onRetry={q.reload} />

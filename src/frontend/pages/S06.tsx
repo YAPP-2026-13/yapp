@@ -34,9 +34,9 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
   const [amount, setAmount] = useState(isMock() ? 30_000 : clamp(SHIFT.firstExtra + 5_000));
   const [reason, setReason] = useState("");
   const submit = useAction(async () => {
-    if (isMock()) return navigate({ to: "/deals" });
+    if (isMock()) return navigate({ to: "/deals", replace: true });
     const bid = await api.apply(SHIFT.id, { amount: mode === "asis" ? undefined : amount, message: reason.trim() || null });
-    navigate({ to: `/bids/${bid.id}/negotiate` });
+    navigate({ to: `/bids/${bid.id}/negotiate`, replace: true });
   });
 
   const extra = mode === "asis" ? SHIFT.firstExtra : amount;

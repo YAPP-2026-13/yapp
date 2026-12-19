@@ -21,7 +21,7 @@ export default function My() {
   const toggle = useAction(async (next: Role) => {
     if (next === role) return;
     const updated = await switchRole(next);
-    navigate({ to: homeOf(updated.role) });
+    navigate({ to: homeOf(updated.role), replace: true });
   });
 
   if (!me) {
@@ -74,7 +74,7 @@ export default function My() {
           variant="text"
           onClick={async () => {
             await logout();
-            navigate({ to: "/login" });
+            navigate({ to: "/login", replace: true });
           }}
         >
           로그아웃

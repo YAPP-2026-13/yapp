@@ -35,7 +35,7 @@ function RS1Form({ editing, init }: { editing: boolean; init: Resume }) {
   const ready = name.trim() && fields.length > 0 && exps.some((e) => e.place.trim() && e.role.trim());
   const save = useAction(async () => {
     await workersApi.saveResume({ name, fields, experiences: exps, documents: docs, intro });
-    navigate({ to: editing ? "/my/resume" : "/my" });
+    navigate({ to: editing ? "/my/resume" : "/my", replace: true });
   });
 
   return (

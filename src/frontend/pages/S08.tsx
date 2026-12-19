@@ -56,8 +56,8 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
   const act = useAction(async (kind: "counter" | "accept" | "reject") => {
     if (isMock()) {
       if (kind === "counter") sendCounterLocal();
-      if (kind === "accept") navigate({ to: "/shifts/r1/share" });
-      if (kind === "reject") navigate({ to: "/shifts/$shiftId/applicants", params: { shiftId: "r1" } });
+      if (kind === "accept") navigate({ to: "/shifts/r1/share", replace: true });
+      if (kind === "reject") navigate({ to: "/shifts/$shiftId/applicants", params: { shiftId: "r1" }, replace: true });
       return;
     }
     if (kind === "counter") {
@@ -68,11 +68,11 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
     }
     if (kind === "accept") {
       await api.acceptOffer(v.bidId);
-      navigate({ to: `/shifts/${v.shiftId}/share` });
+      navigate({ to: `/shifts/${v.shiftId}/share`, replace: true });
     }
     if (kind === "reject") {
       if (waitingMe) await api.rejectOffer(v.bidId);
-      navigate({ to: `/shifts/${v.shiftId}/applicants` });
+      navigate({ to: `/shifts/${v.shiftId}/applicants`, replace: true });
     }
   });
 

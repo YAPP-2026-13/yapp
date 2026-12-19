@@ -19,7 +19,7 @@ export default function L03() {
   const navigate = useNavigate();
   const [role, setRole] = useState<Role | null>(null);
   // 가입: 요청자는 홈(S01B 근무 가능 인력), 근무자는 이력서 등록부터
-  const done = (r: Role) => navigate({ to: r === "worker" ? "/my/resume/new" : "/workers" });
+  const done = (r: Role) => navigate({ to: r === "worker" ? "/my/resume/new" : "/workers", replace: true });
   const submit = useAction(async (r: Role) => {
     if (isMock()) {
       await switchRole(r);

@@ -134,7 +134,7 @@ export default function S04() {
   const baseLow = workMinutes > 0 && !!f.basePay && digits(f.basePay) < minBase;
 
   const submit = useAction(async () => {
-    if (isMock()) return navigate({ to: "/shifts/r1/applicants" });
+    if (isMock()) return navigate({ to: "/shifts/r1/applicants", replace: true });
     const startTime = parseTime(f.start);
     const endTime = parseTime(f.end);
     if (!f.storeName.trim()) throw new Error("사업장명을 입력해 주세요.");
@@ -164,7 +164,7 @@ export default function S04() {
       lng: spot?.lng ?? null,
     };
     const shift = await api.createShift(input);
-    navigate({ to: `/shifts/${shift.id}/applicants` });
+    navigate({ to: `/shifts/${shift.id}/applicants`, replace: true });
   });
 
   return (

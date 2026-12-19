@@ -13,7 +13,7 @@ export default function A07c() {
   // 실제 모드: ?deal=<id> 또는 가장 최근 만료 거래 (없으면 Figma 예시 값)
   const { deal } = useSearch({ strict: false }) as { deal?: string };
   const q = useQuery(() => dealsApi.expired(deal), [deal]);
-  if (q.data === undefined) return <Pending q={q} title="협상 결과" back={false} />;
+  if (q.data === undefined) return <Pending q={q} title="협상 결과" backTo="/deals" />;
   const STEPS = (q.data ?? EXPIRED_VIEW).steps;
   const done = STEPS.filter((s) => s.state === "done").length;
   const workerAgreed = STEPS.find((s) => s.label === "지원자 동의")?.state === "done";

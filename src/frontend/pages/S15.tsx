@@ -48,7 +48,7 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
   const submit = useAction(async () => {
     if (isMock()) {
       setSent(true);
-      setTimeout(() => navigate({ to: "/deals" }), 900);
+      setTimeout(() => navigate({ to: "/deals", replace: true }), 900);
       return;
     }
     const startTime = parseTime(start) ?? (shift === "mine" && mineShift ? mineShift.start : pad(w.range[0]));
@@ -66,7 +66,7 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
       message: message.trim() || null,
     });
     setSent(true);
-    setTimeout(() => navigate({ to: "/deals" }), 900);
+    setTimeout(() => navigate({ to: "/deals", replace: true }), 900);
   });
 
   return (
