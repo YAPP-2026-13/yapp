@@ -1,7 +1,7 @@
 // S05 근무 가능 시간 등록 — Figma 35:353
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, Chip, ChipGroup, CtaBar, Dot, Field, HourTimeline, Icon, Input, MultiChipGroup, Screen, ToggleRow } from "../ds/index.ts";
+import { AppBar, Button, Chip, ChipGroup, CtaBar, Dot, Field, HourTimeline, Icon, Input, MultiChipGroup, Screen, SectionDivider, ToggleRow } from "../ds/index.ts";
 import "./S05.css";
 
 const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
@@ -54,6 +54,8 @@ export default function S05() {
           </Button>
         </section>
 
+        <SectionDivider />
+
         <Field label="근무 가능 시간 (12/25, 끌어서 선택)">
           <HourTimeline range={range} onChange={setRange} />
           <p className="t-body-xs c-alt">
@@ -64,6 +66,8 @@ export default function S05() {
         <Field label="최소 근무 시간">
           <ChipGroup options={["1시간", "2시간", "4시간", "상관없음"]} value={minHours} onChange={setMinHours} />
         </Field>
+
+        <SectionDivider />
 
         <div className="ds-stack" style={{ gap: 10 }}>
           <Input
@@ -87,6 +91,8 @@ export default function S05() {
         <Field label="이동 거리">
           <ChipGroup options={["1km", "3km", "5km", "10km"]} value={distance} onChange={setDistance} />
         </Field>
+
+        <SectionDivider />
 
         <Field label="근무 분야">
           <MultiChipGroup options={["카페", "음식점", "판매", "행사", "기타"]} value={fields} onChange={setFields} />

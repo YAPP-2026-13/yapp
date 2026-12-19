@@ -5,7 +5,7 @@
 :root {
   /* Background */
   --background-normal-normal: #ffffff;
-  --background-normal-alternative: #fcf8ed;
+  --background-normal-alternative: #fffced;
 
   /* Text */
   --text-normal-strong: #1e2124;
@@ -18,7 +18,7 @@
 
   /* Line */
   --line-normal-neutral: #eaebec;
-  --line-normal-strong: #cdd1d5;
+  --line-normal-strong: #dbdcdf;
   --line-primary-assistive: #ffe1e2;
 
   /* Fill */
@@ -55,7 +55,7 @@
   --radius-rounded: 1000px;
 
   /* Gradient/Home Background */
-  --gradient-home: linear-gradient(180deg, #e9ffa1 0%, #faffe8 28%, #fcf8ed 62%, #d5f6e8 100%);
+  --gradient-home: linear-gradient(180deg, #e9ffa1 0%, #faffe8 28%, #fefcf6 62%, #d5f6e8 100%);
 
   --font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }

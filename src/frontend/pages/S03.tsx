@@ -1,6 +1,6 @@
 // S03 대타 상세 · A02 경매 상세 — Figma 34:292
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import mapArt from "../assets/img/s03-location-map.svg";
 import pinTail from "../assets/icons/s03-pin-tail.svg";
 import locationWhite from "../assets/icons/s03-location-white.svg";
@@ -80,6 +80,8 @@ export default function S03() {
           <p className="t-body-xs note">희망 추가 보상을 제안할 수 있어요. 마감 전까지 다시 제안할 수 있어요.</p>
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="경매 현황" />
           <div className="s03-stats">
@@ -105,6 +107,8 @@ export default function S03() {
             <p className="t-body-xs c-alt">비공개 입찰이에요. 다른 지원자의 제안 금액과 개인정보는 볼 수 없어요.</p>
           </div>
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="근무 정보" />

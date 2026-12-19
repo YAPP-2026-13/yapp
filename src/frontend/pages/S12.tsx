@@ -1,7 +1,7 @@
 // S12 거래 확정 · 낙찰 조건 — Figma 37:619
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, ChipGroup, CtaBar, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Body, Button, ChipGroup, CtaBar, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import moneySafeHero from "../assets/icons/money-safe-hero.svg";
 import checkDark from "../assets/icons/check-dark.svg";
 import { CheckStep, StripeBar } from "./_A07Result.tsx";
@@ -68,6 +68,8 @@ export default function S12() {
           <InfoRow label="총 보상" value={<span className="lime">103,000원</span>} />
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 8 }}>
           <SectionTitle title="취소와 분쟁 처리" action="자세히" />
           <InfoRow label="요청자 취소" value="취소 시점과 합의 조건에 따라 처리" />
@@ -76,11 +78,15 @@ export default function S12() {
           <InfoRow label="분쟁" value="증빙 확인 후 정산" />
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <p className="t-heading-s c-normal">예치 수단 (모의)</p>
           <ChipGroup options={METHODS} value={method} onChange={setMethod} />
           <p className="t-body-xs c-alt">테스트 결제이며 실제 금액은 청구되지 않아요.</p>
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 12 }}>
           {AGREEMENTS.map((a) => (

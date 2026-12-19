@@ -1,7 +1,7 @@
 // S06 대타 지원 · A03 입찰 등록 — Figma 35:493
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, Chip, CtaBar, Dot, Input, Screen } from "../ds/index.ts";
+import { AppBar, Button, Chip, CtaBar, Dot, Input, Screen, SectionDivider } from "../ds/index.ts";
 import heroMoney from "../assets/icons/s06-hero-money.svg";
 import radioOn from "../assets/icons/s06-radio-on.svg";
 import "./S06.css";
@@ -81,6 +81,8 @@ export default function S06() {
           </div>
         </div>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }} role="radiogroup">
           <h3 className="t-heading-m c-strong">어떻게 지원할까요?</h3>
           <button type="button" role="radio" aria-checked={mode === "asis"} className={`s06-option${mode === "asis" ? " on" : ""}`} onClick={() => setMode("asis")}>
@@ -102,6 +104,8 @@ export default function S06() {
             </span>
           </button>
         </section>
+
+        <SectionDivider />
 
         {mode === "propose" && (
           <section className="ds-stack" style={{ gap: 10 }}>

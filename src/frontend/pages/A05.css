@@ -1,4 +1,4 @@
-.a05-body { gap: 24px; }
+.ds-body.a05-body { gap: 24px; }
 
 .a05-hero { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
 .a05-hero img { width: 29.33px; height: 33px; transform: rotate(-30deg); }

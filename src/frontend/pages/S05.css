@@ -1,4 +1,4 @@
-.s05-body { gap: 24px; }
+.ds-body.s05-body { gap: 24px; }
 
 .s05-intro { display: flex; align-items: flex-end; gap: 12px; }
 .s05-candle { width: 32px !important; height: 56px !important; }

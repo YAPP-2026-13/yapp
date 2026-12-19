@@ -1,6 +1,6 @@
 // S14 근무자 상세 — Figma 38:804
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, CtaBar, Dot, HourTimeline, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, CtaBar, Dot, HourTimeline, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import "./S14.css";
 
@@ -38,11 +38,15 @@ export default function S14() {
           </div>
         </div>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 8 }}>
           <SectionTitle title="12/25 근무 가능 시간" />
           <HourTimeline readOnly range={WORKER.range} />
           <Meta items={["10:00 – 20:00", "최소 4시간"]} className="t-body-s c-strong" />
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack s14-conditions" style={{ gap: 10 }}>
           <SectionTitle title="희망 조건" />

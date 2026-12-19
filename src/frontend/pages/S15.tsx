@@ -1,6 +1,6 @@
 // S15 근무 제안 — Figma 38:880
 import { useState } from "react";
-import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Input, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Input, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import radioOn from "../assets/icons/s15-radio-on.svg";
 import errorFilled from "../assets/icons/s15-error-filled.svg";
 import "./S15.css";
@@ -27,6 +27,8 @@ export default function S15() {
           <p className="t-heading-s c-strong">정우진님에게 제안해요</p>
           <Meta items={["가능 10:00 – 20:00", "희망 시급 13,000원 이상"]} className="t-body-xs c-alt" />
         </div>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <h2 className="t-heading-m c-strong">어떤 근무를 제안할까요?</h2>
@@ -76,6 +78,8 @@ export default function S15() {
             </div>
           )}
         </div>
+
+        <SectionDivider />
 
         <Input label="메시지 (선택)" placeholder="예) 오픈 경험이 있으면 좋아요" />
       </Body>

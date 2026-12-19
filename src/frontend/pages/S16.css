@@ -1,8 +1,5 @@
-.s16-dim { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; background: var(--dim-alpha-black50, #00000080); }
-
-.s16-sheet { display: flex; flex-direction: column; gap: 24px; padding: 12px 20px 28px; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--background-normal-normal); animation: s16-up .25s ease-out; }
+.s16-sheet { display: flex; flex-direction: column; gap: 24px; padding: 12px 20px 28px; }
 .s16-sheet .handle { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--fill-normal-interaction-pressed); }
-@keyframes s16-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* WF/Avatar Character — 시트 이미지 crop */
 .s16-avatar { position: relative; display: block; flex: none; overflow: hidden; border-radius: var(--radius-rounded); }

@@ -1,7 +1,7 @@
 // S08 지원자 상세 · A05 보상 협상 — Figma 36:462
 import { useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import { CharacterAvatar, CROPS } from "./S07.tsx";
 import personOther from "../assets/icons/s08-person-other.svg";
 import personMe from "../assets/icons/s08-person-me.svg";
@@ -82,6 +82,8 @@ export default function S08() {
           </div>
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="경력과 자격" />
           <InfoRow label="카페" value={<Meta items={["2년", "블루밍커피 바리스타"]} className="t-body-s c-strong" />} />
@@ -89,6 +91,8 @@ export default function S08() {
           <InfoRow label="가능 업무" value="음료 제조, 포스, 오픈과 마감" />
           <InfoRow label="가능 시간" value="12/25 08:00 – 20:00" />
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="보상 제안 내역" />

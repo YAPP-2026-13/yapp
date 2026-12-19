@@ -1,6 +1,6 @@
 // S10 사업주 승인 — Figma 37:463 (사장님이 링크로 들어오는 화면, 로그인 없음)
 import { useState } from "react";
-import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import { CharAvatar, type Character } from "./_charAvatar.tsx";
 import checkIcon from "../assets/icons/s10-check.svg";
 import "./S10.css";
@@ -44,6 +44,8 @@ export default function S10() {
           />
           <InfoRow label="요청자" value="이지민 (기존 근무자)" />
         </div>
+
+        <SectionDivider />
 
         <section className="ds-stack">
           <div className="s10-head">

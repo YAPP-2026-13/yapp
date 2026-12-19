@@ -1,8 +1,8 @@
 // S04 대타 등록 · A01 경매 조건 설정 — Figma 35:254
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, Screen, ToggleRow } from "../ds/index.ts";
-import moneyCandle from "../assets/icons/money-candle.svg";
+import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, Screen, SectionDivider, ToggleRow } from "../ds/index.ts";
+import snowmanGreeting from "../assets/img/s04-snowman-greeting.png";
 import "./S04.css";
 
 const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"];
@@ -16,11 +16,13 @@ export default function S04() {
       <AppBar title="대타 등록" back />
       <Body gap={24}>
         <div className="s04-intro">
-          <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
+          <span className="s04-snowman">
+            <img src={snowmanGreeting} alt="" />
+          </span>
+          <div className="ds-stack" style={{ gap: 4 }}>
             <p className="t-heading-l c-strong">크리스마스에 대신 일해 줄 사람을 찾아요</p>
             <p className="t-body-s c-alt">근무 조건을 등록하면 대타 지원을 받을 수 있어요.</p>
           </div>
-          <img src={moneyCandle} width={32} height={56} alt="" className="s04-candle" />
         </div>
 
         <Input label="사업장명" placeholder="예) 카페 소복 성수점" />
@@ -38,6 +40,8 @@ export default function S04() {
         <Input label="휴게시간" placeholder="1시간" />
         <Input label="업무 내용" placeholder="예) 음료 제조, 포스 계산, 마감 청소" />
         <Input label="필요한 경력" placeholder="예) 카페 6개월 이상" />
+
+        <SectionDivider />
 
         <section className="s04-auction">
           <div className="ds-stack" style={{ gap: 4 }}>
@@ -59,6 +63,8 @@ export default function S04() {
           <p className="t-body-xs c-alt">이때까지 사장님 승인과 최종 확정이 끝나지 않으면 거래가 만료돼요.</p>
           <ToggleRow label="마감 전 확정 가능 (선택)" description="사장님 승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" />
         </section>
+
+        <SectionDivider />
 
         <Input label="기타 (선택)" placeholder="복장, 준비물, 유의사항" />
       </Body>

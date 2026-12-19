@@ -1,9 +1,10 @@
 // S16 프로필 이미지 꾸미기 (바텀시트) — Figma 146:2820
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Button, Icon, Screen } from "../ds/index.ts";
+import { BottomSheet, Button, Icon } from "../ds/index.ts";
 import characterSheet from "../assets/img/avatar-characters.png";
 import checkWhite from "../assets/icons/s16-check-white.svg";
+import My from "./My.tsx";
 import "./S16.css";
 
 // WF/Avatar Character — 캐릭터 시트 한 장을 잘라서 쓴다 (Figma crop 값 그대로)
@@ -22,14 +23,13 @@ export default function S16() {
   const router = useRouter();
   const [selected, setSelected] = useState("rudolph");
   const current = CHARACTERS.find((c) => c.key === selected)!;
-  const close = () => router.history.back();
 
   return (
-    <Screen>
-      <div className="s16-dim" onClick={close}>
-        <section className="s16-sheet" role="dialog" aria-modal="true" aria-labelledby="s16-title" onClick={(e) => e.stopPropagation()}>
+    <BottomSheet label="나의 크리스마스 캐릭터를 골라보세요" className="s16-sheet" backdrop={<My />} onClosed={() => router.history.back()}>
+      {(close) => (
+        <>
           <div className="handle" />
-          <h2 id="s16-title" className="t-heading-xl c-strong">
+          <h2 className="t-heading-xl c-strong">
             나의 크리스마스 캐릭터를 골라보세요
           </h2>
 
@@ -77,9 +77,9 @@ export default function S16() {
             </Button>
             <Button onClick={close}>저장</Button>
           </div>
-        </section>
-      </div>
-    </Screen>
+        </>
+      )}
+    </BottomSheet>
   );
 }
 

@@ -1,10 +1,12 @@
 // S13 내 거래 — Figma 38:675
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, Icon, InfoRow, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, Icon, InfoRow, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
+import calendarGreen from "../assets/icons/calendar-green.svg";
 import calendarRed from "../assets/icons/calendar-red.svg";
 import groupIcon from "../assets/icons/group.svg";
 import coinIcon from "../assets/icons/coin.svg";
+import handCoin from "../assets/icons/hand-coin.svg";
 import moneySafe from "../assets/icons/money-safe.svg";
 import clockAlarm from "../assets/icons/clock-alarm.svg";
 import calendarIcon from "../assets/icons/calendar.svg";
@@ -22,6 +24,7 @@ type Deal = {
   badge: string;
   cancelled?: boolean;
   time: string;
+  timeIcon?: string; // 없으면 빨간 달력
   info?: { icon: string; items: string[] };
   step: number; // 0~4
   progressLabel: string;
@@ -48,7 +51,8 @@ const DEALS: Deal[] = [
     store: "파스타공방 건대점 (지원)",
     badge: "승인 대기",
     time: "12/25 17:00 – 22:00",
-    info: { icon: coinIcon, items: ["내 제안 +40,000"] },
+    timeIcon: calendarGreen,
+    info: { icon: handCoin, items: ["내 제안 +40,000"] },
     step: 1,
     progressLabel: "1/4 단계",
     status: { icon: clockAlarm, strong: "사장님 승인을 기다리고 있어요" },
@@ -101,6 +105,8 @@ export default function S13() {
           <DealCard key={d.id} deal={d} onAction={(to) => navigate({ to })} />
         ))}
 
+        <SectionDivider />
+
         <section className="ds-stack s13-notis">
           <SectionTitle title="최근 알림" action="전체" />
           {NOTIFICATIONS.map((n) =>
@@ -131,7 +137,7 @@ function DealCard({ deal, onAction }: { deal: Deal; onAction: (to: string) => vo
       </div>
 
       <div className="ds-stack" style={{ gap: 4 }}>
-        <MetaLine icon={calendarRed}>{deal.time}</MetaLine>
+        <MetaLine icon={deal.timeIcon ?? calendarRed}>{deal.time}</MetaLine>
         {deal.info && (
           <MetaLine icon={deal.info.icon}>
             {deal.info.items.map((it, i) => (

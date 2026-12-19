@@ -1,10 +1,19 @@
 // S02 필터 — Figma 34:206 (홈 위에 뜨는 바텀시트)
 import { useRef, useState } from "react";
-import { useRouter } from "@tanstack/react-router";
-import { Button, ChipGroup, Field, Input, MultiChipGroup, Screen, ToggleRow } from "../ds/index.ts";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { BottomSheet, Button, ChipGroup, Field, Input, MultiChipGroup, ToggleRow } from "../ds/index.ts";
 import cancelIcon from "../assets/icons/s02-cancel.svg";
 import thumbIcon from "../assets/icons/s02-range-thumb.svg";
+import S01 from "./S01.tsx";
+import S01B from "./S01B.tsx";
 import "./S02.css";
+
+// 근무자 찾기에서 열었는지 기억해, 시트 뒤에 원래 보던 화면을 깐다
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    filterFrom?: "workers";
+  }
+}
 
 const TIMES = ["오전", "오후", "저녁", "종일"];
 const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"];
@@ -25,7 +34,7 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export default function S02() {
   const router = useRouter();
-  const close = () => router.history.back();
+  const fromWorkers = useRouterState({ select: (s) => s.location.state.filterFrom === "workers" });
 
   const [time, setTime] = useState(DEFAULTS.time);
   const [hours, setHours] = useState(DEFAULTS.hours);
@@ -48,9 +57,9 @@ export default function S02() {
   };
 
   return (
-    <Screen>
-      <div className="s02-dim" onClick={close}>
-        <section className="s02-sheet" role="dialog" aria-label="필터" onClick={(e) => e.stopPropagation()}>
+    <BottomSheet label="필터" className="s02-sheet" backdrop={fromWorkers ? <S01B /> : <S01 />} onClosed={() => router.history.back()}>
+      {(close) => (
+        <>
           <div className="s02-handle" />
           <div className="s02-title">
             <h2 className="t-heading-l c-strong">필터</h2>
@@ -119,9 +128,9 @@ export default function S02() {
             </Button>
             <Button onClick={close}>대타 128건 보기</Button>
           </div>
-        </section>
-      </div>
-    </Screen>
+        </>
+      )}
+    </BottomSheet>
   );
 }
 

@@ -1,7 +1,7 @@
 // S11 최종 선택 — Figma 37:544
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, CtaBar, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Body, Button, CtaBar, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import checkCircle from "../assets/icons/check-circle-green.svg";
 import radioSelected from "../assets/icons/radio-selected.svg";
 import avatarSheet from "../assets/img/avatar-characters.png";
@@ -45,6 +45,8 @@ export default function S11() {
             <PersonRow key={p.id} person={p} status="승인 완료" selected={p.id === selectedId} onSelect={() => setSelectedId(p.id)} />
           ))}
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack s11-dim">
           <SectionTitle title={`승인되지 않은 지원자 ${NOT_APPROVED.length}명`} />

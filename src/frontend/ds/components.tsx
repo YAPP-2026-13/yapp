@@ -21,6 +21,11 @@ export function Body({ children, gap = 20, className }: { children: ReactNode; g
   );
 }
 
+/** WF/Section Divider — 상세·폼 화면의 큰 섹션 사이에만 쓴다. Body 좌우 패딩을 무시하고 끝까지 닿는다 */
+export function SectionDivider() {
+  return <hr className="ds-section-divider" />;
+}
+
 /** WF/App Bar */
 export function AppBar({ title, back = false, brand = false, action }: { title: string; back?: boolean; brand?: boolean; action?: ReactNode }) {
   const router = useRouter();

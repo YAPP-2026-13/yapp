@@ -1,7 +1,7 @@
 // A05 보상 협상 · 근무자 — Figma 55:911
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Input, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Button, CtaBar, Dot, Input, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import heroVector from "../assets/icons/a05-hero-vector.svg";
 import avatarOther from "../assets/icons/a05-avatar-other.svg";
 import avatarMe from "../assets/icons/a05-avatar-me.svg";
@@ -82,6 +82,8 @@ export default function A05() {
           </div>
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="보상 제안 내역" />
           {offers.map((o, i) => (
@@ -97,6 +99,8 @@ export default function A05() {
           <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />
           <Row label="시간당 환산" value={[`약 ${won(Math.round(total / WORK_HOURS / 100) * 100)}원 (휴게 제외 ${WORK_HOURS}시간)`]} />
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <p className="t-heading-s c-strong">다시 제안하기</p>

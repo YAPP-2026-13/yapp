@@ -29,6 +29,7 @@ img { display: block; }
 .ds-screen.bg-home { background: var(--gradient-home); }
 .ds-screen.bg-alt { background: var(--background-normal-alternative); }
 .ds-body { display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 24px; flex: 1; }
+.ds-section-divider { flex: none; height: 8px; margin: 0 -16px; border: 0; background: var(--fill-normal-interaction-hover); }
 .ds-stack { display: flex; flex-direction: column; }
 .ds-row { display: flex; align-items: center; }
 
@@ -219,3 +220,23 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-timeline .cell.on { background: var(--accent-green-default); }
 .ds-timeline .handle { position: absolute; top: 50%; width: 8px; height: 24px; margin: -12px 0 0 -4px; border-radius: 4px; background: #fff; border: 2px solid var(--accent-green-default); pointer-events: none; }
 .ds-timeline .scale { display: flex; justify-content: space-between; color: var(--text-normal-assistive); }
+
+/* ── Bottom Sheet ──────────────────────────────────── */
+.ds-sheet-backdrop { position: fixed; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 430px; transform: translateX(-50%); overflow: hidden; }
+.ds-sheet-dim { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; }
+/* 어두운 배경은 시트와 따로 흐려지도록 별도 층으로 둔다 */
+.ds-sheet-dim::before { content: ""; position: absolute; inset: 0; background: var(--dim-alpha-black50); animation: ds-sheet-dim-in .3s ease-out both; }
+.ds-sheet { position: relative; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--background-normal-normal); animation: ds-sheet-in .42s cubic-bezier(.32, .72, 0, 1) both; }
+.ds-sheet-dim.closing { pointer-events: none; }
+.ds-sheet-dim.closing::before { animation: ds-sheet-dim-out .26s ease-in both; }
+.ds-sheet-dim.closing .ds-sheet { animation: ds-sheet-out .26s cubic-bezier(.4, 0, 1, 1) both; }
+/* 화면보다 긴 시트도 화면 바로 아래에서 출발하게 한다 */
+@keyframes ds-sheet-in { from { transform: translateY(min(100%, 100dvh)); } to { transform: none; } }
+@keyframes ds-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes ds-sheet-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-sheet-dim-out { from { opacity: 1; } to { opacity: 0; } }
+/* 동작 줄이기: 움직임 없이 바로 열고 닫는다 (닫힘 신호인 animationend는 필요해서 1ms로 둔다) */
+@media (prefers-reduced-motion: reduce) {
+  .ds-sheet-dim::before, .ds-sheet,
+  .ds-sheet-dim.closing::before, .ds-sheet-dim.closing .ds-sheet { animation-duration: 1ms; }
+}

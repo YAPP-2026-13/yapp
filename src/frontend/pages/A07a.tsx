@@ -58,7 +58,7 @@ export default function A07a() {
         <InfoRow label="총 보상" value="103,000원" />
       </ResultCard>
 
-      <ResultCard title={`최종 낙찰 조건 ${CONDITIONS.length}/${CONDITIONS.length}`} gap={10}>
+      <ResultCard title="최종 낙찰 조건" gap={10}>
         {CONDITIONS.map((c) => (
           <CheckStep key={c} label={c} />
         ))}

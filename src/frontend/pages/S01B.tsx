@@ -33,7 +33,7 @@ export default function S01B() {
         />
 
         <div className="s01b-filters">
-          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
+          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "workers" } })}>
             <Icon name="tune" />
           </button>
           {FILTERS.map((f) => (

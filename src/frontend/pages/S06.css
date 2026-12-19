@@ -1,4 +1,4 @@
-.s06-body { gap: 24px; }
+.ds-body.s06-body { gap: 24px; }
 
 .s06-summary { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
 
