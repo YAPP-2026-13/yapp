@@ -1,6 +1,15 @@
-.demo-panel { position: fixed; right: 16px; bottom: 150px; z-index: 100; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-/* 넓은 화면에선 앱 기둥(430px) 바깥 오른쪽 아래에 둔다 */
-@media (min-width: 700px) { .demo-panel { right: 24px; bottom: 24px; } }
+/* 휴대폰 화면: 앱바 아래 왼쪽 가장자리에 작은 탭으로 붙인다 (하단 CTA·FAB·탭 바와 안 겹치게) */
+.demo-panel { position: fixed; left: 0; top: 72px; z-index: 100; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+.demo-panel .demo-fab { border-radius: 0 999px 999px 0; padding: 6px 10px 6px 8px; opacity: .85; }
+.demo-panel .demo-sheet { margin-left: 8px; }
+.demo-fab-label { display: none; } /* 휴대폰 화면에서는 이모지만 */
+/* 넓은 화면: 휴대폰 틀(420px) 바로 왼쪽 바깥, 세로 가운데 */
+@media (min-width: 900px) {
+  .demo-panel { left: auto; right: calc(50% + 236px); top: 50%; transform: translateY(-50%); align-items: flex-end; flex-direction: column; }
+  .demo-panel .demo-fab { border-radius: var(--radius-rounded); padding: 8px 12px; }
+  .demo-panel .demo-sheet { margin-left: 0; }
+  .demo-fab-label { display: inline; }
+}
 .demo-fab {
   padding: 8px 12px; border-radius: var(--radius-rounded); border: 0; cursor: pointer;
   background: var(--text-normal-strong); color: var(--static-white); font-weight: 600;

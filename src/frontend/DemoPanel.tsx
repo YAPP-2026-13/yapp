@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { isMock } from "./lib/mockMode.ts";
-import { login, signup, switchRole } from "./lib/session.ts";
+import { login, signup, switchRole, useMe } from "./lib/session.ts";
 import "./DemoPanel.css";
 
 const PERSONAS = [
@@ -18,13 +18,14 @@ const KEY = "demo-persona";
 export function DemoPanel() {
   const navigate = useNavigate();
   // 기본으로 펼쳐 둔다. 직접 닫으면 그 탭에서는 닫힌 채로 둔다.
-  const [open, setOpenState] = useState(() => sessionStorage.getItem("demo-closed") !== "1");
+  // 넓은 화면(휴대폰 틀 바깥에 자리가 있음)에서는 기본으로 펼쳐 둔다. 휴대폰 화면에서는 접어 둔다.
+  const wide = typeof window !== "undefined" && window.matchMedia("(min-width: 900px)").matches;
+  const [open, setOpenState] = useState(() => wide && sessionStorage.getItem("demo-closed") !== "1");
   const setOpen = (v: boolean) => {
     if (v) sessionStorage.removeItem("demo-closed");
     else sessionStorage.setItem("demo-closed", "1");
     setOpenState(v);
   };
-  const [persona, setPersona] = useState<string | null>(() => localStorage.getItem(KEY));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,7 +34,9 @@ export function DemoPanel() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const current = PERSONAS.find((p) => p.key === persona);
+  const { me } = useMe();
+  // 라벨은 실제 로그인한 역할을 따른다 (마이에서 역할을 바꿔도 맞게)
+  const current = me ? PERSONAS.find((p) => p.key === me.role) : null;
 
   return (
     <div className={`demo-panel${open ? " open" : ""}`}>
@@ -43,7 +46,7 @@ export function DemoPanel() {
           {PERSONAS.map((p) => (
             <button
               key={p.key}
-              className={`demo-item${persona === p.key ? " on" : ""}`}
+              className={`demo-item${current?.key === p.key ? " on" : ""}`}
               onClick={async () => {
                 setError(null);
                 if (p.loginId && isMock()) await switchRole(p.loginId);
@@ -59,8 +62,7 @@ export function DemoPanel() {
                   }
                 }
                 localStorage.setItem(KEY, p.key);
-                setPersona(p.key);
-                navigate({ to: p.to });
+                navigate({ to: p.to, replace: true });
               }}
             >
               <span className="emoji">{p.emoji}</span>
@@ -73,12 +75,17 @@ export function DemoPanel() {
           {error && <p className="t-body-xs" style={{ color: "var(--text-primary-normal)" }}>{error}</p>}
           <div className="demo-links t-body-xs">
             <button onClick={() => { navigate({ to: "/confirm" }); }}>화면 확인 보드</button>
-            <button onClick={() => { navigate({ to: "/login" }); }}>로그인</button>
+            <button onClick={() => { navigate({ to: "/login", state: { manualLogin: true } as never }); }}>로그인</button>
           </div>
         </div>
       )}
       <button className="demo-fab t-label-xs-md" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "닫기" : current ? `${current.emoji} ${current.label}` : "🧪 데모"}
+        {open ? "닫기" : (
+          <>
+            {current ? current.emoji : "🧪"}
+            <span className="demo-fab-label"> {current ? current.label : "데모"}</span>
+          </>
+        )}
       </button>
     </div>
   );
