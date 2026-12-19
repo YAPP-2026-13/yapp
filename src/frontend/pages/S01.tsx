@@ -1,6 +1,6 @@
 // S01 홈 · 대타 찾기 — Figma 34:40
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Card, Chip, Fab, Icon, icons, Meta, Screen, SectionTitle, Segmented, ShiftCard, TrendChip } from "../ds/index.ts";
 import { MARKET, SHIFTS } from "../mocks/data.ts";
 import "./S01.css";
@@ -11,7 +11,7 @@ export default function S01() {
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand action={<Icon name="alarm" alt="알림" />} />
+      <AppBar title="SOLO EXCHANGE" brand action={<Link to="/notifications" aria-label="알림" style={{ display: "flex" }}><Icon name="alarm" alt="알림" /></Link>} />
       <main className="ds-body">
         <Segmented
           options={["대타 찾기", "근무자 찾기"]}
@@ -45,7 +45,7 @@ export default function S01() {
           </div>
         </Card>
 
-        <SectionTitle title="곧 마감되는 대타" action="전체보기" />
+        <SectionTitle title="곧 마감되는 대타" action="전체보기" onAction={() => navigate({ to: "/shifts" })} />
         {SHIFTS.map((s) => (
           <ShiftCard key={s.id} shift={s} to={`/shifts/${s.id}`} />
         ))}
@@ -56,8 +56,9 @@ export default function S01() {
   );
 }
 
-function MarketCard() {
-  return (
+/** 시세 카드 — 홈에서는 카드 전체가 시세 상세(M01)로 가는 링크, 시세 상세에서는 hideMore로 링크를 뺀다 */
+export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
+  const card = (
     <Card gap={16} className="s01-market">
       <div className="head">
         <div className="s01-icon-tile">
@@ -114,6 +115,13 @@ function MarketCard() {
         </div>
       </div>
     </Card>
+  );
+  return hideMore ? (
+    card
+  ) : (
+    <Link to="/market" className="s01-market-link">
+      {card}
+    </Link>
   );
 }
 

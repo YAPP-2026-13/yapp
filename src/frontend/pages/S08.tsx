@@ -180,7 +180,7 @@ export default function S08() {
         </section>
       </Body>
       <CtaBar hint="수락하면 추가 보상에 합의돼요. 근무 확정은 사장님 승인과 최종 선택 뒤에 이뤄져요.">
-        <Button variant="secondary" onClick={() => router.history.back()}>
+        <Button variant="secondary" onClick={() => navigate({ to: "/shifts/$shiftId/applicants", params: { shiftId: "r1" } })}>
           제안 거절
         </Button>
         <Button variant="secondary" disabled={!amount} onClick={sendCounter}>

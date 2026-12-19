@@ -157,7 +157,7 @@ export default function S06() {
       </main>
 
       <CtaBar>
-        <Button disabled={mode === "propose" && amount === 0} onClick={() => navigate({ to: "/bids/$bidId/negotiate", params: { bidId: "b1" } })}>
+        <Button disabled={mode === "propose" && amount === 0} onClick={() => navigate({ to: "/deals" })}>
           {mode === "asis" ? "이 조건으로 지원하기" : `추가 보상 ${won(amount)}원 제안하기`}
         </Button>
       </CtaBar>

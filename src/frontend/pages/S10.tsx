@@ -1,5 +1,6 @@
 // S10 사업주 승인 — Figma 37:463 (사장님이 링크로 들어오는 화면, 로그인 없음)
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import { CharAvatar, type Character } from "./_charAvatar.tsx";
 import checkIcon from "../assets/icons/s10-check.svg";
@@ -13,6 +14,7 @@ const APPLICANTS: { id: string; name: string; character: Character; meta: string
 ];
 
 export default function S10() {
+  const navigate = useNavigate();
   const [checked, setChecked] = useState<string[]>(["a1", "a2"]);
   const [result, setResult] = useState<"approved" | "rejected" | null>(null);
 
@@ -76,7 +78,7 @@ export default function S10() {
         <Button variant="secondary" className="s10-reject" disabled={result !== null} onClick={() => setResult("rejected")}>
           전체 거절
         </Button>
-        <Button disabled={checked.length === 0 || result !== null} onClick={() => setResult("approved")}>
+        <Button disabled={checked.length === 0 || result !== null} onClick={() => { setResult("approved"); setTimeout(() => navigate({ to: "/shifts/$shiftId/select", params: { shiftId: "r1" } }), 900); }}>
           {result === "approved" ? "승인 완료" : `${checked.length}명 승인하기`}
         </Button>
       </CtaBar>

@@ -1,4 +1,5 @@
 // RS2 내 이력서 상세 — Figma 80:1764
+import { Link } from "@tanstack/react-router";
 import { AppBar, Screen } from "../ds/index.ts";
 import "./RS.css";
 
@@ -26,6 +27,9 @@ export default function RS2() {
             </div>
           ))}
         </section>
+        <Link to="/my/resume/edit" className="rs-edit-btn t-heading-s">
+          이력서 수정하기
+        </Link>
       </main>
     </Screen>
   );

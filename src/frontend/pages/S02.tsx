@@ -6,12 +6,13 @@ import cancelIcon from "../assets/icons/s02-cancel.svg";
 import thumbIcon from "../assets/icons/s02-range-thumb.svg";
 import S01 from "./S01.tsx";
 import S01B from "./S01B.tsx";
+import S01L from "./S01L.tsx";
 import "./S02.css";
 
-// 근무자 찾기에서 열었는지 기억해, 시트 뒤에 원래 보던 화면을 깐다
+// 어느 화면에서 열었는지 기억해, 시트 뒤에 원래 보던 화면을 깐다 (없으면 홈)
 declare module "@tanstack/react-router" {
   interface HistoryState {
-    filterFrom?: "workers";
+    filterFrom?: "workers" | "shifts";
   }
 }
 
@@ -34,7 +35,7 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export default function S02() {
   const router = useRouter();
-  const fromWorkers = useRouterState({ select: (s) => s.location.state.filterFrom === "workers" });
+  const from = useRouterState({ select: (s) => s.location.state.filterFrom });
 
   const [time, setTime] = useState(DEFAULTS.time);
   const [hours, setHours] = useState(DEFAULTS.hours);
@@ -57,7 +58,7 @@ export default function S02() {
   };
 
   return (
-    <BottomSheet label="필터" className="s02-sheet" backdrop={fromWorkers ? <S01B /> : <S01 />} onClosed={() => router.history.back()}>
+    <BottomSheet label="필터" className="s02-sheet" backdrop={from === "workers" ? <S01B /> : from === "shifts" ? <S01L /> : <S01 />} onClosed={() => router.history.back()}>
       {(close) => (
         <>
           <div className="s02-handle" />

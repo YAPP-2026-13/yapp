@@ -123,7 +123,7 @@ export default function A05() {
         </section>
 
         <div className="a05-withdraw">
-          <Button variant="text" block={false} onClick={() => navigate({ to: "/" })}>
+          <Button variant="text" block={false} onClick={() => navigate({ to: "/deals" })}>
             지원 철회하기
           </Button>
           <p className="t-body-xs c-assist">최종 확정 전까지 철회할 수 있어요</p>
@@ -131,13 +131,13 @@ export default function A05() {
       </main>
 
       <CtaBar hint="수락해도 바로 확정되지 않아요. 사장님 승인과 최종 선택 뒤에 확정돼요.">
-        <Button variant="secondary" onClick={() => navigate({ to: "/" })}>
+        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
           제안 거절
         </Button>
         <Button variant="secondary" disabled={!amountNum} onClick={counter}>
           다시 제안
         </Button>
-        <Button disabled={waitingMe} onClick={() => navigate({ to: "/bids/$bidId/final", params: { bidId: "b1" } })}>
+        <Button disabled={waitingMe} onClick={() => navigate({ to: "/deals" })}>
           제안 수락
         </Button>
       </CtaBar>

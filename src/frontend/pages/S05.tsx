@@ -51,7 +51,7 @@ export default function S05() {
               <span>보건증 있음</span>
             </div>
           </div>
-          <Button variant="text" block={false} className="s05-resume-btn">
+          <Button variant="text" block={false} className="s05-resume-btn" onClick={() => navigate({ to: "/my/resume" })}>
             이력서 보기
           </Button>
         </section>
@@ -126,7 +126,7 @@ export default function S05() {
       </main>
 
       <CtaBar>
-        <Button disabled={!ready} onClick={() => navigate({ to: "/" })}>등록하기</Button>
+        <Button disabled={!ready} onClick={() => navigate({ to: "/workers" })}>등록하기</Button>
       </CtaBar>
     </Screen>
   );

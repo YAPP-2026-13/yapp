@@ -119,7 +119,7 @@ export default function S03() {
       </main>
 
       <CtaBar hint={`경매 마감까지 ${SHIFT.remaining} 남았어요`}>
-        <Button variant="secondary" onClick={apply}>
+        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
           이 조건으로 지원
         </Button>
         <Button onClick={apply}>보상 제안하기</Button>

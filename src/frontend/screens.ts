@@ -8,6 +8,9 @@ export const SCREENS: ScreenMeta[] = [
   { id: "L03", name: "회원가입 · 역할 선택", path: "/signup/role", figma: "138:2839", group: "로그인·회원가입" },
 
   { id: "S01", name: "홈 · 대타 찾기", path: "/", figma: "34:40", group: "① 대타 요청자" },
+  { id: "N01", name: "알림", path: "/notifications", figma: "214:3160", group: "① 대타 요청자" },
+  { id: "M01", name: "시세 상세", path: "/market", figma: "214:3207", group: "① 대타 요청자" },
+  { id: "S01L", name: "대타 전체 목록", path: "/shifts", figma: "214:3348", group: "① 대타 요청자" },
   { id: "S02", name: "필터", path: "/filter", figma: "34:206", group: "① 대타 요청자" },
   { id: "S04", name: "대타 등록 · 경매 조건 설정", path: "/shifts/new", figma: "35:254", group: "① 대타 요청자" },
   { id: "S07", name: "지원자 목록", path: "/shifts/$shiftId/applicants", figma: "36:379", group: "① 대타 요청자" },
@@ -24,6 +27,7 @@ export const SCREENS: ScreenMeta[] = [
   { id: "A06", name: "최종 낙찰 확인 · 근무자", path: "/bids/$bidId/final", figma: "55:1008", group: "② 대타 근무자" },
   { id: "S05", name: "근무 가능 시간 등록", path: "/availability", figma: "35:353", group: "② 대타 근무자" },
   { id: "RS1", name: "이력서 등록", path: "/my/resume/new", figma: "80:1756", group: "② 대타 근무자" },
+  { id: "RS1E", name: "이력서 수정", path: "/my/resume/edit", figma: "80:1756", group: "② 대타 근무자" },
   { id: "RS2", name: "내 이력서 상세", path: "/my/resume", figma: "80:1764", group: "② 대타 근무자" },
   { id: "MY", name: "마이페이지 · 이력서 등록 완료", path: "/my", figma: "80:1760", group: "② 대타 근무자" },
   { id: "S16", name: "프로필 이미지 꾸미기", path: "/my/profile-image", figma: "146:2820", group: "② 대타 근무자" },

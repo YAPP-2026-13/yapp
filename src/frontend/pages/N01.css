@@ -1,0 +1,9 @@
+.n01-list { display: flex; flex-direction: column; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-normal); overflow: hidden; }
+.n01-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+.n01-row + .n01-row { border-top: 1px solid var(--line-normal-neutral); }
+.n01-row.unread { background: var(--surface-green-subtle); }
+.n01-row .icon { width: 40px; height: 40px; flex: none; border-radius: var(--radius-rounded); display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--background-normal-alternative); }
+.n01-row.unread .icon { background: var(--accent-lime-default); }
+.n01-row .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.n01-row .time { font-size: 12px; font-weight: 500; color: var(--text-normal-assistive); }
+.n01-row .dot { width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--fill-primary-normal-normal); flex: none; }

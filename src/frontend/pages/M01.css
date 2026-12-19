@@ -1,0 +1,5 @@
+.m01-table { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-normal); }
+.m01-table .row { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+.m01-table .row + .row { border-top: 1px solid var(--line-normal-neutral); }
+.m01-table .k { flex: 1; }
+.m01-table .chg { padding: 2px 6px; border-radius: var(--radius-md); background: var(--surface-red-subtle); color: var(--text-primary-normal); font-size: 12px; font-weight: 700; }
