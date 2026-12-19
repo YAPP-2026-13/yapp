@@ -97,6 +97,31 @@ export function workerOf(id, state = store.get()) {
   return { id, name: '이름 없는 근무자', region: '-', categories: [], certs: [], expYears: 0, trust: 0 };
 }
 
+// 내 크리스마스 수익 (S01·S22·S24·S25 공통 계산)
+// 내가 지원해 거절되지 않은 건의 총보상 + 수락한 제안 금액. items는 S22 정산 목록용.
+export function myEarnings(state = store.get()) {
+  const mine = myWorkerIds(state);
+  const items = [];
+  const apps = (state.applications || []).filter((a) => mine.includes(a.workerId) && a.ownerApproved !== false);
+  for (const a of apps) {
+    const r = (state.requests || []).find((x) => x.id === a.requestId);
+    if (!r) continue;
+    const base = Number(r.basePay) || 0;
+    const total = totalOf(r, a.counterExtra ?? a.proposedExtra);
+    items.push({ id: a.id, kind: 'app', date: r.date, shop: r.shop, base, extra: total - base, total, stage: dealStage(r, state) });
+  }
+  for (const o of (state.offers || []).filter((x) => mine.includes(x.workerId) && x.status === 'accepted')) {
+    const pay = Number(o.pay) || 0;
+    items.push({ id: o.id, kind: 'offer', date: String(o.createdAt || '').slice(0, 10), shop: o.fromName, base: pay, extra: 0, total: pay, stage: 'accepted' });
+  }
+  return { total: items.reduce((s, it) => s + it.total, 0), count: apps.length, items };
+}
+
+// 내 신뢰도 (S24 등에서 같은 값을 쓴다)
+export function myTrust(state = store.get()) {
+  return state.me?.trust ?? 0;
+}
+
 export function stageLabel(key) {
   return DEAL_STEPS.find((s) => s.key === key)?.label || DEAL_END[key] || key;
 }

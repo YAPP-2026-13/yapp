@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, myEarnings } from '../store.js';
 import { won, nav } from '../ui.js';
 
 export const title = '정산 내역';
@@ -27,52 +27,10 @@ function esc(v) {
 export default function render(root) {
   ensureCss();
   const state = store.get() || {};
-  const acceptedOffer = (state.standbyOffers || []).find(
-    (o) => o.status === '대기 계약 확정' || o.status === 'accepted'
-  );
-
-  const ledger = [
-    {
-      id: 'st1',
-      date: '2026-12-25',
-      shop: '루돌프 커피 성수점',
-      kind: '대타 근무',
-      basePay: 75000,
-      bonus: 30000,
-      bonusLabel: '대타 추가 보상',
-      status: '지급 완료',
-    },
-    {
-      id: 'st2',
-      date: '2026-12-25',
-      shop: acceptedOffer?.ownerShop || '스노우 로스터리 성수점',
-      kind: '대기 보상',
-      basePay: 0,
-      bonus: Number(acceptedOffer?.standbyPay) || 45000,
-      bonusLabel: '사전 대기 보상(확정)',
-      status: '대기 보상',
-    },
-    {
-      id: 'st3',
-      date: '2026-12-25',
-      shop: '산타 버거 건대입구점',
-      kind: '긴급 호출',
-      basePay: 54000,
-      bonus: 35000,
-      bonusLabel: '긴급 추가 보상',
-      status: '예치·대기',
-    },
-    {
-      id: 'st4',
-      date: '2026-12-24',
-      shop: '윈터 마켓 팝업스토어',
-      kind: '대타 근무',
-      basePay: 60000,
-      bonus: 15000,
-      bonusLabel: '대타 추가 보상',
-      status: '지급 완료',
-    },
-  ];
+  // S01 홈과 같은 계산(store.myEarnings)으로 목록을 만든다: 누적 수익이 S01·S24·S25와 같다
+  const ledger = myEarnings(state).items.map((it) => (it.kind === 'offer'
+    ? { id: it.id, date: it.date, shop: it.shop, kind: '제안 수락', basePay: it.total, bonus: 0, bonusLabel: '', status: '예치·대기' }
+    : { id: it.id, date: it.date, shop: it.shop, kind: '대타 근무', basePay: it.base, bonus: it.extra, bonusLabel: '대타 추가 보상', status: it.stage === 'settled' ? '지급 완료' : '예치·대기' }));
 
   let filter = 'all';
 
@@ -92,7 +50,7 @@ export default function render(root) {
     const paidTotal = ledger.filter((x) => x.status === '지급 완료').reduce((a, b) => a + b.basePay + b.bonus, 0);
     const escrowTotal = ledger.filter((x) => x.status !== '지급 완료').reduce((a, b) => a + b.basePay + b.bonus, 0);
 
-    const pct = (n) => `${Math.max(4, Math.round((n / Math.max(1, grandTotal)) * 100))}%`;
+    const pct = (n) => (n > 0 ? `${Math.max(4, Math.round((n / Math.max(1, grandTotal)) * 100))}%` : '0');
 
     root.innerHTML = `
       <div class="ag-wrap">
@@ -147,6 +105,7 @@ export default function render(root) {
         </div>
 
         <div class="ag-card">
+          ${filtered.length === 0 ? '<div class="ag-help">이 분류의 정산 내역이 아직 없어요.</div>' : ''}
           ${filtered
             .map((it) => {
               const total = it.basePay + it.bonus;
@@ -157,7 +116,7 @@ export default function render(root) {
                     <div class="ag-list-title">${esc(it.shop)}</div>
                     <div class="ag-list-sub">${esc(it.date)} · ${esc(it.kind)}</div>
                     <div class="ag-list-sub" style="margin-top:3px;">
-                      ${it.basePay > 0 ? `기본 ${won(it.basePay)} + ` : ''}${esc(it.bonusLabel)} ${won(it.bonus)}
+                      ${it.kind === '제안 수락' ? `제안 금액 ${won(it.basePay)}` : `${it.basePay > 0 ? `기본 ${won(it.basePay)} + ` : ''}${esc(it.bonusLabel)} ${won(it.bonus)}`}
                     </div>
                   </div>
                   <div style="text-align:right;flex-shrink:0;">

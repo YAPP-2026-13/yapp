@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, myEarnings, myTrust } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 
 export const title = '마이페이지';
@@ -35,6 +35,9 @@ export default function render(root) {
     const notifications = Array.isArray(state.notifications) ? state.notifications : [];
     const standbyCount = (state.standby || []).length;
     const offersCount = (state.standbyOffers || []).length;
+    // S01 홈과 같은 값: 수익은 store.myEarnings, 신뢰도는 me.trust
+    const earn = myEarnings(state);
+    const trust = myTrust(state);
 
     const roleLabel = {
       requester: '대타 요청자',
@@ -58,9 +61,9 @@ export default function render(root) {
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong style="font-size:18px;">${esc(me.name || '김솔로')}</strong>
-                <span class="ag-chip sm amber">★ 4.9</span>
+                <span class="ag-chip sm amber">★ ${esc(trust)}</span>
               </div>
-              <div class="ag-list-sub">크리스마스 시즌 누적 수익 · <strong style="color:#63d49b;">${won(264000)}</strong></div>
+              <div class="ag-list-sub">크리스마스 시즌 누적 수익 · <strong style="color:#63d49b;">${won(earn.total)}</strong></div>
               <div class="ag-chip-row" style="margin-top:6px;">
                 <span class="ag-chip sm">카페 2년+</span>
                 <span class="ag-chip sm">보건증 보유</span>

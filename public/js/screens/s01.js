@@ -1,5 +1,5 @@
 // S01 홈: 대타 목록 · 근무 가능 인력 · 긴급 요청, 정렬 (Claude)
-import { store, hourlyOf, totalOf, workHours, dealStage, stageLabel, myWorkerIds } from '../store.js';
+import { store, hourlyOf, totalOf, workHours, dealStage, stageLabel, myWorkerIds, myEarnings } from '../store.js';
 import { h, won, nav, fmtDateTime, loadAi } from '../ui.js';
 
 export const title = '홈';
@@ -43,13 +43,8 @@ export default function render(root) {
   const avgTotal = open.length ? open.reduce((a, r) => a + totalOf(r), 0) / open.length : 0;
   const maxExtra = Math.max(0, ...open.map((r) => Number(r.extraPay) || 0));
 
-  // 내 크리스마스 수익: 내가 지원해 승인·선택된 건과 수락한 제안의 총보상 합
-  const mine = myWorkerIds(st);
-  const myApps = st.applications.filter((a) => mine.includes(a.workerId) && a.ownerApproved !== false);
-  const earn = myApps.reduce((sum, a) => {
-    const r = st.requests.find((x) => x.id === a.requestId);
-    return r ? sum + totalOf(r, a.counterExtra ?? a.proposedExtra) : sum;
-  }, 0) + st.offers.filter((o) => mine.includes(o.workerId) && o.status === 'accepted').reduce((s, o) => s + (Number(o.pay) || 0), 0);
+  // 내 크리스마스 수익: store.myEarnings (S22·S24·S25와 같은 계산)
+  const { total: earn, count: myCount } = myEarnings(st);
   const premium = open.length ? open.reduce((s, r) => s + (Number(r.extraPay) || 0) / (Number(r.basePay) || 1), 0) / open.length : 0;
   const demand = open.length + st.emergencies.length;
   const supply = st.workers.filter((w) => w.public).length || 1;
@@ -61,7 +56,7 @@ export default function render(root) {
     h('div', { class: 'hero orn', dataset: { orn: '🎄' } },
       h('div', { class: 'hero-label' }, '내 크리스마스 수익 (예상)', h('span', { class: 'pill pill-up' }, `+${Math.round(premium * 100)}%`)),
       h('div', { class: 'hero-amount' }, Math.round(earn).toLocaleString('ko-KR'), h('small', null, '원')),
-      h('div', { class: 'small muted' }, `진행 ${myApps.length}건 · 평소 대비 크리스마스 추가 보상 평균 +${Math.round(premium * 100)}%`),
+      h('div', { class: 'small muted' }, `진행 ${myCount}건 · 평소 대비 크리스마스 추가 보상 평균 +${Math.round(premium * 100)}%`),
       h('div', { class: 'btn-row mt' },
         h('button', { class: 'btn btn-sm', onclick: () => nav('s13', { tab: 'applied' }) }, '내 거래'),
         h('button', { class: 'btn btn-sm btn-primary', onclick: () => nav('s04') }, '대타 요청'),

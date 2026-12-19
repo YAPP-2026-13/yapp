@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, myEarnings } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 
 export const title = '노동 시세판';
@@ -432,10 +432,8 @@ export default function render(root) {
     const maxAskQty = Math.max(1, ...m.asks.map((a) => a.qty));
 
     // Hero summary ("내 크리스마스 수익")
-    const myStandbyBonus = (state.standbyOffers || [])
-      .filter((o) => o.status === '대기 계약 확정' || o.status === 'accepted')
-      .reduce((acc, o) => acc + (Number(o.standbyPay) || 0), 0);
-    const heroEarnings = 186000 + myStandbyBonus + m.lastExtra;
+    // S01 홈과 같은 값 (store.myEarnings)
+    const heroEarnings = myEarnings(state).total;
     const gaugeScore = Math.min(96, Math.max(24, Math.round(58 + m.changePct * 0.9)));
     const gaugeLabel = gaugeScore >= 70 ? '수요 높음' : gaugeScore >= 45 ? '균형' : '여유';
     const gaugeColor = gaugeScore >= 70 ? 'var(--green)' : gaugeScore >= 45 ? 'var(--gold)' : 'var(--red)';

@@ -97,10 +97,21 @@ export default function render(root) {
     ['20시', 'standby', '3/4'],
   ];
 
+  // S10(복수 승인)으로 갈 때 쓸 요청: 내 매장 요청 중 승인 대기 지원이 있는 것 → 내 매장 첫 요청 → 아무 요청
+  const apps = Array.isArray(state.applications) ? state.applications : [];
+  const myReqs = requests.filter((r) => r.shop === state.owner?.shop && r.ownerToken);
+  const approvalReq = myReqs.find((r) => apps.some((a) => a.requestId === r.id && a.ownerApproved == null))
+    || myReqs[0] || requests.find((r) => r.ownerToken);
+  // 근무자 줄은 그 사람이 지원한 내 매장 요청의 토큰을 쓴다
+  const tokenFor = (w) => {
+    const a = w && apps.find((x) => x.workerId === w.id && myReqs.some((r) => r.id === x.requestId));
+    return (a && myReqs.find((r) => r.id === a.requestId)?.ownerToken) || approvalReq?.ownerToken || '';
+  };
+
   const roster = [
-    { name: workers[0]?.name || '박지민', role: '바리스타 대타', shift: '18:00~22:00', pay: 105000, pill: '확정', cls: 'green' },
+    { name: workers[0]?.name || '박지민', role: '바리스타 대타', shift: '18:00~22:00', pay: 105000, pill: '확정', cls: 'green', token: tokenFor(workers[0]) },
     { name: workers[1]?.name || '이서윤', role: '사전 대기 계약', shift: '12:00~20:00', pay: 45000, pill: '대기 중', cls: 'gold' },
-    { name: workers[2]?.name || '최민수', role: '피크 홀서빙', shift: '18:00~22:00', pay: 98000, pill: '승인 대기', cls: 'muted' },
+    { name: workers[2]?.name || '최민수', role: '피크 홀서빙', shift: '18:00~22:00', pay: 98000, pill: '승인 대기', cls: 'muted', token: tokenFor(workers[2]) },
     { name: '18시 긴급 공백', role: '즉시 호출 대상', shift: '18:00~22:00', pay: 112000, pill: '-2명 부족', cls: 'red' },
   ];
 
@@ -129,7 +140,7 @@ export default function render(root) {
           <span class="ag-w-icon-circle gold" style="font-size:18px;">🎁</span>
           <span>대기 제안</span>
         </button>
-        <button type="button" class="ag-w-icon-item" data-nav="s10">
+        <button type="button" class="ag-w-icon-item" data-nav="s10" data-token="${esc(approvalReq?.ownerToken || '')}">
           <span class="ag-w-icon-circle green" style="font-size:18px;">✅</span>
           <span>복수 승인</span>
         </button>
@@ -209,7 +220,7 @@ export default function render(root) {
           ${roster
             .map(
               (r) => `
-            <button type="button" class="ag-w-row" data-nav="${r.cls === 'red' ? 's19' : r.cls === 'gold' ? 's17' : 's10'}">
+            <button type="button" class="ag-w-row" data-nav="${r.cls === 'red' ? 's19' : r.cls === 'gold' ? 's17' : 's10'}" data-token="${esc(r.token || '')}">
               <div style="min-width:0;">
                 <div class="ag-w-row-name">${esc(r.name)}</div>
                 <div class="ag-w-row-sub">${esc(r.role)} · ${esc(r.shift)}</div>
@@ -231,6 +242,7 @@ export default function render(root) {
   `;
 
   root.querySelectorAll('[data-nav]').forEach((b) => {
-    b.addEventListener('click', () => nav(b.dataset.nav));
+    // S10은 해당 요청의 ownerToken을 붙여 연다
+    b.addEventListener('click', () => nav(b.dataset.nav, b.dataset.nav === 's10' && b.dataset.token ? { token: b.dataset.token } : undefined));
   });
 }
