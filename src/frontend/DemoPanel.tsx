@@ -1,5 +1,5 @@
 // 시연·테스트용 데모 패널 (오른쪽 아래). 역할을 고르면 그 시드 계정으로 로그인하고 첫 화면으로 간다.
-// 사장님은 로그인 없이 승인 링크로. 목 모드(?mock=1)면 로그인 없이 화면만 옮긴다.
+// 목 모드(?mock=1)면 로그인 없이 화면만 옮긴다.
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { isMock } from "./lib/mockMode.ts";
@@ -7,7 +7,6 @@ import { login, signup, switchRole } from "./lib/session.ts";
 import "./DemoPanel.css";
 
 const PERSONAS = [
-  { key: "owner", emoji: "🧑‍🍳", label: "사장님", desc: "공유 링크로 승인 (S10)", to: "/approve/own-r1", loginId: null },
   { key: "requester", emoji: "🙋", label: "대타 구하는 사람", desc: "테스트 계정 requester로 로그인", to: "/workers", loginId: "requester", name: "이지민" },
   { key: "worker", emoji: "🎅", label: "대타 할 사람", desc: "테스트 계정 worker로 로그인", to: "/", loginId: "worker", name: "김하린" },
 ] as const;
