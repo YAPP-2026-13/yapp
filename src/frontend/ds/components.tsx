@@ -26,27 +26,23 @@ export function SectionDivider() {
   return <hr className="ds-section-divider" />;
 }
 
-/** WF/App Bar */
-export function AppBar({ title, back = false, brand = false, action }: { title: string; back?: boolean; brand?: boolean; action?: ReactNode }) {
+/** WF/App Bar — 오른쪽 종은 알림(N01)으로 간다. 로그인 전 화면과 알림 화면은 bell={false} */
+export function AppBar({ title, back = false, brand = false, bell = true }: { title: string; back?: boolean; brand?: boolean; bell?: boolean }) {
   const router = useRouter();
   return (
     <header className="ds-appbar">
       {back && (
         <button className="icon-btn" aria-label="뒤로" onClick={() => router.history.back()}>
-          <BackArrow />
+          <Icon name="arrow-left" />
         </button>
       )}
       <h1 className={cx("title t-heading-m", brand && "brand")}>{title}</h1>
-      {action}
+      {bell && (
+        <Link to="/notifications" className="icon-btn" aria-label="알림">
+          <Icon name="bell" size={26} />
+        </Link>
+      )}
     </header>
-  );
-}
-
-function BackArrow() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M20 12H5M11 5l-7 7 7 7" stroke="#464C53" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 

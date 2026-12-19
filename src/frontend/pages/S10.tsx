@@ -23,7 +23,7 @@ export default function S10() {
 
   return (
     <Screen>
-      <AppBar title="사장님 승인" />
+      <AppBar title="사장님 승인" bell={false} />
       <Body gap={24}>
         <div className="ds-stack" style={{ gap: 6 }}>
           <p className="t-heading-l c-strong">대타 승인 요청이 도착했어요</p>

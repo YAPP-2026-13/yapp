@@ -18,7 +18,7 @@ export default function L02() {
   const filled = FIELDS.every((f) => form[f.key]?.trim());
   return (
     <Screen>
-      <AppBar title="회원가입" back />
+      <AppBar title="회원가입" back bell={false} />
       <main className="ds-body" style={{ gap: 28, paddingTop: 28 }}>
         <div className="ds-stack" style={{ gap: 10, alignItems: "flex-start" }}>
           <Badge>1/2</Badge>

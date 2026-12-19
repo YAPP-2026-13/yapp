@@ -7,7 +7,7 @@ export default function Screens() {
   const groups = [...new Set(SCREENS.map((s) => s.group))];
   return (
     <Screen bg="alt">
-      <AppBar title="화면 모음" />
+      <AppBar title="화면 모음" bell={false} />
       <main className="ds-body">
         {groups.map((g) => (
           <section key={g} className="ds-stack" style={{ gap: 8 }}>

@@ -1,7 +1,8 @@
 // Figma 아이콘(DDOK Multicolor Icon 등)을 SVG 그대로 쓴다. 색이 들어간 SVG라 <img>로 넣는다.
 import accountCircle from "../assets/icons/account-circle.svg";
 import addCircleFilled from "../assets/icons/add-circle-filled.svg";
-import alarm from "../assets/icons/alarm.svg";
+import arrowLeft from "../assets/icons/arrow-left.svg";
+import bell from "../assets/icons/bell.svg";
 import alarmFilled from "../assets/icons/alarm-filled.svg";
 import assignment from "../assets/icons/assignment.svg";
 import calendarClockFilled from "../assets/icons/calendar-clock-filled.svg";
@@ -28,7 +29,8 @@ import wallet from "../assets/icons/wallet.svg";
 export const icons = {
   "account-circle": accountCircle,
   "add-circle-filled": addCircleFilled,
-  alarm,
+  "arrow-left": arrowLeft,
+  bell,
   "alarm-filled": alarmFilled,
   assignment,
   "calendar-clock-filled": calendarClockFilled,

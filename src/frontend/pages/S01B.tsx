@@ -21,7 +21,7 @@ export default function S01B() {
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand action={<Icon name="alarm" alt="알림" />} />
+      <AppBar title="SOLO EXCHANGE" brand />
       <main className="ds-body">
         <Segmented
           options={["대타 찾기", "근무자 찾기"]}

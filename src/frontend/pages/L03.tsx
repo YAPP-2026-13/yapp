@@ -14,7 +14,7 @@ export default function L03() {
   const [role, setRole] = useState<Role | null>(null);
   return (
     <Screen>
-      <AppBar title="회원가입" back />
+      <AppBar title="회원가입" back bell={false} />
       <main className="ds-body" style={{ gap: 28, paddingTop: 28 }}>
         <div className="ds-stack" style={{ gap: 10, alignItems: "flex-start" }}>
           <Badge>2/2</Badge>

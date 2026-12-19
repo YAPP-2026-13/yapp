@@ -16,7 +16,7 @@ export default function N01() {
   const unread = NOTI.filter((n) => n.unread).length;
   return (
     <Screen>
-      <AppBar title="알림" back />
+      <AppBar title="알림" back bell={false} />
       <main className="ds-body" style={{ gap: 16 }}>
         <p className="t-body-xs c-alt">새 알림 {unread}개</p>
         <div className="n01-list">
