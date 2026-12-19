@@ -180,9 +180,9 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-chat-bubble .time { flex: none; color: var(--text-normal-assistive); white-space: nowrap; }
 
 /* ── Segmented ─────────────────────────────────────── */
-.ds-segmented { display: flex; height: 44px; padding: 4px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); width: 100%; }
+.ds-segmented { display: flex; height: 44px; padding: 4px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-pressed); width: 100%; }
 .ds-segmented button { flex: 1; border: 0; background: none; border-radius: var(--radius-lg); cursor: pointer; color: var(--text-normal-neutral); transition: background .15s, color .15s; }
-.ds-segmented button.on { background: var(--accent-lime-default); color: var(--text-normal-strong); }
+.ds-segmented button.on { background: var(--fill-normal-normal); color: var(--text-normal-strong); }
 
 /* ── Info Row (라벨 · 값) ──────────────────────────── */
 .ds-info-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
