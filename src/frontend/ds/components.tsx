@@ -3,6 +3,7 @@
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Icon, icons, type IconName } from "./icons.tsx";
+import { homeOf } from "../mocks/role.ts";
 import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -59,7 +60,7 @@ export function BottomNav({ active }: { active: Tab }) {
   return (
     <nav className="ds-bottomnav">
       {TABS.map((t) => (
-        <Link key={t.key} to={t.to} className={cx(t.key === active && "on")}>
+        <Link key={t.key} to={t.key === "home" ? homeOf() : t.to} className={cx(t.key === active && "on")}>
           <Icon name={t.icon} tint />
           <span className="t-label-xs-md">{t.label}</span>
         </Link>

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Icon, Input } from "../ds/index.ts";
+import { homeOf } from "../mocks/role.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import "./L01.css";
 
@@ -51,7 +52,7 @@ export default function L01() {
         className="l01-card"
         onSubmit={(e) => {
           e.preventDefault();
-          navigate({ to: "/" });
+          navigate({ to: homeOf() });
         }}
       >
         <Input label="아이디" placeholder="아이디를 입력하세요" autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} />

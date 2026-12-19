@@ -2,6 +2,7 @@
 // API가 붙으면 여기서 데모 계정으로 로그인시키면 된다.
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { saveRole } from "./mocks/role.ts";
 import "./DemoPanel.css";
 
 const PERSONAS = [
@@ -36,6 +37,7 @@ export function DemoPanel() {
               className={`demo-item${persona === p.key ? " on" : ""}`}
               onClick={() => {
                 localStorage.setItem(KEY, p.key);
+                if (p.key !== "owner") saveRole(p.key);
                 setPersona(p.key);
                 setOpen(false);
                 navigate({ to: p.to });

@@ -126,7 +126,7 @@ export default function S05() {
       </main>
 
       <CtaBar>
-        <Button disabled={!ready} onClick={() => navigate({ to: "/workers" })}>등록하기</Button>
+        <Button disabled={!ready} onClick={() => navigate({ to: "/" })}>등록하기</Button>
       </CtaBar>
     </Screen>
   );

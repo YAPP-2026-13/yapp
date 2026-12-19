@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, RoleCard, Screen } from "../ds/index.ts";
+import { homeOf, saveRole, type Role } from "../mocks/role.ts";
 
-type Role = "requester" | "worker";
 const ROLES: { role: Role; emoji: string; title: string; description: string }[] = [
   { role: "requester", emoji: "🙋", title: "대타 요청자", description: "대타를 구하는 사람이에요. 내 근무를 대신해줄 사람을 찾아요." },
   { role: "worker", emoji: "🎅", title: "대타 근무자", description: "대타로 일하는 사람이에요. 남는 시간에 일하고 사례금을 받아요." },
@@ -28,8 +28,15 @@ export default function L03() {
         </div>
       </main>
       <CtaBar>
-        {/* API 연결 전: 요청자는 ① 홈(S01), 근무자는 ② 근무자 쪽(S05 가능 시간 등록)으로 */}
-        <Button disabled={!role} onClick={() => navigate({ to: role === "worker" ? "/my/resume/new" : "/" })}>
+        {/* 요청자는 근무자 찾기 홈(S01B), 근무자는 이력서 등록부터 */}
+        <Button
+          disabled={!role}
+          onClick={() => {
+            if (!role) return;
+            saveRole(role);
+            navigate({ to: role === "worker" ? "/my/resume/new" : homeOf(role) });
+          }}
+        >
           가입 완료
         </Button>
       </CtaBar>

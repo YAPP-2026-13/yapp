@@ -1,7 +1,7 @@
 // S01-B 홈 · 근무 가능 인력 — Figma 38:587
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppBar, BottomNav, Button, Chip, Icon, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
+import { AppBar, BottomNav, Button, Chip, Icon, Meta, Screen, SectionTitle } from "../ds/index.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
 import { WORKERS } from "../mocks/people.ts";
 import "./S01B.css";
@@ -10,22 +10,12 @@ const FILTERS = ["성수동 3km", "12/25 오후", "카페", "긴급 가능"];
 
 export default function S01B() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("근무자 찾기");
   const [filters, setFilters] = useState<string[]>(["성수동 3km"]);
 
   return (
     <Screen bg="home">
       <AppBar title="SOLO EXCHANGE" brand />
       <main className="ds-body">
-        <Segmented
-          options={["대타 찾기", "근무자 찾기"]}
-          value={tab}
-          onChange={(v) => {
-            setTab(v);
-            if (v === "대타 찾기") navigate({ to: "/" });
-          }}
-        />
-
         <div className="s01b-filters">
           <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "workers" } })}>
             <Icon name="tune" />
