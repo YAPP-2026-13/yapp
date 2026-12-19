@@ -1,5 +1,6 @@
 import { store } from '../store.js';
 import { won, nav, toast } from '../ui.js';
+import { ai } from '../ai.js';
 
 export const title = '긴급 요청';
 
@@ -234,6 +235,8 @@ export default function render(root) {
           <div class="ag-chip-row" data-role="extra-chips">
             ${[15000, 30000, 40000, 50000].map((p) => `<button type="button" class="ag-chip btn sm" data-val="${p}">+${won(p)}</button>`).join('')}
           </div>
+          <button type="button" class="ag-ai-btn" data-role="ai-extra-btn" style="margin-top:4px;">✨ AI 긴급 보상 추천</button>
+          <div data-role="ai-extra-box" hidden></div>
         </div>
 
         <div class="ag-field">
@@ -334,6 +337,53 @@ export default function render(root) {
     const input = root.querySelector('#ag-em-extra');
     if (input) input.value = String(draft.urgentExtra);
     updateSummary();
+  });
+
+  // AI urgent compensation recommendation
+  const aiExtraBtn = root.querySelector('[data-role="ai-extra-btn"]');
+  const aiExtraBox = root.querySelector('[data-role="ai-extra-box"]');
+  aiExtraBtn?.addEventListener('click', async () => {
+    aiExtraBtn.disabled = true;
+    const prev = aiExtraBtn.textContent;
+    aiExtraBtn.textContent = '✨ AI가 긴급 시세 계산 중…';
+    try {
+      const rec = await ai.suggestExtra({
+        ...draft,
+        date: '2026-12-25',
+        urgent: true,
+        priorityPreContract: true,
+      });
+      if (!root.isConnected || !aiExtraBox) return;
+      aiExtraBox.hidden = false;
+      aiExtraBox.innerHTML = `
+        <div class="ag-ai-card">
+          <div class="ag-ai-card-inner">
+            <div class="ag-card-head">
+              <span class="ag-ai-label">✨ ${esc(rec.source || 'AI 추천(시뮬레이션)')}</span>
+              <button type="button" class="ag-chip btn sm active" data-apply-extra="1">추천값 적용</button>
+            </div>
+            <div class="ag-kv-list">
+              <div class="ag-kv"><span class="k">추천 긴급 추가 보상</span><span class="v green">+${won(rec.amount)}</span></div>
+              <div class="ag-kv"><span class="k">권장 범위</span><span class="v">${won(rec.low)} ~ ${won(rec.high)}</span></div>
+              <div class="ag-kv"><span class="k">예상 매칭 확률</span><span class="v red">${rec.fillChance}%</span></div>
+            </div>
+            <div class="ag-help" style="color:#d6e2d9;">${esc(rec.reason)}</div>
+          </div>
+        </div>
+      `;
+      aiExtraBox.querySelector('[data-apply-extra]')?.addEventListener('click', () => {
+        draft.urgentExtra = Number(rec.amount) || draft.urgentExtra;
+        const input = root.querySelector('#ag-em-extra');
+        if (input) input.value = String(draft.urgentExtra);
+        updateSummary();
+        toast('AI 추천 긴급 추가 보상을 적용했어요!');
+      });
+    } catch {
+      toast('AI 추천을 불러오지 못했어요.');
+    } finally {
+      aiExtraBtn.disabled = false;
+      aiExtraBtn.textContent = prev;
+    }
   });
 
   root.querySelectorAll('[data-nav]').forEach((b) => {

@@ -1,5 +1,6 @@
 import { store } from '../store.js';
 import { won, nav, toast } from '../ui.js';
+import { ai } from '../ai.js';
 
 export const title = '대기 시간 등록';
 
@@ -194,6 +195,9 @@ export default function render(root) {
           <h3 class="ag-card-title">희망 보상 · 근무 한도</h3>
           <span class="ag-chip sm amber">최저 ${won(MIN_WAGE)}</span>
         </div>
+
+        <button type="button" class="ag-ai-btn" data-role="ai-standby-btn">✨ AI 대기 보상 추천</button>
+        <div data-role="ai-standby-box" hidden></div>
 
         <div class="ag-field">
           <label class="ag-label" for="ag-sb-pay">
@@ -448,6 +452,50 @@ export default function render(root) {
       });
     });
     toast('대기 시간이 등록됐어요. 사업주 제안을 기다려 보세요!');
+  });
+
+  // AI standby compensation recommendation
+  const aiBtn = root.querySelector('[data-role="ai-standby-btn"]');
+  const aiBox = root.querySelector('[data-role="ai-standby-box"]');
+  aiBtn?.addEventListener('click', async () => {
+    aiBtn.disabled = true;
+    const prev = aiBtn.textContent;
+    aiBtn.textContent = '✨ AI가 시세 분석 중…';
+    try {
+      const rec = await ai.suggestStandby({ ...draft });
+      if (!root.isConnected || !aiBox) return;
+      aiBox.hidden = false;
+      aiBox.innerHTML = `
+        <div class="ag-ai-card">
+          <div class="ag-ai-card-inner">
+            <div class="ag-card-head">
+              <span class="ag-ai-label">✨ ${esc(rec.source || 'AI 추천(시뮬레이션)')}</span>
+              <button type="button" class="ag-chip btn sm active" data-apply-ai="1">추천값 적용</button>
+            </div>
+            <div class="ag-kv-list">
+              <div class="ag-kv"><span class="k">추천 대기 보상</span><span class="v green">${won(rec.standbyPay)}</span></div>
+              <div class="ag-kv"><span class="k">추천 근무 시급</span><span class="v">${won(rec.hourly)}</span></div>
+            </div>
+            <div class="ag-help" style="color:#d6e2d9;">${esc(rec.reason)}</div>
+          </div>
+        </div>
+      `;
+      aiBox.querySelector('[data-apply-ai]')?.addEventListener('click', () => {
+        draft.standbyPay = Number(rec.standbyPay) || draft.standbyPay;
+        draft.hourly = Math.max(MIN_WAGE, Number(rec.hourly) || draft.hourly);
+        const payIn = root.querySelector('#ag-sb-pay');
+        const hrIn = root.querySelector('#ag-sb-hourly');
+        if (payIn) payIn.value = String(draft.standbyPay);
+        if (hrIn) hrIn.value = String(draft.hourly);
+        updateSummary();
+        toast('AI 추천 대기 보상·시급을 적용했어요!');
+      });
+    } catch {
+      toast('AI 추천을 불러오지 못했어요.');
+    } finally {
+      aiBtn.disabled = false;
+      aiBtn.textContent = prev;
+    }
   });
 
   // Navigation buttons
