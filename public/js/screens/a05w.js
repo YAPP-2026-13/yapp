@@ -8,6 +8,7 @@ import {
   screen, badge, infoRow, sectionTitle, offerCard, ctaBar, button, live, leftChip, isPast, isMine, myAppOf,
   mdDay, mdDayTime, mdTime, plus, hourlyText, priceEntries, lastRequesterOffer, negoState, isConfirmed,
   workerPropose, workerAccept, workerReject, workerWithdraw, demoRequesterReply,
+  workerAmountError, overSealedCap, workerErrorText, OVER_CAP_MSG,
 } from '../auction.js';
 
 export const title = '보상 협상';
@@ -111,13 +112,16 @@ export default function render(root, params) {
   const reasonIn = h('input', { type: 'text', maxlength: '60', placeholder: '예) 오픈 준비도 같이 할게요.', 'aria-label': '제안 사유' });
   const baseHint = '1,000원 단위 · 새 제안을 보내면 이전 제안은 만료돼요';
   const hint = h('p', { class: 'au-help' }, baseHint);
-  const readAmount = () => Number(String(amountIn.value).replace(/[^\d]/g, ''));
+  // 숫자만 읽는다. 빈 칸은 null (0원은 제안할 수 있다)
+  const digits = () => String(amountIn.value).replace(/[^\d]/g, '');
+  const readAmount = () => (digits() === '' ? null : Number(digits()));
   amountIn.addEventListener('input', () => {
     const v = readAmount();
-    amountIn.value = v ? `+${v.toLocaleString('ko-KR')}` : '';
+    amountIn.value = v == null ? '' : `+${v.toLocaleString('ko-KR')}`;
     hint.className = 'au-help';
-    if (!v) hint.textContent = baseHint;
-    else if (v % 1000) hint.textContent = '1,000원 단위로 입력해 주세요.';
+    const err = v == null ? '' : workerAmountError(r, v);
+    if (v == null) hint.textContent = baseHint;
+    else if (err) hint.textContent = err;
     else if (v <= targetAmt && state !== 'agreed') {
       hint.className = 'au-help au-help-strong';
       hint.textContent = `요청자 제안(${plus(targetAmt)}) 이하예요. 수락하기로 바로 합의할 수 있어요.`;
@@ -127,16 +131,25 @@ export default function render(root, params) {
   const propose = () => {
     if (!canEdit) return;
     const v = readAmount();
-    if (!v) { amountIn.focus(); toast('다시 제안할 금액을 입력해 주세요', 'error'); return; }
-    if (v % 1000) { toast('1,000원 단위로 제안해 주세요', 'error'); return; }
-    if (v > 500000) { toast('추가 보상은 500,000원까지 제안할 수 있어요', 'error'); return; }
+    if (v == null) { amountIn.focus(); toast('다시 제안할 금액을 입력해 주세요', 'error'); return; }
+    // 화면에서는 0원 이상 · 1,000원 단위 · 기본 급여 이하만 막는다 (요청자 상한은 비공개라 서버가 판단)
+    const err = workerAmountError(r, v);
+    if (err) { amountIn.focus(); toast(err, 'error'); return; }
     if (v === extraOf(app) && state !== 'agreed') { toast('지금 제안과 같은 금액이에요', 'error'); return; }
     const reason = reasonIn.value.trim();
     if (server.on) {
-      server.run((a) => a.applications.rebid(app.id, { proposedExtra: v, message: reason }), (m) => toast(m, 'error'))
+      // 서버 오류 코드로 문구를 고른다: over_max_extra는 상한 금액 없이 "요청자가 정한 범위를 넘었어요"
+      server.run(async (a) => {
+        try {
+          return await a.applications.rebid(app.id, { proposedExtra: v, message: reason });
+        } catch (e) {
+          throw new Error(workerErrorText(e));
+        }
+      }, (m) => toast(m, 'error'))
         .then((ok) => ok && toast(`${plus(v)}으로 다시 제안했어요`, 'success'));
       return;
     }
+    if (overSealedCap(r, v)) { toast(OVER_CAP_MSG, 'error'); return; }
     store.set((s) => workerPropose(s, app.id, v, reason));
     toast(`${plus(v)}으로 다시 제안했어요`, 'success');
   };

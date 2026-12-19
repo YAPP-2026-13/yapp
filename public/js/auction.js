@@ -124,6 +124,27 @@ function push(app, s, entry) {
   app.history.push({ at: nowIso(), ...entry });
 }
 
+// ── 근무자 제안 금액 검사 (서버 checkExtraAmount와 같은 규칙) ──
+// 화면에서는 0원 이상 · 1,000원 단위 · 기본 급여 이하만 막는다. 요청자 상한(maxExtra)은 근무자에게 비공개라
+// 금액을 보여 주지 않고, 넘으면 OVER_CAP_MSG 하나로만 알린다. 최초 추가 보상(extraPay) 그대로는 언제나 된다.
+export const OVER_CAP_MSG = '요청자가 정한 범위를 넘었어요. 더 낮은 금액으로 제안해 주세요.';
+export function workerAmountError(r, v) {
+  if (!Number.isInteger(v) || v < 0) return '0원 이상으로 입력해 주세요.';
+  if (v === Number(r?.extraPay)) return '';
+  if (v % 1000) return '1,000원 단위로 제안해 주세요.';
+  if (v > (Number(r?.basePay) || 0)) return `추가 보상은 기본 급여(${won(r.basePay)}) 이하로 제안해 주세요.`;
+  return '';
+}
+// 목업 모드: 서버처럼 비공개 상한을 넘는지 (금액은 화면에 쓰지 않는다)
+export function overSealedCap(r, v) {
+  return r?.maxExtra != null && v !== Number(r.extraPay) && v > Number(r.maxExtra);
+}
+// 서버 오류 → 근무자에게 보일 문구. over_max_extra는 상한 금액 없이 OVER_CAP_MSG로.
+export function workerErrorText(e) {
+  if (e?.code === 'over_max_extra') return OVER_CAP_MSG;
+  return e?.message || '서버에 연결하지 못했어요.';
+}
+
 // 근무자: 다시 제안 (새 제안을 보내면 이전 제안·역제안은 만료)
 export function workerPropose(s, appId, amount, reason) {
   const a = s.applications.find((x) => x.id === appId);
