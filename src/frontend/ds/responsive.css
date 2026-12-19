@@ -1,0 +1,69 @@
+/* 반응형 + 움직임. 화면은 어디서나 Figma 앱 모양 그대로 둔다.
+   - 휴대폰(~480px): 화면을 꽉 채운다.
+   - 그보다 넓으면: 같은 앱 화면을 가운데 휴대폰 틀처럼 띄운다.
+   - 화면을 옮길 때(메뉴, 다음 단계) 부드럽게 바뀐다(View Transitions). */
+
+/* ── 넓은 화면: 앱 틀 ─────────────────────────────── */
+@media (min-width: 481px) {
+  body {
+    background:
+      radial-gradient(60vmax 60vmax at 10% 0%, #dcff7333, transparent 60%),
+      radial-gradient(50vmax 50vmax at 95% 100%, #ed494f1f, transparent 60%),
+      #efece3;
+    min-height: 100dvh;
+  }
+  .ds-screen { box-shadow: 0 0 0 1px #0000000d, 0 30px 80px -30px #02623c40; }
+}
+@media (min-width: 900px) and (min-height: 760px) {
+  /* 데스크톱: 둥근 휴대폰 틀 안에서 앱이 돈다 */
+  body { padding: 28px 0; }
+  .ds-screen {
+    max-width: 420px; min-height: calc(100dvh - 56px); max-height: calc(100dvh - 56px);
+    border-radius: 36px; overflow: auto; overscroll-behavior: contain; scrollbar-width: none;
+    box-shadow: 0 0 0 10px #1c1c1e, 0 0 0 11px #3a3a3c, 0 40px 90px -20px #0007;
+  }
+  .ds-screen::-webkit-scrollbar { display: none; }
+}
+
+/* ── 화면 전환 ───────────────────────────────────── */
+::view-transition-old(root) { animation: rs-out .22s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: rs-new .34s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes rs-out { to { opacity: 0; transform: translateX(-24px) scale(.985); } }
+@keyframes rs-new { from { opacity: 0; transform: translateX(28px); } }
+/* 하단 탭은 제자리에 두고 내용만 바뀌게 */
+.ds-bottomnav { view-transition-name: rs-tabs; }
+::view-transition-old(rs-tabs), ::view-transition-new(rs-tabs) { animation: none; }
+
+/* 처음 그릴 때 내용이 차례로 떠오른다 */
+.ds-body > * { animation: rs-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+.ds-body > :nth-child(2) { animation-delay: .04s; }
+.ds-body > :nth-child(3) { animation-delay: .08s; }
+.ds-body > :nth-child(4) { animation-delay: .12s; }
+.ds-body > :nth-child(n+5) { animation-delay: .16s; }
+@keyframes rs-in { from { opacity: 0; transform: translateY(12px); } }
+.ds-cta { animation: rs-up .4s cubic-bezier(.2, .8, .2, 1) .1s both; }
+@keyframes rs-up { from { transform: translateY(100%); } }
+.ds-fab { animation: rs-pop .45s cubic-bezier(.2, .8, .2, 1.2) .25s both; }
+@keyframes rs-pop { from { opacity: 0; transform: translateY(16px) scale(.9); } }
+
+/* ── 누르고 고르는 반응 ──────────────────────────── */
+.ds-bottomnav a { transition: color .2s; }
+.ds-bottomnav a > * { transition: transform .25s cubic-bezier(.2, .8, .2, 1.4); }
+.ds-bottomnav a.on > :first-child { transform: translateY(-2px) scale(1.08); }
+.ds-bottomnav a:active > :first-child { transform: scale(.88); }
+.ds-segmented button { transition: background .25s, color .25s, box-shadow .25s; }
+.ds-segmented button.on { box-shadow: 0 2px 8px -3px #0003; }
+.ds-chip.on, .ds-role-card.on { animation: rs-tap .28s cubic-bezier(.2, .8, .2, 1.4); }
+@keyframes rs-tap { 50% { transform: scale(1.05); } }
+a.ds-card:active, button.ds-card:active { transform: scale(.98); }
+.ds-btn:active:not(:disabled) { transform: scale(.97); }
+.ds-input .box:focus-within { box-shadow: 0 0 0 3px #02623c1f; }
+@media (hover: hover) {
+  a.ds-card:hover, button.ds-card:hover { box-shadow: 0 10px 24px -14px #02623c66; transform: translateY(-2px); }
+  .ds-btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+  .ds-bottomnav a:hover { color: var(--text-normal-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}
