@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, STANDBY_STEPS } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 import { ai } from '../ai.js';
 
@@ -47,6 +47,9 @@ function fmtRange(start, end) {
   const e = String(end || '').replace('2026-12-25T', '').replace('T', ' ');
   return `${s || '12/25 12:00'} ~ ${e || '20:00'}`;
 }
+
+// 목업은 영어 키(available 등), 화면은 PRD 7절 한글 이름을 쓴다
+const sbLabel = (st) => STANDBY_STEPS.find((x) => x.key === st)?.label || st || '대기 가능';
 
 function statusChipClass(status) {
   if (status === '대기 계약 확정' || status === '대기 중') return 'green';
@@ -150,7 +153,7 @@ export default function render(root) {
           <span class="ag-chip sm">2026-12-25</span>
         </div>
 
-        <div class="ag-row-2">
+        <div class="ag-row-2 ag-row-dt">
           <div class="ag-field">
             <label class="ag-label" for="ag-sb-start">대기 시작<span class="req">*</span></label>
             <input class="ag-input ag-num" id="ag-sb-start" type="datetime-local" value="${esc(draft.start)}" required />
@@ -267,7 +270,7 @@ export default function render(root) {
                 .reverse()
                 .map((sb) => {
                   const isMine = !sb.workerId || sb.workerId === myId || sb.workerId === 'w1';
-                  const st = sb.status || '대기 가능';
+                  const st = sbLabel(sb.status);
                   return `
                     <div class="ag-list-item" style="align-items:flex-start;">
                       <div class="ag-list-body">
@@ -476,7 +479,7 @@ export default function render(root) {
               <div class="ag-kv"><span class="k">추천 대기 보상</span><span class="v green">${won(rec.standbyPay)}</span></div>
               <div class="ag-kv"><span class="k">추천 근무 시급</span><span class="v">${won(rec.hourly)}</span></div>
             </div>
-            <div class="ag-help" style="color:#d6e2d9;">${esc(rec.reason)}</div>
+            <div class="ag-help" >${esc(rec.reason)}</div>
           </div>
         </div>
       `;

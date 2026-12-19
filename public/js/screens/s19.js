@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, STANDBY_STEPS } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 import { ai } from '../ai.js';
 
@@ -57,16 +57,18 @@ export default function render(root) {
   const workers = Array.isArray(state.workers) ? state.workers : [];
   const emergencies = Array.isArray(state.emergencies) ? state.emergencies : [];
 
-  const preContracted = standbyList.filter(
-    (s) => s.status === '대기 계약 확정' || s.status === '대기 중'
-  );
-  const standbyAvailable = standbyList.filter(
-    (s) => s.status !== '대기 계약 확정' && s.status !== '대기 중'
-  );
+  // S23과 같은 기준: 대기 계약 확정·대기 중인 대기 = 사전 확보 인력 (목업 영어 키도 한글 이름으로 바꿔 센다)
+  const sbLabel = (st) => STANDBY_STEPS.find((x) => x.key === st)?.label || st || '대기 가능';
+  const isContracted = (sb) => ['대기 계약 확정', '대기 중'].includes(sbLabel(sb.status));
+  const preContracted = standbyList.filter(isContracted);
+  const standbyAvailable = standbyList.filter((sb) => !isContracted(sb));
+  // 내 매장(S23과 같은 store.owner.shop)과 그 주소(내 매장 요청의 address)
+  const ownerShop = state.owner?.shop || '내 매장';
+  const ownerAddress = (state.requests || []).find((r) => r.shop === ownerShop)?.address || '';
 
   const draft = {
-    shop: '루돌프 커피 성수점',
-    location: '서울 성동구 연무장길 45 (성수역 4번 출구 3분)',
+    shop: ownerShop,
+    location: ownerAddress,
     task: TASK_PRESETS[0],
     start: '18:00',
     end: '22:00',
@@ -367,7 +369,7 @@ export default function render(root) {
               <div class="ag-kv"><span class="k">권장 범위</span><span class="v">${won(rec.low)} ~ ${won(rec.high)}</span></div>
               <div class="ag-kv"><span class="k">예상 매칭 확률</span><span class="v red">${rec.fillChance}%</span></div>
             </div>
-            <div class="ag-help" style="color:#d6e2d9;">${esc(rec.reason)}</div>
+            <div class="ag-help" >${esc(rec.reason)}</div>
           </div>
         </div>
       `;

@@ -32,7 +32,11 @@ export default function render(root) {
     const state = store.get() || {};
     const me = state.me || { id: 'u1', name: '김솔로' };
     const role = store.role || 'worker';
-    const notifications = Array.isArray(state.notifications) ? state.notifications : [];
+    // 지금 역할의 사람에게 온 알림만: 사업주는 owner.id·'owner', 그 밖은 내 id·'worker'
+    const ownerIds = [state.owner?.id || 'owner', 'owner'];
+    const myIds = [me.id, me.workerId, 'worker', 'requester'].filter(Boolean);
+    const forMe = (n) => (role === 'owner' ? ownerIds : myIds).includes(n.to);
+    const notifications = (Array.isArray(state.notifications) ? state.notifications : []).filter(forMe);
     const standbyCount = (state.standby || []).length;
     const offersCount = (state.standbyOffers || []).length;
     // S01 홈과 같은 값: 수익은 store.myEarnings, 신뢰도는 me.trust
@@ -63,7 +67,7 @@ export default function render(root) {
                 <strong style="font-size:18px;">${esc(me.name || '김솔로')}</strong>
                 <span class="ag-chip sm amber">★ ${esc(trust)}</span>
               </div>
-              <div class="ag-list-sub">크리스마스 시즌 누적 수익 · <strong style="color:#63d49b;">${won(earn.total)}</strong></div>
+              <div class="ag-list-sub">크리스마스 시즌 누적 수익 · <strong>${won(earn.total)}</strong></div>
               <div class="ag-chip-row" style="margin-top:6px;">
                 <span class="ag-chip sm">카페 2년+</span>
                 <span class="ag-chip sm">보건증 보유</span>
@@ -94,7 +98,7 @@ export default function render(root) {
             <button type="button" class="ag-seg-btn ${role === 'worker' ? 'active-green' : ''}" data-set-role="worker">근무자</button>
             <button type="button" class="ag-seg-btn ${role === 'owner' ? 'active' : ''}" data-set-role="owner">사업주</button>
           </div>
-          <button type="button" class="ag-menu-btn" style="padding:10px 2px 0;border-bottom:none;font-size:13.5px;color:#b5c5ba;" data-nav="start">
+          <button type="button" class="ag-menu-btn" style="padding:12px 0 0;border-bottom:none;font-size:15px;color:var(--muted);" data-nav="start">
             <span>역할 다시 고르기 (시작 화면)</span>
             <span class="arrow">›</span>
           </button>
@@ -140,7 +144,7 @@ export default function render(root) {
                   <div class="ag-list-item">
                     <div class="ag-list-body">
                       <div class="ag-list-title" style="white-space:normal;font-size:13px;">${esc(n.text)}</div>
-                      <div class="ag-list-sub">${esc(n.to === 'owner' ? '사업주 알림' : '근무자 알림')}</div>
+                      <div class="ag-list-sub">${esc(roleLabel[role] || '')} 알림</div>
                     </div>
                   </div>
                 `

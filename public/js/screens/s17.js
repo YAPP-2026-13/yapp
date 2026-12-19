@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, STANDBY_STEPS } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 
 export const title = '대기 계약 제안';
@@ -36,6 +36,9 @@ function fmtRange(start, end) {
   return `${s || '12/25 12:00'} ~ ${e || '20:00'}`;
 }
 
+// 목업은 영어 키(available 등), 화면은 PRD 7절 한글 이름을 쓴다
+const sbLabel = (st) => STANDBY_STEPS.find((x) => x.key === st)?.label || st || '대기 가능';
+
 function statusChipClass(status) {
   if (status === '대기 계약 확정' || status === '대기 중') return 'green';
   if (status === '제안 접수') return 'amber';
@@ -47,24 +50,30 @@ export default function render(root, params) {
   ensureCss();
   const state = store.get() || {};
   const workers = Array.isArray(state.workers) ? state.workers : [];
-  const rawStandby = Array.isArray(state.standby) ? state.standby : [];
+  const rawStandby = (Array.isArray(state.standby) ? state.standby : []).map((sb) => ({ ...sb, status: sbLabel(sb.status) }));
   const offers = Array.isArray(state.standbyOffers) ? state.standbyOffers : [];
 
   const getWorker = (sb) => {
     const found = workers.find((w) => w.id === sb.workerId);
     if (found) return found;
     if (sb.workerId === state.me?.id) {
-      return { id: state.me.id, name: state.me.name || '김솔로', trust: 4.9, expYears: 2, categories: sb.categories || ['카페'] };
+      return { id: state.me.id, name: state.me.name || '김솔로', trust: state.me.trust ?? 0, expYears: 2, categories: sb.categories || ['카페'] };
     }
     return { id: sb.workerId || 'w?', name: sb.workerName || '대기 근무자', trust: 4.7, expYears: 1, categories: sb.categories || ['카페'] };
   };
 
   let activeFilter = 'all';
   const paramSbId = params?.get('standbyId') || params?.get('id');
-  let selectedId = rawStandby.find((s) => s.id === paramSbId)?.id || rawStandby[0]?.id || null;
+  // S14에서 workerId로 오면 그 근무자의 대기를 고른다. 대기 등록이 없으면 다른 사람을 고르지 않는다.
+  const paramWorkerId = params?.get('workerId');
+  const workerSb = paramWorkerId ? rawStandby.find((s) => s.workerId === paramWorkerId) : null;
+  const noStandbyWorker = paramWorkerId && !workerSb && !rawStandby.some((s) => s.id === paramSbId)
+    ? (workers.find((w) => w.id === paramWorkerId) || { name: '이 근무자' })
+    : null;
+  let selectedId = rawStandby.find((s) => s.id === paramSbId)?.id || workerSb?.id || (paramWorkerId ? null : rawStandby[0]?.id) || null;
 
   const draft = {
-    ownerShop: '루돌프 커피 성수점',
+    ownerShop: state.owner?.shop || '내 매장',
     standbyPay: 30000,
     hourly: 14000,
     callRule: CALL_RULES[0],
@@ -101,7 +110,7 @@ export default function render(root, params) {
 
   function renderUI() {
     const list = filteredStandby();
-    const selected = rawStandby.find((s) => s.id === selectedId) || list[0] || null;
+    const selected = rawStandby.find((s) => s.id === selectedId) || (noStandbyWorker && !selectedId ? null : list[0]) || null;
     if (selected) selectedId = selected.id;
     const selectedWorker = selected ? getWorker(selected) : null;
     const isHourlyInvalid = !Number.isFinite(Number(draft.hourly)) || Number(draft.hourly) < MIN_WAGE;
@@ -130,6 +139,8 @@ export default function render(root, params) {
             .map(([k, lbl]) => `<button type="button" class="ag-chip btn ${activeFilter === k ? 'active' : ''}" data-filter="${k}">${lbl}</button>`)
             .join('')}
         </div>
+
+        ${noStandbyWorker ? `<div class="ag-banner"><span>ℹ️</span><div>${esc(noStandbyWorker.name)}님은 아직 대기 가능 시간을 등록하지 않았어요. 아래 대기 근무자 중에서 골라 주세요.</div></div>` : ''}
 
         <div class="ag-section-label">
           <span>대기 근무자 선택</span>
@@ -423,7 +434,7 @@ export default function render(root, params) {
           createdAt: new Date().toISOString(),
         });
         const target = (s.standby || []).find((x) => x.id === selected.id);
-        if (target && (!target.status || target.status === '대기 가능')) {
+        if (target && sbLabel(target.status) === '대기 가능') {
           target.status = '제안 접수';
         }
         s.notifications.unshift({

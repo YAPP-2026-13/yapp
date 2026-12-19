@@ -44,6 +44,20 @@ function formatMMSS(sec) {
   return `${mm}:${ss}`;
 }
 
+// '2026-12-24T20:00' → '12/24 20:00', '18:00'은 그대로
+function fmtTime(v) {
+  const m = String(v || '').match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+  return m ? `${Number(m[1])}/${Number(m[2])} ${m[3]}` : String(v || '');
+}
+
+// 받침에 따라 '으로'/'로' (ㄹ 받침은 '로')
+function euro(word) {
+  const c = String(word || '').trim().slice(-1).charCodeAt(0) - 0xac00;
+  if (c < 0 || c > 11171) return '로';
+  const jong = c % 28;
+  return jong === 0 || jong === 8 ? '로' : '으로';
+}
+
 function normalizeStatus(st) {
   if (!st || st === 'open' || st === 'calling' || st === 'pending') return '호출 요청';
   if (st === 'accepted') return '호출 수락';
@@ -242,12 +256,12 @@ export default function render(root, params) {
 
         <div class="ag-kv-list">
           <div class="ag-kv"><span class="k">사업장</span><span class="v">${esc(active.shop || '매장')}</span></div>
-          <div class="ag-kv"><span class="k">위치</span><span class="v" style="max-width:66%;">${esc(active.location || '서울 성동구 성수동 (도착 안내 문자 발송)')}</span></div>
-          <div class="ag-kv"><span class="k">근무 시간</span><span class="v">${esc(active.start || '18:00')} ~ ${esc(active.end || '22:00')} (${hours}시간)</span></div>
+          <div class="ag-kv"><span class="k">위치</span><span class="v" style="max-width:66%;">${esc(active.location || active.address || '-')}</span></div>
+          <div class="ag-kv"><span class="k">근무 시간</span><span class="v">${esc(fmtTime(active.start) || '18:00')} ~ ${esc(fmtTime(active.end) || '22:00')} (${hours}시간)</span></div>
           <div class="ag-kv"><span class="k">도착 조건</span><span class="v red">수락 후 ${active.arriveMin || 30}분 이내</span></div>
         </div>
 
-        ${active.notes ? `<div class="ag-card subtle" style="padding:10px 12px;font-size:12px;color:#d1d5db;">${esc(active.notes)}</div>` : ''}
+        ${active.notes ? `<div class="ag-card subtle" style="padding:10px 12px;font-size:13px;">${esc(active.notes)}</div>` : ''}
 
         ${
           isWaiting
@@ -330,7 +344,7 @@ export default function render(root, params) {
       const pct = Math.max(0, Math.min(100, (leftSec / totalSec) * 100));
       if (timerText) {
         timerText.textContent = formatMMSS(leftSec);
-        timerText.style.color = leftSec <= 30 ? '#ff8e92' : leftSec <= 90 ? '#ffcb6b' : '#f3f4f6';
+        timerText.style.color = leftSec <= 30 ? 'var(--orange)' : 'var(--text)';
       }
       if (timerBar) {
         timerBar.style.width = `${pct}%`;
@@ -374,7 +388,7 @@ export default function render(root, params) {
       s.notifications.unshift({
         id: `n_${Date.now().toString(36)}`,
         to: 'owner',
-        text: `${active.shop} 긴급 호출 상태가 '${newStatus}'으로 변경됐어요.`,
+        text: `${active.shop} 긴급 호출 상태가 '${newStatus}'${euro(newStatus)} 바뀌었어요.`,
         at: new Date().toISOString(),
         read: false,
       });
@@ -398,9 +412,9 @@ export default function render(root, params) {
   root.querySelectorAll('[data-next-status]').forEach((b) => {
     b.addEventListener('click', () => {
       const next = b.dataset.nextStatus;
-      updateEmergencyStatus(next, `상태가 '${next}'으로 업데이트됐어요.`);
+      updateEmergencyStatus(next, `상태가 '${next}'${euro(next)} 바뀌었어요.`);
       if (next === '근무 완료') {
-        setTimeout(() => nav('s21'), 350);
+        setTimeout(() => nav('s21', { em: active.id }), 350);
       }
     });
   });

@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, myWorkerIds } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 
 export const title = '받은 대기 제안';
@@ -53,8 +53,11 @@ export default function render(root) {
 
   function renderUI() {
     const state = store.get() || {};
-    const offers = Array.isArray(state.standbyOffers) ? state.standbyOffers : [];
-    const standbyList = Array.isArray(state.standby) ? state.standby : [];
+    // 내 대기(내 workerId로 등록한 대기)에 온 제안만 보인다
+    const mine = myWorkerIds(state);
+    const standbyList = (Array.isArray(state.standby) ? state.standby : []).filter((sb) => mine.includes(sb.workerId));
+    const myStandbyIds = standbyList.map((sb) => sb.id);
+    const offers = (Array.isArray(state.standbyOffers) ? state.standbyOffers : []).filter((o) => myStandbyIds.includes(o.standbyId));
 
     const sorted = offers.slice().sort((a, b) => {
       if (sortBy === 'hourly') return Number(b.hourly || 0) - Number(a.hourly || 0);
@@ -153,7 +156,7 @@ export default function render(root) {
                   <div class="ag-compare-bar">
                     <span class="name">${esc(o.ownerShop || '사업장')}</span>
                     <div class="track"><div class="fill ${best ? 'best' : ''}" style="width:${pct}%"></div></div>
-                    <span class="val" style="${best ? 'color:#63d49b' : ''}">${won(pay)}</span>
+                    <span class="val" style="${best ? 'font-weight:700' : ''}">${won(pay)}</span>
                   </div>
                 `;
               })
@@ -213,7 +216,7 @@ export default function render(root) {
                         </div>
                         <div style="text-align:right;flex-shrink:0;">
                           <div class="ag-help">대기 보상</div>
-                          <div class="ag-num" style="font-size:19px;font-weight:800;color:${rejected ? '#a1a7b3' : '#63d49b'};">${won(o.standbyPay || 0)}</div>
+                          <div class="ag-num" style="font-size:19px;font-weight:800;color:${rejected ? 'var(--faint)' : 'var(--text)'};">${won(o.standbyPay || 0)}</div>
                         </div>
                       </div>
 
@@ -224,7 +227,7 @@ export default function render(root) {
                         ${o.restriction ? `<div class="ag-kv"><span class="k">활동 제한</span><span class="v" style="max-width:65%;">${esc(o.restriction)}</span></div>` : ''}
                       </div>
 
-                      ${o.message ? `<div class="ag-card subtle" style="padding:10px 12px;font-size:12px;color:#d1d5db;">“${esc(o.message)}”</div>` : ''}
+                      ${o.message ? `<div class="ag-card subtle" style="padding:10px 12px;font-size:13px;">“${esc(o.message)}”</div>` : ''}
 
                       ${
                         !accepted && !rejected && !acceptedOffer
@@ -232,7 +235,7 @@ export default function render(root) {
                             ? `
                               <div class="ag-confirm-box">
                                 <div><strong>${esc(o.ownerShop)}</strong> 제안을 수락할까요?</div>
-                                <div class="ag-help" style="color:#d1fae5;">
+                                <div class="ag-help" >
                                   확정 시 동일 대기 시간의 다른 제안 ${siblingPending}건은 자동으로 거절됩니다.
                                 </div>
                                 <div class="ag-btn-row">
@@ -280,7 +283,7 @@ export default function render(root) {
       store.set((s) => {
         if (!Array.isArray(s.standby)) s.standby = [];
         if (!Array.isArray(s.standbyOffers)) s.standbyOffers = [];
-        let sbId = s.standby[0]?.id;
+        let sbId = s.standby.find((x) => myWorkerIds(s).includes(x.workerId))?.id;
         if (!sbId) {
           sbId = `sb_demo_${Date.now().toString(36)}`;
           s.standby.push({

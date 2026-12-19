@@ -24,14 +24,22 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
-export default function render(root) {
+// '2026-12-24T20:00' → '20:00'
+const hm = (v) => (String(v || '').match(/(\d{2}:\d{2})/) || [])[1] || '';
+
+export default function render(root, params) {
   ensureCss();
   const state = store.get() || {};
-  const activeReq = (state.requests || [])[0];
-  const shopName = activeReq?.shop || '루돌프 커피 성수점';
+  // S20 긴급 호출에서 오면 ?em=, 대타 거래에서 오면 ?id= 로 그 근무를 보여 준다
+  const em = params?.get('em') && (state.emergencies || []).find((e) => e.id === params.get('em'));
+  const activeReq = em
+    ? { shop: em.shop, date: String(em.start || '').slice(0, 10), start: hm(em.start), end: hm(em.end), basePay: em.basePay, extraPay: em.urgentExtra }
+    : (state.requests || []).find((r) => r.id === params?.get('id')) || (state.requests || [])[0];
+  const shopName = activeReq?.shop || '매장';
+  const shiftDate = activeReq?.date || '2026-12-25';
   const shiftTime = activeReq ? `${activeReq.start || '18:00'} ~ ${activeReq.end || '22:00'}` : '18:00 ~ 22:00';
-  const basePay = Number(activeReq?.basePay) || 75000;
-  const extraPay = Number(activeReq?.extraPay) || 20000;
+  const basePay = Number(activeReq?.basePay) || 0;
+  const extraPay = Number(activeReq?.extraPay) || 0;
 
   let step = 1; // 0: 출근 전, 1: 출근 완료, 2: 휴게 중, 3: 퇴근·완료 요청, 4: 사업주 확인 완료
   let photoAttached = false;
@@ -63,7 +71,7 @@ export default function render(root) {
           <div class="ag-card-head">
             <div>
               <h3 class="ag-card-title">${esc(shopName)}</h3>
-              <div class="ag-list-sub">2026-12-25 · ${esc(shiftTime)}</div>
+              <div class="ag-list-sub">${esc(shiftDate)} · ${esc(shiftTime)}</div>
             </div>
             <span class="ag-chip sm green">GPS 반경 42m</span>
           </div>

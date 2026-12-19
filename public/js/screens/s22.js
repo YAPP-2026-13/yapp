@@ -65,7 +65,7 @@ export default function render(root) {
 
         <div class="ag-card highlight-green">
           <div class="ag-help">크리스마스 시즌 누적 예정 수익</div>
-          <div class="ag-num" style="font-size:30px;font-weight:800;letter-spacing:-0.03em;color:#f3f4f6;">${won(grandTotal)}</div>
+          <div class="ag-num" style="font-size:28px;font-weight:700;letter-spacing:-0.5px;color:var(--text);">${won(grandTotal)}</div>
           <div class="ag-kpi-grid">
             <div class="ag-kpi">
               <span class="ag-kpi-label">지급 완료</span>
@@ -79,16 +79,16 @@ export default function render(root) {
 
           <div style="margin-top:4px;display:flex;flex-direction:column;gap:8px;">
             <div class="ag-stacked-bar" aria-label="수익 구성 비율">
-              <div class="ag-stacked-seg" style="width:${pct(sumBase)};background:#3b82f6;"></div>
-              <div class="ag-stacked-seg" style="width:${pct(sumExtra)};background:#e5484d;"></div>
-              <div class="ag-stacked-seg" style="width:${pct(sumStandby)};background:#30a46c;"></div>
-              <div class="ag-stacked-seg" style="width:${pct(sumUrgent)};background:#f5a524;"></div>
+              <div class="ag-stacked-seg" style="width:${pct(sumBase)};background:#171719;"></div>
+              <div class="ag-stacked-seg" style="width:${pct(sumExtra)};background:#6d7882;"></div>
+              <div class="ag-stacked-seg" style="width:${pct(sumStandby)};background:#b1b8be;"></div>
+              <div class="ag-stacked-seg" style="width:${pct(sumUrgent)};background:#dbdcdf;"></div>
             </div>
             <div class="ag-legend">
-              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#3b82f6;"></span>기본 ${won(sumBase)}</span>
-              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#e5484d;"></span>대타 ${won(sumExtra)}</span>
-              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#30a46c;"></span>대기 ${won(sumStandby)}</span>
-              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#f5a524;"></span>긴급 ${won(sumUrgent)}</span>
+              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#171719;"></span>기본 ${won(sumBase)}</span>
+              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#6d7882;"></span>대타 ${won(sumExtra)}</span>
+              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#b1b8be;"></span>대기 ${won(sumStandby)}</span>
+              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#dbdcdf;"></span>긴급 ${won(sumUrgent)}</span>
             </div>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function render(root) {
         </div>
 
         <div class="ag-banner">
-          <span>🛡️</span>
+          <span>ℹ️</span>
           <div><strong>예치 시뮬레이션 안내:</strong> MVP에서는 추가 보상 예치·지급 상태만 시뮬레이션하며 실제 결제는 이루어지지 않습니다.</div>
         </div>
 
