@@ -49,7 +49,8 @@ export function DemoPanel() {
             </button>
           ))}
           <div className="demo-links t-body-xs">
-            <button onClick={() => { setOpen(false); navigate({ to: "/screens" }); }}>전체 화면 모음</button>
+            <button onClick={() => { setOpen(false); navigate({ to: "/confirm" }); }}>화면 확인 보드</button>
+            <button onClick={() => { setOpen(false); navigate({ to: "/screens" }); }}>화면 목록</button>
             <button onClick={() => { setOpen(false); navigate({ to: "/login" }); }}>로그인</button>
           </div>
         </div>
