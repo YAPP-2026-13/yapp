@@ -197,6 +197,11 @@ export class ShiftService {
     this.repo.setStatus(shiftId, "won", iso(this.now()));
   }
 
+  /** 확정된 거래를 요청자가 취소하면 공고도 취소로 닫는다 */
+  markCanceledAfterWon(shiftId: string): void {
+    if (this.get(shiftId).status === "won") this.repo.setStatus(shiftId, "canceled", iso(this.now()));
+  }
+
   private validate(s: ShiftWrite, nowIso: string): void {
     assertMinWage(s.basePay, s.startTime, s.endTime, s.breakMinutes);
     if (s.maxExtra !== null && s.maxExtra < s.extraPay) {

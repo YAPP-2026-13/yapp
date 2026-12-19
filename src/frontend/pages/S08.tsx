@@ -104,6 +104,7 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
             <p className="t-heading-l c-strong">{v.workerName}</p>
             <Meta items={v.stats} className="t-body-xs c-alt" />
             <div className="ds-row" style={{ gap: 6 }}>
+              {v.noShow && <Badge tone="red">{v.noShow}</Badge>}
               {v.badges.map((b) => (
                 <Badge key={b}>{b}</Badge>
               ))}

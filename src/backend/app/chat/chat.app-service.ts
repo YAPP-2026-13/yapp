@@ -21,6 +21,10 @@ export type RoomView = Omit<RoomSummary, "memberIds"> & {
     basePay: number;
     extraPay: number;
     totalPay: number;
+    /** 노쇼 보증금 (거래 상세·완료 확인) */
+    depositAmount: number;
+    depositStatus: "none" | "held" | "refunded" | "forfeited";
+    outcome: "completed" | "no_show" | null;
   };
   /** 이 방에서 내가 어느 쪽인지 (C02 "거래 상세" 이동) */
   myRole: "requester" | "worker";
@@ -58,6 +62,9 @@ export class ChatAppService {
           basePay: d.basePay,
           extraPay: d.extraPay,
           totalPay: d.basePay + d.extraPay,
+          depositAmount: d.depositAmount,
+          depositStatus: d.depositStatus,
+          outcome: d.outcome,
         },
         myRole: d.requesterId === user.id ? "requester" : "worker",
       };

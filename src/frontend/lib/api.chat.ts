@@ -33,27 +33,29 @@ const toRoomRow = (r: RoomView): RoomRow => ({
 
 const DEAL_BADGE: Record<string, string> = { confirmed: "거래 확정", pending: "확정 대기", canceled: "거래 취소", expired: "거래 만료" };
 
-/**
- * C02 "거래 상세": 근무자 = 경매 거래면 A06 최종 확인(/bids/:id/final), 아니면 낙찰 결과(/result/won)
- * 요청자 = 공고가 있으면 S12 거래 확정(/shifts/:id/confirm), 아니면 낙찰 결과
- */
-export const dealDetailPath = (r: RoomView): string => {
-  const won = `/result/won?deal=${r.deal.id}`;
-  if (r.myRole === "worker") return r.deal.bidId ? `/bids/${r.deal.bidId}/final` : won;
-  return r.deal.shiftId ? `/shifts/${r.deal.shiftId}/confirm` : won;
-};
+/** C02 "거래 상세": 채팅방은 확정 거래에만 열리니 양쪽 모두 확정 거래 상세(A07-a)로 간다. 노쇼 보증금·완료 확인·노쇼 신고가 거기 있다. */
+export const dealDetailPath = (r: RoomView): string => `/result/won?deal=${r.deal.id}`;
+
+const DEPOSIT_TEXT: Record<RoomView["deal"]["depositStatus"], string> = { none: "", held: "예치 중", refunded: "돌려드림", forfeited: "근무자에게 보상" };
 
 const toRoomHeader = (r: RoomView): RoomHeader => ({
   id: r.id,
   partnerName: r.partner.name,
   partnerCharacter: toChar(r.partner.character),
-  badge: DEAL_BADGE[r.deal.status] ?? "거래 확정",
+  badge: r.deal.outcome === "completed" ? "근무 완료" : r.deal.outcome === "no_show" ? "노쇼 신고" : (DEAL_BADGE[r.deal.status] ?? "거래 확정"),
   store: r.deal.storeName,
   time: timeRange(r.deal.date, r.deal.startTime, r.deal.endTime, " – "),
   total: `총 보상 ${won(r.deal.totalPay)}원`,
-  breakdown: `기본 ${won(r.deal.basePay)} + 추가 ${won(r.deal.extraPay)}${r.deal.status === "confirmed" ? " (예치 완료)" : ""}`,
+  breakdown: [
+    `기본 ${won(r.deal.basePay)} + 추가 ${won(r.deal.extraPay)}${r.deal.status === "confirmed" ? " (예치 완료)" : ""}`,
+    DEPOSIT_TEXT[r.deal.depositStatus] && `노쇼 보증금 ${won(r.deal.depositAmount)} ${DEPOSIT_TEXT[r.deal.depositStatus]}`,
+  ]
+    .filter(Boolean)
+    .join(" · "),
   openedAt: mdhm(r.createdAt),
   detailTo: dealDetailPath(r),
+  dealId: r.deal.id,
+  canComplete: r.deal.status === "confirmed" && !r.deal.outcome,
 });
 
 const toChatMessage = (m: Message, myId: string | undefined): ChatMessage => ({
@@ -83,6 +85,9 @@ export const chatApi = {
   /** POST 메시지. 목 모드면 서버에 안 보낸다(null). */
   send: (roomId: string, body: string) =>
     mockOr<Message | null>(null, () => post<{ message: Message }>(`/chat/rooms/${roomId}/messages`, { body }).then((r) => r.message)),
+
+  /** C02 "근무 완료 확인" 칩: 거래 완료 처리 (노쇼 보증금 환불). 목 모드면 서버에 안 보낸다. */
+  completeDeal: (dealId: string) => mockOr(null, () => post(`/deals/${dealId}/complete`).then(() => null)),
 
   /** 새로 받은 메시지까지 읽음 처리 (GET messages 가 읽음을 기록한다) */
   markRead: (roomId: string, messageId: number) =>

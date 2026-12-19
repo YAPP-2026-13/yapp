@@ -129,7 +129,7 @@ bun:sqlite (data/app.db)
 | `shift` | S01·S02·S03·S04 |
 | `bid` | S06·S07·S08·A05 |
 | `approval` | S09·S10 |
-| `deal` | S11·S12·A06·S13·A07 |
+| `deal` | S11·S12·A06·S13·A07 (A07-a는 확정 거래 상세: 보증금 상태·근무 완료 확인·노쇼 신고·확정 취소) |
 | `offer` | S15, S13 보낸·받은 제안 |
 | `chat` | C01·C02 |
 | `notification` | 알림 |
@@ -143,8 +143,28 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 → S09 승인 링크 → S10 사장님 승인(owner_approval approved)
 → S11 최종 선택(shift selected, deal pending) → S12 요청자 동의 + A06 근무자 동의
 → 낙찰(deal confirmed, shift won, 나머지 지원 lost, 채팅방 생성)
+→ 근무 완료 확인(outcome completed) | 노쇼 신고(outcome no_show) | 확정 후 요청자 취소(deal canceled, shift canceled)
 기한: 경매 마감까지 지원 없음 → unsold(유찰), 확정 기한 넘김 → expired(만료)
 ```
+
+#### 노쇼 보증금
+
+요청자(대타 구하는 사람)가 S12에서 확정할 때 추가 보상과 같이 노쇼 보증금을 예치한다. 테스트 결제라 실제 돈은 움직이지 않는다.
+
+- 금액: 기본 급여의 절반, 100원 단위 버림 (`noShowDepositOf`, 예: 75,000원 → 37,500원). 거래가 생길 때 `depositAmount`로 고정한다.
+- 상태 `depositStatus`: `none`(예치 전) → `held`(예치) → `refunded` | `forfeited`
+
+| 언제 | 거래 | 보증금 | 그 밖에 |
+| --- | --- | --- | --- |
+| S12 요청자 동의 | pending 그대로 (근무자도 동의하면 confirmed) | `held` | |
+| 직접 제안 수락 (S13 받은 제안) | 바로 confirmed | `held` | 요청자는 S15에서 제안을 보낼 때 금액을 보고, 근무자가 수락해 거래가 생기는 순간 예치된다 |
+| 근무 완료 확인 (양쪽) | `outcome: completed` | `refunded` (요청자에게) | |
+| 노쇼 신고 (요청자) | `outcome: no_show` | `refunded` (요청자에게 전액) | 근무자 `noShowCount` +1, 신뢰도가 있으면 0.5 내림. S07·S08·S14에 "노쇼 N회" |
+| 확정 후 취소 (요청자) | canceled, 공고도 canceled | `forfeited` (근무자에게 보상) | |
+| 확정 전 취소·만료 | canceled · expired | 예치했으면 `refunded` | |
+
+- 결과가 나도 `status`는 `confirmed`로 둔다(`outcome`·`completedAt`·`noShowAt`으로 구분). 완료 거래 수(`stats.completedDeals`)에서 노쇼는 뺀다.
+- 지금은 시연을 위해 확정 거래면 언제든 완료를 확인할 수 있다. 원래는 근무 시작 시각 뒤에만 된다 (`DealService.complete` TODO).
 
 - 비공개 입찰: 지원 금액·협상 내역은 공고 주인과 지원한 본인만 본다. 최대 추가 보상(`maxExtra`)은 공고 주인만 받는다.
 - 경매 마감 전 선택은 `earlyConfirm: true`인 공고만 된다.
@@ -161,6 +181,7 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | `worker2` … `worker7` | 정우진(w1)·한유나(w2)·윤재희(w3)·오태민(w4)·박도윤(w6)·최서연(w7) | 근무자 | S01B 인력·지원자 |
 
 - 사장님 승인 링크: `/approve/own-r1` (토큰 `own-r1`)
+- 노쇼 보증금: 확정 거래 d1·d2는 예치 중(`held`). 지난 거래(d-h1~h5)는 끝난 상태이고, 정우진(w1, `worker2`)은 노쇼 1회(신뢰도 4.2)라 S07 r1 지원자·S14 `/workers/w1`에 "노쇼 1회"가 보인다
 - 프론트 목업 경로 ID: 공고 `r1`, 지원 `b1`(S08 `/applicants/$id`와 A05 `/bids/$id` 모두 지원 ID를 쓴다), 근무자 `w1`, 채팅방 `c1`
 - 경매 마감 시각은 시드한 때 기준 3·5·12시간 뒤다. 시연 전에 `bun run seed`로 다시 채운다.
 
@@ -178,7 +199,7 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | GET · PUT · DELETE | `/api/resumes/me` | 근무자 | 내 이력서 (PUT은 경력까지 통째로 교체) |
 | GET · PUT · DELETE | `/api/availability/me` | 근무자 | 내 근무 가능 시간 |
 | GET | `/api/workers?date&region&field&startHour&endHour&urgent=1&sort=pay\|rating\|recent&page&limit` | 로그인 | 근무 가능 인력 `{workers, total, page, limit}`. 지금 역할과 상관없이 가능 시간을 공개한 회원(나 자신 제외). `urgent=1` = 도착 시간 있는 사람만, `pay` = 희망 시급 낮은 순(총 보상은 시간으로 환산), `rating` = 신뢰도·완료 거래순, 기본 `recent` |
-| GET | `/api/workers/:id` | 로그인 | 근무자 상세 (이력서·가능 시간·거래 통계). 역할을 요청자로 바꿔도 가능 시간을 공개했으면 보인다 |
+| GET | `/api/workers/:id` | 로그인 | 근무자 상세 (이력서·가능 시간·거래 통계·`noShowCount`). 역할을 요청자로 바꿔도 가능 시간을 공개했으면 보인다. 지원(`bid.worker`)에도 `noShowCount`가 붙는다 |
 | GET | `/api/shifts?region&category=카페,판매&date&minTotal&negotiable&status&mine&sort=latest\|total\|deadline` | - | 대타 목록 (기본 open) |
 | POST | `/api/shifts` | 요청자 | 대타 등록 |
 | GET | `/api/shifts/:id` | - | 대타 상세 (`biddingOpen`, `myBidId`) |
@@ -195,9 +216,11 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | GET | `/api/approvals/:token` | 토큰 | 사장님 화면 (지원자·이력서, 금액 없음) |
 | POST | `/api/approvals/:token/decisions` | 토큰 | `{approve:[bidId], reject:[bidId]}` |
 | POST | `/api/shifts/:id/select` | 공고 주인 | 최종 선택 `{bidId}` → 확정 대기 거래 |
-| GET | `/api/deals?status` · `/api/deals/:id` | 당사자 | 내 거래 (`region`·`tasks`·`breakMinutes`·`approvedAt` 포함. 직접 제안 거래는 region·approvedAt null) |
+| GET | `/api/deals?status` · `/api/deals/:id` | 당사자 | 내 거래 (`region`·`tasks`·`breakMinutes`·`approvedAt` 포함. 직접 제안 거래는 region·approvedAt null). 노쇼 보증금 `depositAmount`·`depositStatus`, 결과 `outcome`·`completedAt`·`noShowAt`·`canceledAt` |
 | POST | `/api/deals/:id/confirm` | 당사자 | 동의 (양쪽 다 하면 확정·채팅방) |
-| POST | `/api/deals/:id/cancel` | 당사자 | 확정 대기 거래 취소 (A06 거절) |
+| POST | `/api/deals/:id/cancel` | 당사자 · 확정 뒤엔 요청자 | 확정 대기 거래 취소 (A06 거절, 예치한 보증금 환불). 확정된 거래면 요청자만 취소할 수 있고 노쇼 보증금은 근무자에게 간다(`forfeited`), 공고도 취소 |
+| POST | `/api/deals/:id/complete` | 당사자 | 근무 완료 확인 (확정 거래, 결과 전) → `outcome: completed`, 보증금 `refunded` |
+| POST | `/api/deals/:id/no-show` | 요청자 | 근무자 노쇼 신고 (확정 거래, 결과 전) → `outcome: no_show`, 보증금 `refunded`, 근무자 노쇼 횟수 +1·신뢰도 −0.5. 근무자가 부르면 403 `NOT_REQUESTER` |
 | POST | `/api/offers` | 요청자 | 직접 제안 `{workerId, shiftId? \| storeName+date+basePay, startTime, endTime, extraPay}` (받는 사람은 가능 시간이나 이력서가 있으면 지금 역할과 상관없음) |
 | GET | `/api/offers?status` · `/api/offers/:id` | 당사자 | 내가 보낸 제안 + 받은 제안 (지금 역할과 상관없음, `workerId`가 나면 받은 제안) |
 | POST | `/api/offers/:id/accept` · `/reject` | 받은 사람 | 수락(확정 거래·채팅방)·거절. 지금 역할과 상관없이 `offer.workerId`가 나여야 한다 |
@@ -227,12 +250,12 @@ S04 등록(open) → S06 지원(bid active) ⇄ S08·A05 보상 협상(제안·�
 | 토픽 | 누가 구독 | 이벤트 → data |
 | --- | --- | --- |
 | `chat:<roomId>` | 방의 두 당사자 | `message.created` → 메시지, `read` → `{roomId,userId,lastReadMessageId}` |
-| `shift:<shiftId>` | 로그인한 누구나 | `bid.created`·`bid.withdrawn` → `{shiftId,applicantCount}` (금액 없음), `offer.countered` → `{shiftId,bidId,from}`, `approval.updated` → `{shiftId,approvedCount}`, `deal.selected`·`deal.canceled`·`deal.confirmed` → `{shiftId,dealId}`, `shift.updated`, `shift.closed` → `{shiftId,status}` (unsold·expired·canceled) |
+| `shift:<shiftId>` | 로그인한 누구나 | `bid.created`·`bid.withdrawn` → `{shiftId,applicantCount}` (금액 없음), `offer.countered` → `{shiftId,bidId,from}`, `approval.updated` → `{shiftId,approvedCount}`, `deal.selected`·`deal.canceled`·`deal.confirmed` → `{shiftId,dealId}`, `deal.completed`·`deal.no_show`(·확정 후 `deal.canceled`) → `{shiftId,dealId,depositStatus,outcome}`, `shift.updated`, `shift.closed` → `{shiftId,status}` (unsold·expired·canceled) |
 | `approval:<shiftId>` | 그 공고 승인 토큰을 가진 사장님, 공고 주인 | `bid.created`, `approval.updated` |
 | `user:<userId>` | 본인 | `notification.created` → 알림(`/api/notifications`와 같은 모양), `chat.message` → `{roomId,message,senderName}` |
 | `market` | 누구나 | `stats.updated` (data 없음 — `/api/market/stats`를 다시 부른다) |
 
-알림 종류(`kind`): `bid.created`, `bid.withdrawn`, `offer.countered`, `offer.accepted`, `offer.rejected`, `approval.updated`, `deal.selected`, `deal.agreed`, `deal.canceled`, `deal.won`, `deal.lost`, `offer.received`, `shift.closed`. 각 알림에 프론트 경로 `link`가 있다.
+알림 종류(`kind`): `bid.created`, `bid.withdrawn`, `offer.countered`, `offer.accepted`, `offer.rejected`, `approval.updated`, `deal.selected`, `deal.agreed`, `deal.canceled`, `deal.won`, `deal.lost`, `deal.completed`, `deal.no_show`, `offer.received`, `shift.closed`. 각 알림에 프론트 경로 `link`가 있다.
 
 유찰·만료는 읽을 때와 30초마다 정리하고, 바뀌면 `shift.closed`와 알림을 보낸다.
 

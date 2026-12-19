@@ -44,6 +44,8 @@ export type User = {
   role: Role;
   character: string;
   trust: number | null;
+  /** 근무자 노쇼 횟수 */
+  noShowCount: number;
   createdAt: string;
 };
 
@@ -54,6 +56,7 @@ export type Profile = {
   role: Role;
   character: string;
   trust: number | null;
+  noShowCount: number;
   resume: Omit<Resume, "userId" | "createdAt" | "updatedAt"> | null;
 };
 

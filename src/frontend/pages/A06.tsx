@@ -115,6 +115,7 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
           <Row label="시급">
             약 {won(hourly)}원 (휴게 제외 {+d.workHours.toFixed(1)}시간)
           </Row>
+          <p className="t-body-xs c-alt">요청자가 노쇼 보증금 {won(d.deposit)}원을 같이 예치해요. 확정 후 요청자가 취소하면 이 보증금을 보상으로 받아요.</p>
         </section>
 
         <StepCard
