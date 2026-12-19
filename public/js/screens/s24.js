@@ -91,6 +91,10 @@ export default function render(root) {
             <button type="button" class="ag-seg-btn ${role === 'worker' ? 'active-green' : ''}" data-set-role="worker">근무자</button>
             <button type="button" class="ag-seg-btn ${role === 'owner' ? 'active' : ''}" data-set-role="owner">사업주</button>
           </div>
+          <button type="button" class="ag-menu-btn" style="padding:10px 2px 0;border-bottom:none;font-size:13.5px;color:#b5c5ba;" data-nav="start">
+            <span>역할 다시 고르기 (시작 화면)</span>
+            <span class="arrow">›</span>
+          </button>
         </div>
 
         <div class="ag-card">
