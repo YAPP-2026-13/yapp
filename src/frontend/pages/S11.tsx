@@ -7,6 +7,7 @@ import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
 import type { SelectPerson as Person, SelectView } from "../mocks/deals.ts";
 import { Pending } from "./_pending.tsx";
 import checkCircle from "../assets/icons/check-circle-green.svg";
@@ -19,7 +20,7 @@ const won = (n: number) => n.toLocaleString("ko-KR");
 export default function S11() {
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
   const q = useQuery(() => api.selectView(shiftId), [shiftId]);
-  useTopic(`shift:${shiftId}`, (e) => e.event === "approval.updated" && q.reload());
+  useTopic(useMe().me ? `shift:${shiftId}` : null, (e) => e.event === "approval.updated" && q.reload());
   if (!q.data) return <Pending q={q} title="최종 선택" />;
   return <Select v={q.data} />;
 }

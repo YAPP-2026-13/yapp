@@ -5,6 +5,7 @@ import { AppBar, Body, Button, CtaBar, InfoRow, Meta, Screen } from "../ds/index
 import { api } from "../lib/api.ts";
 import { useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
 import { Pending } from "./_pending.tsx";
 import soloIcon from "../assets/icons/solo.svg";
 import paperPlaneIcon from "../assets/icons/paper-plane.svg";
@@ -22,7 +23,7 @@ export default function S09() {
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
   const [copied, setCopied] = useState(false);
   const q = useQuery(() => api.share(shiftId), [shiftId]);
-  useTopic(`approval:${shiftId}`, () => q.reload());
+  useTopic(useMe().me ? `approval:${shiftId}` : null, () => q.reload());
   const v = q.data;
   if (!v) return <Pending q={q} title="사장님 승인 요청" />;
   const LINK = v.link;

@@ -6,6 +6,7 @@ import { AppBar, Badge, Body, Button, ChipGroup, CtaBar, Empty, Icon, Meta, Scre
 import { api } from "../lib/api.ts";
 import { useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
 import type { Applicant } from "../mocks/bids.ts";
 import { CHAR_CROP } from "./_charAvatar.tsx";
 import { Pending } from "./_pending.tsx";
@@ -45,7 +46,7 @@ export default function S07() {
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
   const [sort, setSort] = useState([SORTS[0]!]);
   const q = useQuery(() => api.applicants(shiftId, SORT_KEY[sort[0]!] ?? "latest"), [shiftId, sort[0]]);
-  useTopic(`shift:${shiftId}`, () => q.reload());
+  useTopic(useMe().me ? `shift:${shiftId}` : null, () => q.reload());
   const v = q.data;
   if (!v) return <Pending q={q} title="지원자 목록" />;
 
