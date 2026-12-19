@@ -126,20 +126,30 @@ function bidCard(r, a, w) {
   );
 }
 
+// 데모 지원 금액을 서버 검사(server/flow.js checkExtraAmount)에 맞춘다:
+// 처음 추가 보상 그대로는 언제나 받고, 그 밖에는 0원 이상 · 1,000원 단위 · 상한(maxExtra, 없으면 기본 급여) 이하.
+function demoExtra(r, want) {
+  const first = Number(r.extraPay) || 0;
+  if (!r.negotiable || Number(want) === first) return first;
+  const cap = r.maxExtra != null && r.maxExtra !== '' ? Number(r.maxExtra) : Number(r.basePay) || 0;
+  return Math.max(0, Math.floor(Math.min(Number(want) || 0, cap) / 1000) * 1000);
+}
+
 function addDemoApplicants(r) {
-  const picks = [['w1', 30000, '연말 경험 많아요. 바로 가능합니다.'], ['w5', r.extraPay, '처음 조건 그대로 좋아요!'], ['w6', (Number(r.extraPay) || 0) + 10000, '경력 2년, 마감까지 책임질게요.']];
+  const picks = [['w1', 30000, '연말 경험 많아요. 바로 가능합니다.'], ['w5', r.extraPay, '처음 조건 그대로 좋아요!'], ['w6', (Number(r.extraPay) || 0) + 10000, '경력 2년, 마감까지 책임질게요.']]
+    .map(([workerId, want, message]) => [workerId, demoExtra(r, want), message]);
   if (server.on) {
     // 서버 모드: 데모 근무자 이름표로 실제 지원을 넣는다
     server.run(async (a) => {
       for (const [workerId, extra, message] of picks) {
-        await a.as(workerId).requests.apply(r.id, { workerId, proposedExtra: Math.max(0, r.negotiable ? Number(extra) || 0 : Number(r.extraPay) || 0), message });
+        await a.as(workerId).requests.apply(r.id, { workerId, proposedExtra: extra, message });
       }
     }, (m) => toast(m, 'error')).then((ok) => ok && toast('지원자 3명이 도착했어요', 'success'));
     return;
   }
   store.set((s) => {
     picks.forEach(([workerId, extra, message]) => {
-      s.applications.push({ id: store.uid('a'), requestId: r.id, workerId, proposedExtra: Math.max(0, r.negotiable ? extra : r.extraPay), message, ownerApproved: null, selected: false, agreed: false, createdAt: nowIso() });
+      s.applications.push({ id: store.uid('a'), requestId: r.id, workerId, proposedExtra: extra, message, ownerApproved: null, selected: false, agreed: false, createdAt: nowIso() });
     });
     store.notify(s.me.id, `새로운 대타 지원자가 있어요. (${r.shop})`, s);
   });
