@@ -1,26 +1,60 @@
 // A06 최종 낙찰 확인 · 근무자 — Figma 55:1008
+// 지원 ID → 확정 대기 거래(GET /bids/:id → /deals/:id). 동의 POST /deals/:id/confirm, 거절 /cancel.
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, CtaBar, Dot, InfoRow, Screen } from "../ds/index.ts";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { AppBar, Body, Button, CtaBar, Dot, Empty, InfoRow, Screen } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { won } from "../lib/format.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import type { DealSummary } from "../mocks/deals.ts";
+import { Pending } from "./_pending.tsx";
 import heroCheck from "../assets/icons/a06-hero-check.svg";
 import checkWhite from "../assets/icons/a06-check-white.svg";
 import checkDark from "../assets/icons/a06-check-dark.svg";
 import stepCurrent from "../assets/icons/a06-step-current.svg";
 import "./A06.css";
 
-// 가짜 데이터 (Figma 예시 값)
 type StepState = "done" | "current" | "pending";
-const STEPS: { label: string; meta: string; state: StepState }[] = [
-  { label: "사장님 승인", meta: "12/24 15:10", state: "done" },
-  { label: "대타 선택", meta: "12/24 16:02", state: "done" },
-  { label: "나의 최종 동의", meta: "확정 기한 12/25 08:00까지", state: "current" },
-  { label: "추가 보상 예치", meta: "동의 후 요청자가 진행", state: "pending" },
-  { label: "근무 시간 확인", meta: "겹치는 확정 근무 없음", state: "done" },
-];
 
 export default function A06() {
   const navigate = useNavigate();
+  const { bidId = "b1" } = useParams({ strict: false }) as { bidId?: string };
+  const q = useQuery(() => api.dealForBid(bidId), [bidId]);
+  if (q.data === undefined) return <Pending q={q} title="최종 확인" />;
+  if (q.data === null)
+    return (
+      <Screen>
+        <AppBar title="최종 확인" back />
+        <Body>
+          <Empty title="아직 최종 선택되지 않았어요" description="요청자가 나를 선택하면 알림으로 알려드려요." action={<Button onClick={() => navigate({ to: `/bids/${bidId}/negotiate` })}>협상 내역 보기</Button>} />
+        </Body>
+      </Screen>
+    );
+  return <Final d={q.data} />;
+}
+
+function Final({ d }: { d: DealSummary }) {
+  const navigate = useNavigate();
   const [agree, setAgree] = useState(true);
+  const agreed = !!d.workerAgreedAt;
+  const STEPS: { label: string; meta: string; state: StepState }[] = [
+    { label: "사장님 승인", meta: d.approvedAt, state: "done" },
+    { label: "대타 선택", meta: d.selectedAt, state: "done" },
+    { label: "나의 최종 동의", meta: agreed ? d.workerAgreedAt! : `확정 기한 ${d.confirmBy}까지`, state: agreed ? "done" : "current" },
+    { label: "추가 보상 예치", meta: d.requesterAgreedAt ?? "동의 후 요청자가 진행", state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
+    { label: "근무 시간 확인", meta: "겹치는 확정 근무 없음", state: "done" },
+  ];
+  const hourly = Math.round(d.total / d.workHours / 100) * 100;
+  const act = useAction(async (kind: "agree" | "reject") => {
+    if (isMock()) return navigate({ to: kind === "agree" ? "/result/won" : "/deals" });
+    if (kind === "reject") {
+      await api.cancelDeal(d.dealId);
+      return navigate({ to: "/deals" });
+    }
+    const deal = await api.confirmDeal(d.dealId);
+    navigate({ to: deal.status === "confirmed" ? `/result/won?deal=${deal.id}` : "/deals" });
+  });
 
   return (
     <Screen>
@@ -39,35 +73,41 @@ export default function A06() {
             label="근무지"
             value={
               <span className="ds-meta">
-                <span>카페 소복 성수점</span>
-                <Dot />
-                <span>성수동</span>
+                <span>{d.store}</span>
+                {d.region && (
+                  <>
+                    <Dot />
+                    <span>{d.region}</span>
+                  </>
+                )}
               </span>
             }
           />
-          <InfoRow label="일시" value="12/25 10:00 – 18:00" />
-          <InfoRow label="휴게" value="1시간" />
-          <InfoRow label="업무" value="음료 제조, 포스 계산" />
+          <InfoRow label="일시" value={d.time} />
+          <InfoRow label="휴게" value={d.breakTime} />
+          {d.tasks && <InfoRow label="업무" value={d.tasks} />}
         </section>
 
         <section className="a06-pay">
           <p className="t-heading-s c-white">합의된 보상</p>
           <Row label="기본 급여">
             <span className="ds-meta">
-              <span>75,000원</span>
+              <span>{won(d.base)}원</span>
               <Dot />
               <span>사장님 지급</span>
             </span>
           </Row>
           <Row label="추가 보상">
-            +28,000원
+            +{won(d.extra)}원
             <br />
             예치 후 근무 완료 시 지급
           </Row>
           <Row label="예상 총 보상" highlight>
-            103,000원
+            {won(d.total)}원
           </Row>
-          <Row label="시간당 환산">약 14,700원 (휴게 제외 7시간)</Row>
+          <Row label="시간당 환산">
+            약 {won(hourly)}원 (휴게 제외 {+d.workHours.toFixed(1)}시간)
+          </Row>
         </section>
 
         <section className="a06-card" style={{ gap: 10 }}>
@@ -85,12 +125,12 @@ export default function A06() {
         </label>
       </main>
 
-      <CtaBar hint="동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.">
-        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
+      <CtaBar hint={act.error ?? (agreed ? "동의했어요. 요청자가 예치하면 근무가 확정돼요." : "동의하면 겹치는 시간의 다른 제안은 자동으로 종료돼요.")}>
+        <Button variant="secondary" disabled={act.pending || d.status !== "pending"} onClick={() => act.run("reject")}>
           제안 거절
         </Button>
-        <Button className="a06-cta" disabled={!agree} onClick={() => navigate({ to: "/result/won" })}>
-          조건에 동의하기
+        <Button className="a06-cta" disabled={!agree || agreed || act.pending || d.status !== "pending"} onClick={() => act.run("agree")}>
+          {agreed ? "동의 완료" : "조건에 동의하기"}
         </Button>
       </CtaBar>
     </Screen>

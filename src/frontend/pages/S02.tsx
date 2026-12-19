@@ -2,6 +2,9 @@
 import { useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Button, ChipGroup, Field, Input, MultiChipGroup, Screen, ToggleRow } from "../ds/index.ts";
+import { api, type ShiftQuery } from "../lib/api.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useQuery } from "../lib/query.ts";
 import cancelIcon from "../assets/icons/s02-cancel.svg";
 import thumbIcon from "../assets/icons/s02-range-thumb.svg";
 import "./S02.css";
@@ -35,6 +38,18 @@ export default function S02() {
   const [career, setCareer] = useState(DEFAULTS.career);
   const [sort, setSort] = useState(DEFAULTS.sort);
   const [resetKey, setResetKey] = useState(0);
+
+  // 서버가 거르는 조건: 업종·총 보상 최소·정렬 (나머지는 아직 화면에만)
+  const query: ShiftQuery = {
+    category: categories.join(",") || undefined,
+    minTotal: Number(minTotal.replace(/[^0-9]/g, "")) || undefined,
+    sort: sort[0] === "총 보상 높은 순" ? "total" : sort[0] === "마감 임박순" ? "deadline" : "latest",
+  };
+  const count = useQuery(() => api.shiftCount(query), [JSON.stringify(query)]);
+  const apply = () => {
+    if (isMock()) return close();
+    router.navigate({ to: "/shifts", search: { category: query.category, minTotal: query.minTotal, sort: query.sort } as never });
+  };
 
   const reset = () => {
     setTime(DEFAULTS.time);
@@ -117,7 +132,7 @@ export default function S02() {
             <Button variant="secondary" block={false} className="s02-reset" onClick={reset}>
               초기화
             </Button>
-            <Button onClick={close}>대타 128건 보기</Button>
+            <Button onClick={apply}>대타 {count.data ?? "-"}건 보기</Button>
           </div>
         </section>
       </div>

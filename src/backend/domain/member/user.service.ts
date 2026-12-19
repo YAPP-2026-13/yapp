@@ -1,7 +1,7 @@
 import { iso, type Clock } from "../../common/clock.ts";
 import { conflict, notFound, unauthorized } from "../../common/errors.ts";
 import { newId } from "../../common/ids.ts";
-import type { Profile, SignupInput, UpdateMeInput, User } from "./member.schema.ts";
+import type { Profile, Role, SignupInput, UpdateMeInput, User } from "./member.schema.ts";
 import type { ResumeRepository } from "./resume.repository.ts";
 import type { UserRecord, UserRepository } from "./user.repository.ts";
 
@@ -65,6 +65,12 @@ export class UserService {
 
   update(id: string, patch: UpdateMeInput): User {
     this.users.update(id, patch);
+    return this.get(id);
+  }
+
+  /** 지금 쓰는 역할 바꾸기 (한 계정이 요청자·근무자를 오간다). requireRole은 이 값을 본다. */
+  switchRole(id: string, role: Role): User {
+    this.users.update(id, { role });
     return this.get(id);
   }
 

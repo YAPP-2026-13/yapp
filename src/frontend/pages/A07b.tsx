@@ -1,11 +1,19 @@
 // A07b 경매 종료 · 유찰 — Figma 57:1107
 import { useNavigate } from "@tanstack/react-router";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
+import { RESULT_VIEW } from "../mocks/data.ts";
+import { Pending } from "./_pending.tsx";
 import { Button, Dot, InfoRow } from "../ds/index.ts";
 import heroEmptyGift from "../assets/img/hero-empty-gift.svg";
 import { A07Result, ResultCard } from "./_A07Result.tsx";
 
 export default function A07b() {
   const navigate = useNavigate();
+  // 실제 모드: 가장 최근 유찰된 내 공고 (없으면 목 값으로 안내)
+  const q = useQuery(() => api.result("unsold"), []);
+  if (q.data === undefined) return <Pending q={q} title="경매 결과" back={false} />;
+  const r = q.data ?? RESULT_VIEW;
   return (
     <A07Result
       hero={heroEmptyGift}
@@ -15,7 +23,7 @@ export default function A07b() {
         <>
           <span>경매가 지원자 없이 마감됐어요</span>
           <Dot />
-          <span>12/24 22:00</span>
+          <span>{r.closedAt}</span>
         </>
       }
       actions={
@@ -32,14 +40,14 @@ export default function A07b() {
           label="근무"
           value={
             <>
-              카페 소복 성수점
+              {r.store}
               <br />
-              12/25 10:00 – 18:00
+              {r.time}
             </>
           }
         />
-        <InfoRow label="첫 추가 보상" value="+20,000원" />
-        <InfoRow label="지원자" value="0명" />
+        <InfoRow label="첫 추가 보상" value={r.firstExtra} />
+        <InfoRow label="지원자" value={r.applicants} />
       </ResultCard>
 
       <section className="a07-hint">

@@ -1,7 +1,14 @@
 // S07 지원자 목록 · A04 지원자 리스팅 — Figma 36:379
+// GET /shifts/:id + /shifts/:id/bids?sort. shift:<id> 이벤트(새 지원·철회·역제안·사장님 승인)가 오면 다시 부른다.
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, ChipGroup, CtaBar, Icon, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, ChipGroup, CtaBar, Empty, Icon, Meta, Screen } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import type { Applicant } from "../mocks/bids.ts";
+import { CHAR_CROP } from "./_charAvatar.tsx";
+import { Pending } from "./_pending.tsx";
 import soloGroupIcon from "../assets/icons/solo-group.svg";
 import waitingPersonIcon from "../assets/icons/waiting-person.svg";
 import confirmIcon from "../assets/icons/confirm.svg";
@@ -13,29 +20,17 @@ const SORTS = ["추가 보상 낮은 순", "경력순", "최근 지원 순", "�
 
 /** WF/Avatar Character — 캐릭터 시트 한 장을 잘라 쓴다 (Figma crop 값 그대로) */
 type Crop = { left: number; top: number };
-export const CROPS = {
-  elf: { left: -21.49, top: -110.15 },
-  snowman: { left: -111.85, top: -7.54 },
-  rudolph: { left: -203.65, top: -10.78 },
-  penguin: { left: -206.89, top: -110.12 },
-} satisfies Record<string, Crop>;
-
-type Applicant = {
-  id: string;
-  name: string;
-  meta: string[];
-  approved: boolean;
-  offer: string;
-  notes: string[];
-  avatar: keyof typeof CROPS;
+export const CROPS = Object.fromEntries(Object.entries(CHAR_CROP).map(([k, [left, top]]) => [k, { left, top }])) as Record<keyof typeof CHAR_CROP, Crop> & {
+  rudolph: Crop;
 };
+CROPS.rudolph = CROPS.reindeer;
 
-const APPLICANTS: Applicant[] = [
-  { id: "a2", name: "정우진", meta: ["판매 6개월", "신뢰도 4.6"], approved: false, offer: "+22,000원", notes: ["12/19 13:40 지원"], avatar: "elf" },
-  { id: "a3", name: "박도윤", meta: ["음식점 1년", "신뢰도 4.9"], approved: true, offer: "+25,000원", notes: ["12/19 14:10 지원", "사장님 승인 완료"], avatar: "snowman" },
-  { id: "a1", name: "김하린", meta: ["카페 2년", "바리스타", "신뢰도 4.8"], approved: false, offer: "+28,000원", notes: ["보상 협상 중", "제안 4회", "내 응답 대기"], avatar: "rudolph" },
-  { id: "a4", name: "최서연", meta: ["카페 3개월", "신규"], approved: false, offer: "+35,000원", notes: ["12/19 16:05 지원"], avatar: "penguin" },
-];
+const SORT_KEY: Record<string, "amount" | "latest" | "approved"> = {
+  "추가 보상 낮은 순": "amount",
+  경력순: "latest",
+  "최근 지원 순": "latest",
+  "승인 완료 순": "approved",
+};
 
 export function CharacterAvatar({ crop, size }: { crop: Crop; size: number }) {
   return (
@@ -49,6 +44,10 @@ export default function S07() {
   const navigate = useNavigate();
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
   const [sort, setSort] = useState([SORTS[0]!]);
+  const q = useQuery(() => api.applicants(shiftId, SORT_KEY[sort[0]!] ?? "latest"), [shiftId, sort[0]]);
+  useTopic(`shift:${shiftId}`, () => q.reload());
+  const v = q.data;
+  if (!v) return <Pending q={q} title="지원자 목록" />;
 
   return (
     <Screen>
@@ -56,23 +55,23 @@ export default function S07() {
       <Body>
         <section className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6 }}>
-            <Badge tone="green">경매 진행 중</Badge>
-            <Badge>마감까지 3시간</Badge>
+            <Badge tone="green">{v.statusBadge}</Badge>
+            <Badge>{v.deadline}</Badge>
           </div>
-          <Meta items={["카페 소복 성수점", "12/25 10:00 – 18:00"]} className="t-heading-m c-strong" />
+          <Meta items={v.title} className="t-heading-m c-strong" />
           <div className="ds-stack" style={{ gap: 2 }}>
-            <Meta items={["기본 급여 75,000", "최초 추가 보상 +20,000", "협상 가능"]} className="t-body-xs c-alt" />
-            <p className="t-body-xs c-alt">마감 12/24 22:00</p>
+            <Meta items={v.terms} className="t-body-xs c-alt" />
+            <p className="t-body-xs c-alt">{v.deadlineAt}</p>
           </div>
         </section>
 
         <section className="ds-card s07-stats">
           <div className="s07-funnel">
-            <Stat icon={soloGroupIcon} value="4명" label="지원자" />
+            <Stat icon={soloGroupIcon} value={`${v.counts.total}명`} label="지원자" />
             <Icon name="chevron-right" size={18} />
-            <Stat icon={waitingPersonIcon} value="3명" label="승인 대기" />
+            <Stat icon={waitingPersonIcon} value={`${v.counts.pending}명`} label="승인 대기" />
             <Icon name="chevron-right" size={18} />
-            <Stat icon={confirmIcon} value="1명" label="사장님 승인" done />
+            <Stat icon={confirmIcon} value={`${v.counts.approved}명`} label="사장님 승인" done />
           </div>
           <div className="s07-caption">
             <img src={infoIcon} width={18} height={18} alt="" />
@@ -85,7 +84,8 @@ export default function S07() {
         </div>
 
         <div className="ds-stack" style={{ gap: 12 }}>
-          {APPLICANTS.map((a) => (
+          {v.applicants.length === 0 && <Empty title="아직 지원자가 없어요" description="새 지원이 오면 바로 여기에 보여요." />}
+          {v.applicants.map((a) => (
             <ApplicantCard key={a.id} a={a} shiftId={shiftId} />
           ))}
         </div>

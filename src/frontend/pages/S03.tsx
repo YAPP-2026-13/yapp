@@ -1,40 +1,33 @@
 // S03 대타 상세 · A02 경매 상세 — Figma 34:292
-import { useNavigate } from "@tanstack/react-router";
+// GET /shifts/:id. shift:<id> 이벤트(지원·마감)가 오면 다시 부른다. "이 조건으로 지원" = POST /shifts/:id/bids {}
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, Screen, SectionTitle } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import { useMe } from "../lib/session.ts";
+import { Pending } from "./_pending.tsx";
 import mapArt from "../assets/img/s03-location-map.svg";
 import pinTail from "../assets/icons/s03-pin-tail.svg";
 import locationWhite from "../assets/icons/s03-location-white.svg";
 import soloGroup from "../assets/icons/s03-solo-group.svg";
 import "./S03.css";
 
-// 가짜 데이터 (Figma 예시 값)
-const SHIFT = {
-  store: "카페 소복 성수점",
-  category: "카페",
-  deadline: "마감까지 3시간",
-  address: "서울 성동구 성수이로 00",
-  distance: "1.2km",
-  base: "75,000원",
-  extra: "+20,000원",
-  total: "95,000원 (예상)",
-  applicants: "4명",
-  remaining: "3시간 12분",
-  auctionEnd: "12/24 22:00",
-  confirmBy: "12/25 08:00",
-  work: [
-    ["근무일", "12월 25일 (금)"],
-    ["시간", "10:00 – 18:00"],
-    ["휴게", "1시간"],
-    ["업무", "음료 제조, 포스 계산"],
-    ["필요한 경력", "카페 6개월 이상"],
-    ["복장과 준비물", "검정 상의, 보건증"],
-    ["유의사항", "오픈 30분 전 도착"],
-  ] as const,
-};
-
 export default function S03() {
   const navigate = useNavigate();
-  const apply = () => navigate({ to: "/shifts/$shiftId/apply", params: { shiftId: "r1" } });
+  const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
+  const { me } = useMe();
+  const q = useQuery(() => api.shiftDetail(shiftId), [shiftId]);
+  useTopic(me ? `shift:${shiftId}` : null, () => q.reload());
+  const applyAsIs = useAction(async () => {
+    if (isMock()) return navigate({ to: "/deals" });
+    const bid = await api.apply(shiftId, {});
+    navigate({ to: `/bids/${bid.id}/negotiate` });
+  });
+  const SHIFT = q.data;
+  if (!SHIFT) return <Pending q={q} title="대타 상세" />;
+  const apply = () => navigate({ to: "/shifts/$shiftId/apply", params: { shiftId } });
 
   return (
     <Screen>
@@ -60,7 +53,7 @@ export default function S03() {
         <header className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6, flexWrap: "wrap" }}>
             <Badge tone="gold">{SHIFT.category}</Badge>
-            <Badge tone="green">협상 가능</Badge>
+            {SHIFT.negotiable && <Badge tone="green">협상 가능</Badge>}
             <Badge tone="red">{SHIFT.deadline}</Badge>
             <span className="s03-badge-muted t-label-xs-md">비공개 입찰</span>
           </div>
@@ -114,12 +107,26 @@ export default function S03() {
         </section>
       </main>
 
-      <CtaBar hint={`경매 마감까지 ${SHIFT.remaining} 남았어요`}>
-        <Button variant="secondary" onClick={() => navigate({ to: "/deals" })}>
-          이 조건으로 지원
-        </Button>
-        <Button onClick={apply}>보상 제안하기</Button>
-      </CtaBar>
+      {SHIFT.isMine ? (
+        <CtaBar hint="내가 올린 대타예요">
+          <Button onClick={() => navigate({ to: `/shifts/${shiftId}/applicants` })}>지원자 보기</Button>
+        </CtaBar>
+      ) : SHIFT.myBidId ? (
+        <CtaBar hint="이미 지원한 대타예요">
+          <Button onClick={() => navigate({ to: `/bids/${SHIFT.myBidId}/negotiate` })}>내 지원 보기</Button>
+        </CtaBar>
+      ) : (
+        <CtaBar hint={applyAsIs.error ?? (SHIFT.biddingOpen ? `경매 마감까지 ${SHIFT.remaining} 남았어요` : "경매가 마감됐어요")}>
+          <Button variant="secondary" disabled={!SHIFT.biddingOpen || applyAsIs.pending} onClick={() => applyAsIs.run()}>
+            이 조건으로 지원
+          </Button>
+          {SHIFT.negotiable && (
+            <Button disabled={!SHIFT.biddingOpen} onClick={apply}>
+              보상 제안하기
+            </Button>
+          )}
+        </CtaBar>
+      )}
     </Screen>
   );
 }

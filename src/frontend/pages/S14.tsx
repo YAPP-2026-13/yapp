@@ -1,47 +1,42 @@
 // S14 근무자 상세 — Figma 38:804
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Badge, Body, Button, CtaBar, Dot, HourTimeline, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
+import { Pending } from "./_pending.tsx";
 import "./S14.css";
-
-const WORKER = {
-  name: "정우진",
-  stats: ["신뢰도 4.7", "완료 거래 8건", "취소 0건"],
-  range: [10, 20] as [number, number],
-  conditions: [
-    { label: "활동 지역", values: ["성수동", "건대입구", "3km"] },
-    { label: "근무 분야", values: ["카페, 판매"] },
-    { label: "경력", values: ["카페 1년", "보건증"] },
-    { label: "희망 보상", values: ["시급 13,000원 이상"] },
-    { label: "근무 방식", values: ["일반 근무", "대기 모두 가능"] },
-    { label: "긴급 대응", values: ["호출 후 30분 내 도착"] },
-  ],
-};
 
 export default function S14() {
   const navigate = useNavigate();
   const { workerId = "w1" } = useParams({ strict: false }) as { workerId?: string };
+  const q = useQuery(() => api.worker(workerId), [workerId]);
+  const WORKER = q.data;
+  if (!WORKER) return <Pending q={q} title="근무자 상세" />;
 
   return (
     <Screen>
       <AppBar title="근무자 상세" back />
       <Body gap={24}>
         <div className="ds-row" style={{ gap: 14 }}>
-          <CharAvatar character="elf" size={64} />
+          <CharAvatar character={WORKER.character} size={64} />
           <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <p className="t-heading-l c-strong">{WORKER.name}</p>
             <Meta items={WORKER.stats} className="t-body-xs c-alt" />
             <div className="ds-row" style={{ gap: 6 }}>
-              <Badge tone="red">30분 내 도착 가능</Badge>
-              <Badge>대기 가능</Badge>
+              {WORKER.badges.map((b) => (
+                <Badge key={b.label} tone={b.tone}>
+                  {b.label}
+                </Badge>
+              ))}
             </div>
           </div>
         </div>
 
         <section className="ds-stack" style={{ gap: 8 }}>
-          <SectionTitle title="12/25 근무 가능 시간" />
+          <SectionTitle title={`${WORKER.dateLabel} 근무 가능 시간`} />
           <HourTimeline readOnly range={WORKER.range} />
-          <Meta items={["10:00 – 20:00", "최소 4시간"]} className="t-body-s c-strong" />
+          <Meta items={WORKER.rangeMeta} className="t-body-s c-strong" />
         </section>
 
         <section className="ds-stack s14-conditions" style={{ gap: 10 }}>

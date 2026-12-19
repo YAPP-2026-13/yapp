@@ -224,4 +224,20 @@ describe("대타 거래 흐름", () => {
     expect(typeof res.body.error.message).toBe("string");
     expect((await anon.get("/nope")).body.error.code).toBe("NOT_FOUND");
   });
+
+  test("마이에서 역할을 바꾸면 그 역할의 API를 쓸 수 있다", async () => {
+    const { app } = setup();
+    const me = client(app);
+    await me.post("/auth/signup", signupBody("switcher", "requester", "전환이"));
+    expect((await me.get("/resumes/me")).status).toBe(403);
+    const sw = await me.patch("/auth/me/role", { role: "worker" });
+    expect(sw.status).toBe(200);
+    expect(sw.body.user.role).toBe("worker");
+    expect((await me.get("/auth/me")).body.user.role).toBe("worker");
+    // 이력서 없이도 근무자로 바꿀 수 있다 (화면은 등록 안내를 보여 준다)
+    expect((await me.get("/resumes/me")).status).toBe(404);
+    expect((await me.post("/shifts", {})).status).toBe(403);
+    expect((await me.patch("/auth/me/role", { role: "requester" })).body.user.role).toBe("requester");
+    expect((await me.patch("/auth/me/role", { role: "owner" })).status).toBe(400);
+  });
 });

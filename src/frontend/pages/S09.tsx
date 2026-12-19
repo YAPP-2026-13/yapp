@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Body, Button, CtaBar, InfoRow, Meta, Screen } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import { Pending } from "./_pending.tsx";
 import soloIcon from "../assets/icons/solo.svg";
 import paperPlaneIcon from "../assets/icons/paper-plane.svg";
 import confirmIcon from "../assets/icons/confirm.svg";
@@ -11,16 +15,21 @@ import kakaoIcon from "../assets/icons/chat-bubble-filled.svg";
 import smsIcon from "../assets/icons/chat-filled.svg";
 import "./S09.css";
 
-const LINK = "solo.exchange/a/8F3K2";
+// 현재 승인 링크(GET), 없으면 새로 만든다(POST). approval:<id> 로 승인 대기 수를 갱신한다.
 
 export default function S09() {
   const navigate = useNavigate();
   const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
   const [copied, setCopied] = useState(false);
+  const q = useQuery(() => api.share(shiftId), [shiftId]);
+  useTopic(`approval:${shiftId}`, () => q.reload());
+  const v = q.data;
+  if (!v) return <Pending q={q} title="사장님 승인 요청" />;
+  const LINK = v.link;
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(`https://${LINK}`);
+      await navigator.clipboard.writeText(v.url);
     } catch {
       // 클립보드 권한이 없어도 화면 상태만 바꾼다
     }
@@ -55,20 +64,20 @@ export default function S09() {
 
         <div className="s09-share">
           <ShareButton tone="kakao" icon={kakaoIcon} label="카카오톡" onClick={copy} />
-          <ShareButton tone="sms" icon={smsIcon} label="문자" href={`sms:?&body=${encodeURIComponent(`대타 승인 요청 https://${LINK}`)}`} />
+          <ShareButton tone="sms" icon={smsIcon} label="문자" href={`sms:?&body=${encodeURIComponent(`대타 승인 요청 ${v.url}`)}`} />
           <ShareButton tone="link" icon={linkButtonIcon} label={copied ? "복사됨" : "링크 복사"} onClick={copy} />
         </div>
 
         <section className="s09-info">
           <p className="t-heading-s c-strong">사장님이 확인할 정보</p>
           <InfoRow label="근무 정보" value="일시, 업무, 기본 급여" />
-          <InfoRow label="지원자" value={<Meta items={["4명", "이름 일부, 경력, 적합도"]} className="t-body-s c-strong" />} />
+          <InfoRow label="지원자" value={<Meta items={[`${v.applicantCount}명`, "이름 일부, 경력, 적합도"]} className="t-body-s c-strong" />} />
           <InfoRow label="비공개" value="연락처, 추가 보상 금액" />
         </section>
 
         <div className="s09-status">
-          <span className="ds-badge t-label-xs-md s09-badge">승인 대기 3명</span>
-          <p className="t-body-xs c-alt">링크는 모집 마감(12/24 22:00)까지 유효해요</p>
+          <span className="ds-badge t-label-xs-md s09-badge">승인 대기 {v.pendingCount}명</span>
+          <p className="t-body-xs c-alt">링크는 모집 마감({v.validUntil})까지 유효해요</p>
         </div>
       </Body>
       <CtaBar hint="새 지원자가 생기면 같은 링크에 자동으로 추가돼요">

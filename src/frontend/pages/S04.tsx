@@ -1,15 +1,98 @@
 // S04 대타 등록 · A01 경매 조건 설정 — Figma 35:254
+// POST /shifts → 지원자 목록(S07)으로. 목 모드면 서버 없이 r1 지원자 목록으로.
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, Screen, ToggleRow } from "../ds/index.ts";
+import { api, type CreateShiftInput } from "../lib/api.ts";
+import { digits, fromLocalInput, parseBreak, parseTime, toLocalInput, won } from "../lib/format.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction } from "../lib/query.ts";
 import moneyCandle from "../assets/icons/money-candle.svg";
 import "./S04.css";
 
 const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"];
 
+/** 기본 마감·확정 기한: 12/24 22:00 · 12/25 08:00 (이미 지났으면 지금부터 3시간·13시간 뒤) */
+function defaultTimes() {
+  const now = Date.now();
+  let deadline = new Date("2026-12-24T22:00:00");
+  let confirmBy = new Date("2026-12-25T08:00:00");
+  if (deadline.getTime() < now + 3_600_000) {
+    deadline = new Date(now + 3 * 3_600_000);
+    confirmBy = new Date(now + 13 * 3_600_000);
+  }
+  return { deadline: toLocalInput(deadline), confirmBy: toLocalInput(confirmBy) };
+}
+
+/** "서울 성동구 성수이로 00" → "성수동"처럼 동네 한 단어 (없으면 구) */
+const regionOf = (address: string) => {
+  const parts = address.trim().split(/\s+/);
+  return parts.find((p) => /동$/.test(p)) ?? parts.find((p) => /(구|군|시)$/.test(p) && !/^서울/.test(p)) ?? parts[0] ?? "";
+};
+
+const money = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const n = digits(e.target.value);
+  set(n ? won(n) : "");
+};
+
 export default function S04() {
   const navigate = useNavigate();
   const [category, setCategory] = useState(["카페"]);
+  // 목 모드는 Figma처럼 빈 칸(플레이스홀더)으로 보여 준다
+  const M = isMock();
+  const times = useState(() => (M ? { deadline: "", confirmBy: "" } : defaultTimes()))[0];
+  const [f, setF] = useState({
+    storeName: "",
+    address: "",
+    date: M ? "" : "2026-12-25",
+    start: "",
+    end: "",
+    breakTime: "",
+    tasks: "",
+    requiredExperience: "",
+    basePay: "",
+    extraPay: "",
+    maxExtra: "",
+    auctionDeadline: times.deadline,
+    confirmBy: times.confirmBy,
+    notes: "",
+  });
+  const [negotiable, setNegotiable] = useState(true);
+  const [earlyConfirm, setEarlyConfirm] = useState(false);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  const setVal = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+
+  const submit = useAction(async () => {
+    if (isMock()) return navigate({ to: "/shifts/r1/applicants" });
+    const startTime = parseTime(f.start);
+    const endTime = parseTime(f.end);
+    if (!f.storeName.trim()) throw new Error("사업장명을 입력해 주세요.");
+    if (!f.address.trim()) throw new Error("위치를 입력해 주세요.");
+    if (!startTime || !endTime) throw new Error("시작·종료 시간을 10:00처럼 입력해 주세요.");
+    if (!f.basePay || !f.extraPay) throw new Error("기본 급여와 추가 보상을 입력해 주세요.");
+    const input: CreateShiftInput = {
+      storeName: f.storeName.trim(),
+      address: f.address.trim(),
+      region: regionOf(f.address),
+      category: category[0] as CreateShiftInput["category"],
+      date: f.date,
+      startTime,
+      endTime,
+      breakMinutes: parseBreak(f.breakTime),
+      tasks: f.tasks.trim() || null,
+      requiredExperience: f.requiredExperience.trim() || null,
+      basePay: digits(f.basePay),
+      extraPay: digits(f.extraPay),
+      maxExtra: f.maxExtra ? digits(f.maxExtra) : null,
+      negotiable,
+      auctionDeadline: fromLocalInput(f.auctionDeadline),
+      confirmBy: fromLocalInput(f.confirmBy),
+      earlyConfirm,
+      notes: f.notes.trim() || null,
+    };
+    const shift = await api.createShift(input);
+    navigate({ to: `/shifts/${shift.id}/applicants` });
+  });
 
   return (
     <Screen>
@@ -23,47 +106,49 @@ export default function S04() {
           <img src={moneyCandle} width={32} height={56} alt="" className="s04-candle" />
         </div>
 
-        <Input label="사업장명" placeholder="예) 카페 소복 성수점" />
-        <Input label="위치" placeholder="주소 검색" suffix="검색" onSuffixClick={() => {}} />
+        <Input label="사업장명" placeholder="예) 카페 소복 성수점" value={f.storeName} onChange={set("storeName")} />
+        <Input label="위치" placeholder="주소 검색" suffix="검색" onSuffixClick={() => {}} value={f.address} onChange={set("address")} />
 
         <Field label="업종">
           <ChipGroup options={CATEGORIES} value={category} onChange={setCategory} />
         </Field>
 
-        <Input label="근무 일자" placeholder="12월 25일 (금), 자동 지정" />
+        <Input label="근무 일자" placeholder="12월 25일 (금), 자동 지정" type={M ? undefined : "date"} value={f.date} onChange={set("date")} />
         <div className="s04-row">
-          <Input label="시작" placeholder="10:00" />
-          <Input label="종료" placeholder="18:00" />
+          <Input label="시작" placeholder="10:00" value={f.start} onChange={set("start")} />
+          <Input label="종료" placeholder="18:00" value={f.end} onChange={set("end")} />
         </div>
-        <Input label="휴게시간" placeholder="1시간" />
-        <Input label="업무 내용" placeholder="예) 음료 제조, 포스 계산, 마감 청소" />
-        <Input label="필요한 경력" placeholder="예) 카페 6개월 이상" />
+        <Input label="휴게시간" placeholder="1시간" value={f.breakTime} onChange={set("breakTime")} />
+        <Input label="업무 내용" placeholder="예) 음료 제조, 포스 계산, 마감 청소" value={f.tasks} onChange={set("tasks")} />
+        <Input label="필요한 경력" placeholder="예) 카페 6개월 이상" value={f.requiredExperience} onChange={set("requiredExperience")} />
 
         <section className="s04-auction">
           <div className="ds-stack" style={{ gap: 4 }}>
             <h2 className="t-heading-m c-strong">추가 보상을 얼마로 정할까요?</h2>
             <p className="t-body-xs c-alt">기본 급여는 사장님이, 추가 보상은 내가 부담해요. 지원자는 추가 보상만 다시 제안할 수 있어요.</p>
           </div>
-          <Input label="기본 급여 (사장님 지급)" placeholder="75,000" suffix="원" inputMode="numeric" />
+          <Input label="기본 급여 (사장님 지급)" placeholder="75,000" suffix="원" inputMode="numeric" value={f.basePay} onChange={money(setVal("basePay"))} />
           <p className="t-body-xs c-alt">사장님과 협의되지 않은 급여는 확정 정보로 표시되지 않아요.</p>
-          <Input label="추가 보상 (내가 지급, 필수)" placeholder="20,000" suffix="원" inputMode="numeric" />
-          <Input label="최대 추가 보상 (선택)" placeholder="35,000" suffix="원" inputMode="numeric" />
+          <Input label="추가 보상 (내가 지급, 필수)" placeholder="20,000" suffix="원" inputMode="numeric" value={f.extraPay} onChange={money(setVal("extraPay"))} />
+          <Input label="최대 추가 보상 (선택)" placeholder="35,000" suffix="원" inputMode="numeric" value={f.maxExtra} onChange={money(setVal("maxExtra"))} />
           <div className="s04-hint">
             <Icon name="lock" size={18} />
             <p className="t-body-xs c-alt">지원자에게는 공개되지 않아요.</p>
           </div>
-          <ToggleRow label="보상 협상 가능" description="지원자가 금액을 다시 제안할 수 있어요" defaultOn />
-          <Input label="경매 마감 시간" placeholder="12월 24일 (목) 22:00" />
+          <ToggleRow label="보상 협상 가능" description="지원자가 금액을 다시 제안할 수 있어요" on={negotiable} onChange={setNegotiable} />
+          <Input label="경매 마감 시간" placeholder="12월 24일 (목) 22:00" type={M ? undefined : "datetime-local"} value={f.auctionDeadline} onChange={set("auctionDeadline")} />
           <p className="t-body-xs c-alt">마감 후엔 새 지원과 보상 변경이 멈춰요. 받은 제안 중에선 계속 고를 수 있어요.</p>
-          <Input label="근무 확정 기한" placeholder="12월 25일 (금) 08:00" />
+          <Input label="근무 확정 기한" placeholder="12월 25일 (금) 08:00" type={M ? undefined : "datetime-local"} value={f.confirmBy} onChange={set("confirmBy")} />
           <p className="t-body-xs c-alt">이때까지 사장님 승인과 최종 확정이 끝나지 않으면 거래가 만료돼요.</p>
-          <ToggleRow label="마감 전 확정 가능 (선택)" description="사장님 승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" />
+          <ToggleRow label="마감 전 확정 가능 (선택)" description="사장님 승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
         </section>
 
-        <Input label="기타 (선택)" placeholder="복장, 준비물, 유의사항" />
+        <Input label="기타 (선택)" placeholder="복장, 준비물, 유의사항" value={f.notes} onChange={set("notes")} />
       </Body>
-      <CtaBar>
-        <Button onClick={() => navigate({ to: "/shifts/r1/applicants" })}>대타 경매 등록하기</Button>
+      <CtaBar hint={submit.error ?? undefined}>
+        <Button disabled={submit.pending} onClick={() => submit.run()}>
+          {submit.pending ? "등록 중…" : "대타 경매 등록하기"}
+        </Button>
       </CtaBar>
     </Screen>
   );

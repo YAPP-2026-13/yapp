@@ -3,6 +3,7 @@
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Icon, type IconName } from "./icons.tsx";
+import { homeOf, useMe } from "../lib/session.ts";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -54,10 +55,12 @@ const TABS: { key: Tab; label: string; icon: IconName; to: string }[] = [
   { key: "my", label: "마이", icon: "account-circle", to: "/my" },
 ];
 export function BottomNav({ active }: { active: Tab }) {
+  // 홈 탭은 지금 역할의 홈으로 (근무자 → 대타 찾기, 요청자 → 근무 가능 인력)
+  const home = homeOf(useMe().me?.role);
   return (
     <nav className="ds-bottomnav">
       {TABS.map((t) => (
-        <Link key={t.key} to={t.to} className={cx(t.key === active && "on")}>
+        <Link key={t.key} to={t.key === "home" ? home : t.to} className={cx(t.key === active && "on")}>
           <Icon name={t.icon} tint />
           <span className="t-label-xs-md">{t.label}</span>
         </Link>
@@ -306,7 +309,7 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
       <p className="t-heading-s c-strong">{shift.store}</p>
       <div className="ds-stack" style={{ gap: 4 }}>
         <Meta icon="calendar-clock-filled" items={[shift.time, shift.breakTime]} />
-        <Meta icon="location-filled" items={[shift.location, shift.distance]} />
+        <Meta icon="location-filled" items={[shift.location, shift.distance].filter(Boolean)} />
       </div>
       <PayBox base={shift.base} extra={shift.extra} total={shift.total} />
       <div className="ds-row">
@@ -340,8 +343,26 @@ export function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 }
 
 /** WF/Toggle Row — 라벨 + 설명 + 스위치 */
-export function ToggleRow({ label, description, defaultOn = false }: { label: string; description?: string; defaultOn?: boolean }) {
-  const [on, setOn] = useState(defaultOn);
+export function ToggleRow({
+  label,
+  description,
+  defaultOn = false,
+  on: onProp,
+  onChange,
+}: {
+  label: string;
+  description?: string;
+  defaultOn?: boolean;
+  /** 제어 모드: on + onChange */
+  on?: boolean;
+  onChange?: (on: boolean) => void;
+}) {
+  const [onState, setOnState] = useState(defaultOn);
+  const on = onProp ?? onState;
+  const setOn = (v: boolean) => {
+    setOnState(v);
+    onChange?.(v);
+  };
   return (
     <div className="ds-toggle-row">
       <div className="txt">
@@ -434,5 +455,41 @@ export function HourTimeline({
         <span>{to}시</span>
       </div>
     </div>
+  );
+}
+
+/* ── 불러오는 중 · 비어 있음 · 오류 ─────────────────── */
+
+/** 불러오는 중 (가운데 작은 글자) */
+export function Loading({ label = "불러오는 중…" }: { label?: string }) {
+  return (
+    <p className="t-body-s c-assist" role="status" style={{ textAlign: "center", padding: "32px 0" }}>
+      {label}
+    </p>
+  );
+}
+
+/** 비어 있음 */
+export function Empty({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+  return (
+    <Card tone="alt" gap={8} className="ds-empty">
+      <p className="t-heading-s c-strong">{title}</p>
+      {description && <p className="t-body-xs c-alt">{description}</p>}
+      {action}
+    </Card>
+  );
+}
+
+/** 오류 + 다시 시도 */
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <Card tone="red" gap={8}>
+      <p className="t-body-s c-strong">{message}</p>
+      {onRetry && (
+        <Button variant="secondary" block={false} onClick={onRetry}>
+          다시 시도
+        </Button>
+      )}
+    </Card>
   );
 }

@@ -4,7 +4,7 @@ import { deleteCookie, setCookie } from "hono/cookie";
 import { requireAuth, SESSION_COOKIE } from "../../common/auth.ts";
 import { currentUser, type AppEnv } from "../../common/context.ts";
 import { onInvalid } from "../../common/validation.ts";
-import { loginSchema, signupSchema, updateMeSchema } from "../../domain/member/index.ts";
+import { loginSchema, signupSchema, switchRoleSchema, updateMeSchema } from "../../domain/member/index.ts";
 import type { AuthAppService } from "./auth.app-service.ts";
 
 const isHttps = (c: Context) => c.req.url.startsWith("https:") || c.req.header("x-forwarded-proto") === "https";
@@ -40,4 +40,7 @@ export const createAuthController = (auth: AuthAppService) =>
     .get("/me", requireAuth, (c) => c.json({ user: auth.me(currentUser(c)) }, 200))
     .patch("/me", requireAuth, zValidator("json", updateMeSchema, onInvalid), (c) =>
       c.json({ user: auth.updateMe(currentUser(c), c.req.valid("json")) }, 200),
+    )
+    .patch("/me/role", requireAuth, zValidator("json", switchRoleSchema, onInvalid), (c) =>
+      c.json({ user: auth.switchRole(currentUser(c), c.req.valid("json")) }, 200),
     );

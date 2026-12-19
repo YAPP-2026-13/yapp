@@ -1,7 +1,16 @@
 // S12 거래 확정 · 낙찰 조건 — Figma 37:619
+// 이 공고의 확정 대기 거래(GET /deals). 동의 POST /deals/:id/confirm — 양쪽 다 동의하면 낙찰(A07-a).
+// shift:<id> 의 deal.* 가 오면 다시 부른다 (근무자가 A06에서 동의하면 바로 반영).
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, ChipGroup, CtaBar, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { AppBar, Body, Button, ChipGroup, CtaBar, Empty, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { won } from "../lib/format.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import type { DealSummary } from "../mocks/deals.ts";
+import { Pending } from "./_pending.tsx";
 import moneySafeHero from "../assets/icons/money-safe-hero.svg";
 import checkDark from "../assets/icons/check-dark.svg";
 import { CheckStep, StripeBar } from "./_A07Result.tsx";
@@ -20,7 +29,37 @@ const AGREEMENTS = [
 
 export default function S12() {
   const navigate = useNavigate();
+  const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
+  const q = useQuery(() => api.dealForShift(shiftId), [shiftId]);
+  useTopic(`shift:${shiftId}`, (e) => e.event.startsWith("deal.") && q.reload());
+  if (q.data === undefined) return <Pending q={q} title="거래 확정" />;
+  if (q.data === null)
+    return (
+      <Screen>
+        <AppBar title="거래 확정" back />
+        <Body>
+          <Empty
+            title="확정 대기 중인 거래가 없어요"
+            description="최종 선택을 하면 여기서 확정할 수 있어요."
+            action={<Button onClick={() => navigate({ to: `/shifts/${shiftId}/select` })}>최종 선택하러 가기</Button>}
+          />
+        </Body>
+      </Screen>
+    );
+  return <Confirm d={q.data} reload={q.reload} />;
+}
+
+function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
+  const navigate = useNavigate();
   const [method, setMethod] = useState(["카드"]);
+  const workerOk = !!d.workerAgreedAt;
+  const iAgreed = !!d.requesterAgreedAt;
+  const confirm = useAction(async () => {
+    if (isMock()) return navigate({ to: "/result/won" });
+    const deal = await api.confirmDeal(d.dealId);
+    if (deal.status === "confirmed") navigate({ to: `/result/won?deal=${deal.id}` });
+    else reload();
+  });
   const [agreed, setAgreed] = useState<Record<string, boolean>>({ terms: true, policy: true, alarm: false });
   const canSubmit = AGREEMENTS.every((a) => !a.required || agreed[a.id]);
 
@@ -44,28 +83,28 @@ export default function S12() {
 
         <section className="ds-card" style={{ gap: 10 }}>
           <p className="t-heading-s c-strong">근무 확정 조건</p>
-          <CheckStep label="사장님 승인" meta={["12/24 15:10", "사장님의 OK를 받았어요"]} />
-          <CheckStep label="대타 선택" meta={["12/24 16:02", "김하린"]} />
-          <CheckStep label="지원자 동의" meta={["12/24 16:20"]} />
-          <CheckStep label="추가 보상 예치" meta={["지금", "28,000원"]} state="current" />
+          <CheckStep label="사장님 승인" meta={[d.approvedAt, "사장님의 OK를 받았어요"].filter(Boolean)} />
+          <CheckStep label="대타 선택" meta={[d.selectedAt, d.worker]} />
+          <CheckStep label="지원자 동의" meta={[d.workerAgreedAt ?? "응답 대기"]} state={workerOk ? "done" : "current"} />
+          <CheckStep label="추가 보상 예치" meta={iAgreed ? [d.requesterAgreedAt!, `${won(d.extra)}원`] : ["지금", `${won(d.extra)}원`]} state={iAgreed ? "done" : workerOk ? "current" : "pending"} />
           <CheckStep label="근무 시간 확인" meta={["겹치는 확정 근무 없음"]} />
           <p className="t-body-xs c-alt">모든 조건이 충족되면 근무가 확정돼요.</p>
         </section>
 
         <section className="ds-card" style={{ gap: 8 }}>
           <p className="t-heading-s c-strong">근무 계약 요약</p>
-          <InfoRow label="근무지" value="카페 소복 성수점" />
-          <InfoRow label="일시" value="12/25 10:00 – 18:00" />
-          <InfoRow label="근무자" value="김하린" />
-          <InfoRow label="요청자" value="이지민" />
-          <InfoRow label="사장님" value={<Meta items={["카페 소복", "승인 완료"]} className="" />} />
+          <InfoRow label="근무지" value={d.store} />
+          <InfoRow label="일시" value={d.time} />
+          <InfoRow label="근무자" value={d.worker} />
+          <InfoRow label="요청자" value={d.requester} />
+          <InfoRow label="사장님" value={<Meta items={[d.store.replace(/\s+\S+점$/, ""), "승인 완료"]} className="" />} />
         </section>
 
         <section className="s12-payment">
           <p className="t-heading-s c-white">보상과 지급 흐름</p>
-          <InfoRow label="기본 급여" value={<Meta items={["75,000원", "사장님 → 근무자"]} className="" />} />
-          <InfoRow label="추가 보상" value={<Meta items={["28,000원", "요청자 → 근무자"]} className="" />} />
-          <InfoRow label="총 보상" value={<span className="lime">103,000원</span>} />
+          <InfoRow label="기본 급여" value={<Meta items={[`${won(d.base)}원`, "사장님 → 근무자"]} className="" />} />
+          <InfoRow label="추가 보상" value={<Meta items={[`${won(d.extra)}원`, "요청자 → 근무자"]} className="" />} />
+          <InfoRow label="총 보상" value={<span className="lime">{won(d.total)}원</span>} />
         </section>
 
         <section className="ds-stack" style={{ gap: 8 }}>
@@ -92,10 +131,25 @@ export default function S12() {
           ))}
         </section>
       </Body>
-      <CtaBar hint="김하린님이 조건에 동의했어요. 예치하면 크리스마스 근무가 확정돼요.">
-        <Button disabled={!canSubmit} onClick={() => navigate({ to: "/result/won" })}>
-          28,000원 예치하고 확정하기
-        </Button>
+      <CtaBar
+        hint={
+          confirm.error ??
+          (d.status === "confirmed"
+            ? "근무가 확정됐어요."
+            : iAgreed
+              ? `예치했어요. ${d.worker}님이 동의하면 근무가 확정돼요.`
+              : workerOk
+                ? `${d.worker}님이 조건에 동의했어요. 예치하면 크리스마스 근무가 확정돼요.`
+                : `${d.worker}님의 동의를 기다리고 있어요. 먼저 예치해 두면 동의하는 순간 확정돼요.`)
+        }
+      >
+        {d.status === "confirmed" ? (
+          <Button onClick={() => navigate({ to: `/result/won?deal=${d.dealId}` })}>확정된 거래 보기</Button>
+        ) : (
+          <Button disabled={!canSubmit || iAgreed || confirm.pending} onClick={() => confirm.run()}>
+            {won(d.extra)}원 예치하고 확정하기
+          </Button>
+        )}
       </CtaBar>
     </Screen>
   );

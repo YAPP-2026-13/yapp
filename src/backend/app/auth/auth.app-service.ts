@@ -1,6 +1,6 @@
 import type { AuthUser } from "../../common/context.ts";
 import type { Tx } from "../../common/transaction.ts";
-import type { LoginInput, SessionService, SignupInput, UpdateMeInput, User, UserService } from "../../domain/member/index.ts";
+import type { LoginInput, SessionService, SignupInput, SwitchRoleInput, UpdateMeInput, User, UserService } from "../../domain/member/index.ts";
 
 type Session = { id: string; expiresAt: string };
 
@@ -44,5 +44,9 @@ export class AuthAppService {
 
   updateMe(user: AuthUser, patch: UpdateMeInput): User {
     return this.users.update(user.id, patch);
+  }
+
+  switchRole(user: AuthUser, input: SwitchRoleInput): User {
+    return this.users.switchRole(user.id, input.role);
   }
 }

@@ -59,12 +59,13 @@ export class UserRepository {
       .run(u);
   }
 
-  update(id: string, patch: { name?: string; phone?: string; character?: string }): void {
+  update(id: string, patch: { name?: string; phone?: string; character?: string; role?: Role }): void {
     this.db
       .query(
-        `UPDATE users SET name = COALESCE($name, name), phone = COALESCE($phone, phone), character = COALESCE($character, character)
+        `UPDATE users SET name = COALESCE($name, name), phone = COALESCE($phone, phone), character = COALESCE($character, character),
+           role = COALESCE($role, role)
          WHERE id = $id`,
       )
-      .run({ id, name: patch.name ?? null, phone: patch.phone ?? null, character: patch.character ?? null });
+      .run({ id, name: patch.name ?? null, phone: patch.phone ?? null, character: patch.character ?? null, role: patch.role ?? null });
   }
 }

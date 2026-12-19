@@ -1,16 +1,14 @@
 // S01-B 홈 · 근무 가능 인력 — Figma 38:587
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppBar, BottomNav, Button, Chip, Icon, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
-import { CharAvatar, type Character } from "./_charAvatar.tsx";
+// GET /workers (로그인 필요: 안 돼 있으면 로그인 화면으로). 요청자 역할의 홈.
+import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { useQuery } from "../lib/query.ts";
+import { useMe } from "../lib/session.ts";
+import { CharAvatar } from "./_charAvatar.tsx";
+import { AlarmLink } from "./_alarm.tsx";
 import "./S01B.css";
-
-const WORKERS: { id: string; name: string; character: Character; meta: string[]; pay: string; note: string }[] = [
-  { id: "w1", name: "정우진", character: "elf", meta: ["10–20시", "성수동 3km", "카페"], pay: "시급 13,000~", note: "30분 내 도착 가능" },
-  { id: "w2", name: "한유나", character: "santa", meta: ["12–18시", "건대 5km", "음식점"], pay: "총 90,000~", note: "대기 가능" },
-  { id: "w3", name: "윤재희", character: "penguin", meta: ["종일", "성수동 1km", "행사"], pay: "시급 12,000~", note: "일반 근무" },
-  { id: "w4", name: "오태민", character: "gingerman", meta: ["17–22시", "화양동 3km", "카페"], pay: "시급 14,000~", note: "15분 내 도착 가능" },
-];
 
 const FILTERS = ["성수동 3km", "12/25 오후", "카페", "긴급 가능"];
 
@@ -18,10 +16,12 @@ export default function S01B() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("근무자 찾기");
   const [filters, setFilters] = useState<string[]>(["성수동 3km"]);
+  const q = useQuery(() => api.workers(), []);
+  const { me } = useMe();
 
   return (
     <Screen bg="home">
-      <AppBar title="SOLO EXCHANGE" brand action={<Link to="/notifications" aria-label="알림" style={{ display: "flex" }}><Icon name="alarm" alt="알림" /></Link>} />
+      <AppBar title="SOLO EXCHANGE" brand action={<AlarmLink />} />
       <main className="ds-body">
         <Segmented
           options={["대타 찾기", "근무자 찾기"]}
@@ -46,9 +46,12 @@ export default function S01B() {
           ))}
         </div>
 
-        <SectionTitle title="크리스마스에 일할 수 있는 24명" action="희망 시급순" />
+        <SectionTitle title={`크리스마스에 일할 수 있는 ${q.data?.total ?? "-"}명`} action="희망 시급순" />
         <div className="ds-stack">
-          {WORKERS.map((w) => (
+          {q.error && <ErrorBox message={q.error.message} onRetry={q.reload} />}
+          {!q.data && !q.error && <Loading />}
+          {q.data?.list.length === 0 && <Empty title="아직 공개된 근무자가 없어요" />}
+          {(q.data?.list ?? []).map((w) => (
             <Link key={w.id} to={`/workers/${w.id}`} className="s01b-worker">
               <CharAvatar character={w.character} size={40} />
               <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -63,7 +66,7 @@ export default function S01B() {
           ))}
         </div>
 
-        <div className="s01b-mine">
+        {me?.role !== "requester" && <div className="s01b-mine">
           <div className="ds-row" style={{ gap: 12 }}>
             <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
               <p className="t-heading-s c-strong">나도 크리스마스에 일할 수 있어요</p>
@@ -74,7 +77,7 @@ export default function S01B() {
           <Button variant="secondary" onClick={() => navigate({ to: "/availability" })}>
             근무 가능 시간 등록
           </Button>
-        </div>
+        </div>}
       </main>
       <BottomNav active="home" />
     </Screen>

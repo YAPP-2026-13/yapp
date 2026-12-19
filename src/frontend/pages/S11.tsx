@@ -1,31 +1,41 @@
 // S11 최종 선택 — Figma 37:544
+// 지원자 중 사장님 승인(approved)만 고를 수 있다. POST /shifts/:id/select {bidId} → 거래 확정(S12)
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, CtaBar, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { AppBar, Body, Button, CtaBar, Empty, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { api } from "../lib/api.ts";
+import { isMock } from "../lib/mockMode.ts";
+import { useAction, useQuery } from "../lib/query.ts";
+import { useTopic } from "../lib/realtime.ts";
+import type { SelectPerson as Person, SelectView } from "../mocks/deals.ts";
+import { Pending } from "./_pending.tsx";
 import checkCircle from "../assets/icons/check-circle-green.svg";
 import radioSelected from "../assets/icons/radio-selected.svg";
 import avatarSheet from "../assets/img/avatar-characters.png";
 import "./S11.css";
 
-const BASE_PAY = 75_000;
-
-// 아바타는 캐릭터 시트 한 장을 잘라 쓴다 (Figma WF/Avatar Character). x·y = 시트 안 위치(%)
-type Person = { id: string; name: string; meta: string[]; extra: number; avatar: [number, number] };
-const APPROVED: Person[] = [
-  { id: "a1", name: "김하린", meta: ["카페 2년", "신뢰도 4.8"], extra: 28_000, avatar: [-203.65, -10.78] },
-  { id: "a2", name: "박도윤", meta: ["음식점 1년", "신뢰도 4.9"], extra: 25_000, avatar: [-111.85, -7.54] },
-];
-const NOT_APPROVED: Person[] = [
-  { id: "a3", name: "최서연", meta: ["카페 3개월"], extra: 35_000, avatar: [-206.89, -110.12] },
-  { id: "a4", name: "정우진", meta: ["판매 6개월"], extra: 22_000, avatar: [-21.49, -110.15] },
-];
-
 const won = (n: number) => n.toLocaleString("ko-KR");
 
 export default function S11() {
+  const { shiftId = "r1" } = useParams({ strict: false }) as { shiftId?: string };
+  const q = useQuery(() => api.selectView(shiftId), [shiftId]);
+  useTopic(`shift:${shiftId}`, (e) => e.event === "approval.updated" && q.reload());
+  if (!q.data) return <Pending q={q} title="최종 선택" />;
+  return <Select v={q.data} />;
+}
+
+function Select({ v }: { v: SelectView }) {
   const navigate = useNavigate();
-  const [selectedId, setSelectedId] = useState(APPROVED[0]!.id);
-  const selected = APPROVED.find((p) => p.id === selectedId)!;
+  const BASE_PAY = v.basePay;
+  const APPROVED = v.approved;
+  const NOT_APPROVED = v.notApproved;
+  const [selectedId, setSelectedId] = useState(APPROVED[0]?.id ?? "");
+  const selected = APPROVED.find((p) => p.id === selectedId);
+  const submit = useAction(async () => {
+    if (!selected) return;
+    if (!isMock()) await api.select(v.shiftId, selected.id);
+    navigate({ to: `/shifts/${v.shiftId}/confirm` });
+  });
 
   return (
     <Screen>
@@ -41,6 +51,7 @@ export default function S11() {
 
         <section className="ds-stack" role="radiogroup" aria-label="승인된 지원자">
           <SectionTitle title="승인된 지원자" />
+          {APPROVED.length === 0 && <Empty title="아직 승인된 지원자가 없어요" description="사장님께 승인 링크를 보내 주세요." />}
           {APPROVED.map((p) => (
             <PersonRow key={p.id} person={p} status="승인 완료" selected={p.id === selectedId} onSelect={() => setSelectedId(p.id)} />
           ))}
@@ -53,14 +64,22 @@ export default function S11() {
           ))}
         </section>
 
-        <div className="s11-summary">
-          <InfoRow label="총 보상" value={<span className="lime">{won(BASE_PAY + selected.extra)}원</span>} />
-          <InfoRow label="내가 지급" value={`추가 보상 ${won(selected.extra)}원 (예치)`} />
-          <InfoRow label="사장님 지급" value={`기본 급여 ${won(BASE_PAY)}원`} />
-        </div>
+        {selected && (
+          <div className="s11-summary">
+            <InfoRow label="총 보상" value={<span className="lime">{won(BASE_PAY + selected.extra)}원</span>} />
+            <InfoRow label="내가 지급" value={`추가 보상 ${won(selected.extra)}원 (예치)`} />
+            <InfoRow label="사장님 지급" value={`기본 급여 ${won(BASE_PAY)}원`} />
+          </div>
+        )}
       </Body>
-      <CtaBar hint="지원자가 동의하면 추가 보상을 예치할 수 있어요.">
-        <Button onClick={() => navigate({ to: "/shifts/r1/confirm" })}>{selected.name} 님에게 확정 요청하기</Button>
+      <CtaBar hint={submit.error ?? "지원자가 동의하면 추가 보상을 예치할 수 있어요."}>
+        {selected ? (
+          <Button disabled={submit.pending} onClick={() => submit.run()}>
+            {selected.name} 님에게 확정 요청하기
+          </Button>
+        ) : (
+          <Button onClick={() => navigate({ to: `/shifts/${v.shiftId}/share` })}>사장님께 승인 요청하기</Button>
+        )}
       </CtaBar>
     </Screen>
   );

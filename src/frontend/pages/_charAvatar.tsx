@@ -4,7 +4,8 @@ import sheet from "../assets/img/avatar-characters.png";
 
 export type Character = "santa" | "snowman" | "reindeer" | "elf" | "gingerman" | "penguin";
 
-const CROP: Record<Character, [left: number, top: number]> = {
+/** 캐릭터 시트 안 위치(%) — S11처럼 직접 자르는 화면도 쓴다 */
+export const CHAR_CROP: Record<Character, [left: number, top: number]> = {
   santa: [-23.27, -10.78],
   snowman: [-111.85, -7.54],
   reindeer: [-203.65, -10.78],
@@ -14,7 +15,7 @@ const CROP: Record<Character, [left: number, top: number]> = {
 };
 
 export function CharAvatar({ character, size = 40 }: { character: Character; size?: 28 | 40 | 44 | 64 }) {
-  const [left, top] = CROP[character];
+  const [left, top] = CHAR_CROP[character];
   return (
     <span style={{ position: "relative", width: size, height: size, flex: "none", borderRadius: "var(--radius-rounded)", overflow: "hidden", display: "block" }}>
       <img

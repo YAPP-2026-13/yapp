@@ -70,3 +70,32 @@ export const MARKET = {
   ],
   now: { value: "98", h: 24, low: 48 },
 };
+
+export type MarketView = typeof MARKET;
+
+/** M01 표 (서버에 분야·지역별 집계가 아직 없어서 목 데이터만 쓴다) */
+export const MARKET_TABLES = [
+  { title: "분야별 평균 총보상", rows: [["카페", "95,000원", "▲ 8%"], ["음식점", "87,000원", "▲ 15%"], ["판매", "90,000원", "▲ 5%"], ["물류", "110,000원", "▲ 21%"]] },
+  { title: "지역별 평균 총보상", rows: [["성수동", "98,000원", "▲ 12%"], ["건대입구", "92,000원", "▲ 6%"], ["홍대입구", "101,000원", "▲ 18%"]] },
+];
+
+/** S01L 목록 (목: 4번째는 r1 복사본) */
+export const SHIFTS_ALL = [...SHIFTS, { ...SHIFTS[0]!, id: "r1" }];
+export const SHIFTS_TOTAL = 128;
+
+/** 마이 (요청자): 내가 올린 대타 */
+export type MyShiftRow = { id: string; store: string; time: string; status: string; applicants: string };
+export const MY_SHIFTS: MyShiftRow[] = [
+  { id: "r1", store: "카페 소복 성수점", time: "12/25 10:00–18:00", status: "모집 중", applicants: "지원자 4명" },
+];
+
+/** A07-b·c·d 결과 화면 */
+export type ResultView = { store: string; time: string; firstExtra: string; applicants: string; closedAt: string; lastOffer: string };
+export const RESULT_VIEW: ResultView = {
+  store: "카페 소복 성수점",
+  time: "12/25 10:00 – 18:00",
+  firstExtra: "+20,000원",
+  applicants: "0명",
+  closedAt: "12/24 22:00",
+  lastOffer: "+35,000원",
+};

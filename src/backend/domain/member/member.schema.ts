@@ -29,6 +29,10 @@ export const updateMeSchema = z.object({
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
+/** 마이 화면 역할 전환: 대타 구하기(requester) ⇄ 대타 하기(worker) */
+export const switchRoleSchema = z.object({ role: z.enum(["requester", "worker"]) });
+export type SwitchRoleInput = z.infer<typeof switchRoleSchema>;
+
 /** 응답용 회원 (비밀번호 해시 없음) */
 export type User = {
   id: string;
