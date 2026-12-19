@@ -3,7 +3,7 @@
 // shift:<id> 의 offer.countered(이 지원)가 오면 다시 부른다.
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, Chip, CtaBar, Dot, Icon, InfoRow, Input, Meta, OfferCard, Screen, SectionDivider, SectionTitle, SpeechBubble, signedWon } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -11,11 +11,10 @@ import { useTopic } from "../lib/realtime.ts";
 import type { BidForRequester, Offer } from "../mocks/bids.ts";
 import { Pending } from "./_pending.tsx";
 import { CharacterAvatar, CROPS } from "./S07.tsx";
-import personOther from "../assets/icons/s08-person-other.svg";
-import personMe from "../assets/icons/s08-person-me.svg";
 import auctionVector from "../assets/icons/s08-auction-vector.svg";
+import addSmall from "../assets/icons/add-small.svg";
+import equalIcon from "../assets/icons/equal.svg";
 import moneyUp from "../assets/icons/money-up.svg";
-import infoIcon from "../assets/icons/s08-info.svg";
 import "./S08.css";
 
 const won = (n: number) => n.toLocaleString("ko-KR");
@@ -86,8 +85,8 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
         at: "방금",
         kind: "다시 제안",
         amount: draft,
-        delta: `${v.workerName} 제안과 ${won(Math.abs(diff))}원 차이`,
-        reason: reason || undefined,
+        delta: `${v.workerName} 제안과 ${signedWon(diff)}원 차이`,
+        request: reason || undefined,
       },
     ]);
     setAmount(null);
@@ -107,10 +106,12 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
               {v.badges.map((b) => (
                 <Badge key={b}>{b}</Badge>
               ))}
-              {v.approval === "사장님 승인" ? <Badge tone="green">{v.approval}</Badge> : <span className="ds-badge t-label-xs-md s08-badge-wait">{v.approval}</span>}
+              {v.approval === "사장님 승인" ? <Badge tone="mint">{v.approval}</Badge> : <span className="ds-badge t-label-xs-md s08-badge-wait">{v.approval}</span>}
             </div>
           </div>
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="경력과 자격" />
@@ -120,12 +121,14 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
           ))}
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="보상 제안 내역" />
           {offers.map((o, i) => (
             <OfferCard key={i} offer={o} />
           ))}
-          <p className="t-body-xs c-alt">협상 내역은 양측 모두 볼 수 있어요. 새 제안이 오면 이전 제안은 만료돼요.</p>
+          <p className="t-body-xs c-alt">양측 모두 볼 수 있고, 새 제안이 오면 이전 제안은 만료돼요.</p>
         </section>
 
         <section className="ds-card s08-counter">
@@ -143,17 +146,23 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
           </div>
 
           <div className="s08-summary">
-            <p className="t-label-xs-md">{v.workerName}님 제안을 수락하면</p>
+            <SpeechBubble label={`${v.workerName}님 제안을 수락하면`} tail="left" />
             <div className="s08-metrics">
-              <div>
+              <div className="metric">
                 <span className="t-label-xs-md">기본 급여</span>
                 <span className="t-body-s v">{won(BASE_PAY)}</span>
               </div>
-              <div>
+              <img src={addSmall} width={18} height={18} alt="더하기" />
+              <div className="metric">
                 <span className="t-label-xs-md">추가 보상</span>
                 <span className="t-body-s v">+{won(hope)}</span>
               </div>
-              <div>
+              <div className="s08-equal">
+                <span className="icon">
+                  <img src={equalIcon} width={18} height={18} alt="합계" />
+                </span>
+              </div>
+              <div className="metric sum">
                 <span className="t-label-xs-md">총 보상</span>
                 <span className="t-body-s v total">{won(BASE_PAY + hope)}원</span>
               </div>
@@ -190,13 +199,6 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
             </div>
           </div>
 
-          <div className="ds-meta t-body-xs c-alt">
-            <img src={infoIcon} width={18} height={18} alt="" />
-            <span>1,000원 단위</span>
-            <Dot />
-            <span>{v.validUntil}</span>
-          </div>
-
           <Input label="제안 사유 (선택)" placeholder="예) 오픈 준비까지 해주시면 좋겠어요." value={reason} onChange={(e) => setReason(e.target.value)} />
           <div className="s08-chips">
             {REASONS.map((r) => (
@@ -212,13 +214,13 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
             ? `+${won(v.agreed)}원에 합의했어요. 사장님 승인 뒤 최종 선택할 수 있어요.`
             : mine && !isMock()
               ? `${v.workerName}님의 응답을 기다리고 있어요.`
-              : "수락하면 추가 보상에 합의돼요. 근무 확정은 사장님 승인과 최종 선택 뒤에 이뤄져요.")
+              : "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요.")
         }
       >
         <Button variant="secondary" disabled={act.pending} onClick={() => act.run("reject")}>
           제안 거절
         </Button>
-        <Button variant="secondary" disabled={act.pending || (!isMock() && (!v.active || mine))} onClick={() => act.run("counter")}>
+        <Button variant="secondary" disabled={act.pending || amount === null || (!isMock() && (!v.active || mine))} onClick={() => act.run("counter")}>
           다시 제안하기
         </Button>
         <Button disabled={!waitingMe || act.pending} onClick={() => act.run("accept")}>
@@ -226,33 +228,5 @@ function Detail({ v, reload }: { v: BidForRequester; reload: () => void }) {
         </Button>
       </CtaBar>
     </Screen>
-  );
-}
-
-/** WF/Offer Card — 상대 제안은 왼쪽(초록), 내 제안은 오른쪽(연한 라임). 만료되면 흐리게. */
-function OfferCard({ offer: o }: { offer: Offer }) {
-  const cls = ["s08-bubble", o.from, o.status].join(" ");
-  const status = o.status === "expired" ? "만료" : o.from === "other" ? "응답 필요" : "응답 대기";
-  const big = o.from === "other" && o.status === "pending";
-  return (
-    <div className={`s08-offer ${o.from}`}>
-      <div className={cls}>
-        <div className="head">
-          <img src={o.from === "me" ? personMe : personOther} width={20} height={20} alt="" />
-          <div className="ds-meta t-label-xs-md who">
-            <span>{o.who}</span>
-            <Dot />
-            <span>{o.at}</span>
-          </div>
-          <span className="status t-label-xs-md">{status}</span>
-        </div>
-        <p className="t-body-s kind">{o.kind}</p>
-        <div className="amount-row">
-          <span className={big ? "t-heading-xl amount" : "t-heading-m amount"}>+{won(o.amount)}원</span>
-          {o.delta && <span className="t-label-xs-md delta">{o.delta}</span>}
-        </div>
-        {o.reason && <p className="t-body-s reason">{o.reason}</p>}
-      </div>
-    </div>
   );
 }

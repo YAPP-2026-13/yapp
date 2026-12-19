@@ -2,8 +2,10 @@
 // 스타일은 base.css의 ds-* 클래스, 색·글자는 tokens.css 변수를 쓴다.
 import { Fragment, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon, icons, type IconName } from "./icons.tsx";
+import speechBubbleTail from "../assets/icons/speech-bubble-tail.svg";
 import { homeOf, useMe } from "../lib/session.ts";
+import { signedWon } from "../lib/format.ts";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -22,27 +24,28 @@ export function Body({ children, gap = 20, className }: { children: ReactNode; g
   );
 }
 
-/** WF/App Bar */
-export function AppBar({ title, back = false, brand = false, action }: { title: string; back?: boolean; brand?: boolean; action?: ReactNode }) {
+/** WF/Section Divider — 상세·폼 화면의 큰 섹션 사이에만 쓴다. Body 좌우 패딩을 무시하고 끝까지 닿는다 */
+export function SectionDivider() {
+  return <hr className="ds-section-divider" />;
+}
+
+/** WF/App Bar — 오른쪽 종은 알림(N01)으로 간다. 로그인 전 화면과 알림 화면은 bell={false} */
+export function AppBar({ title, back = false, brand = false, bell = true, action }: { title: string; back?: boolean; brand?: boolean; bell?: boolean; /** 종 대신 넣을 것 (예: 안 읽은 알림 점이 있는 AlarmLink) */ action?: ReactNode }) {
   const router = useRouter();
   return (
     <header className="ds-appbar">
       {back && (
         <button className="icon-btn" aria-label="뒤로" onClick={() => router.history.back()}>
-          <BackArrow />
+          <Icon name="arrow-left" />
         </button>
       )}
       <h1 className={cx("title t-heading-m", brand && "brand")}>{title}</h1>
-      {action}
+      {action ?? (bell && (
+        <Link to="/notifications" className="icon-btn" aria-label="알림">
+          <Icon name="bell" size={26} />
+        </Link>
+      ))}
     </header>
-  );
-}
-
-function BackArrow() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M20 12H5M11 5l-7 7 7 7" stroke="#464C53" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
@@ -176,8 +179,8 @@ export function MultiChipGroup({ options, value, onChange }: { options: string[]
   );
 }
 
-/** WF/Badge — Tone=Neutral|Strong|Outline + 태그 색(red, green, gold, lime) */
-export type BadgeTone = "neutral" | "strong" | "outline" | "red" | "green" | "gold" | "lime";
+/** WF/Badge — Tone=Neutral|Strong|Outline + 태그 색(red, green, mint, gold, lime) */
+export type BadgeTone = "neutral" | "strong" | "outline" | "red" | "green" | "mint" | "gold" | "lime";
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: BadgeTone }) {
   return <span className={cx("ds-badge t-label-xs-md", tone)}>{children}</span>;
 }
@@ -198,6 +201,16 @@ export function Meta({ icon, items, className = "t-body-xs c-neutral" }: { icon?
           <span>{it}</span>
         </Fragment>
       ))}
+    </div>
+  );
+}
+
+/** WF/Speech Bubble — 검정 말풍선 라벨. tail로 꼬리 위치를 고른다. */
+export function SpeechBubble({ label, tail = "center" }: { label: string; tail?: "center" | "left" }) {
+  return (
+    <div className={cx("ds-speech-bubble", tail)}>
+      <span className="label t-label-xs-md">{label}</span>
+      <img src={speechBubbleTail} width={14} height={7} alt="" />
     </div>
   );
 }
@@ -244,6 +257,30 @@ export function Placeholder({ label, height = 140 }: { label: string; height?: n
   );
 }
 
+/** WF/Trend Chip — 상승 표시 (위 삼각형 + 값) */
+export function TrendChip({ value }: { value: string }) {
+  // "-12%" 는 하락: 삼각형을 뒤집고 앞의 - 를 뗀다. "–"(비교 값 없음)는 삼각형 없이
+  const down = value.startsWith("-");
+  const none = !/\d/.test(value);
+  return (
+    <span className="ds-trend t-label-xs-md">
+      {!none && <img src={icons["trend-up"]} width={11} height={8} alt={down ? "하락" : "상승"} style={down ? { transform: "rotate(180deg)" } : undefined} />}
+      {down ? value.slice(1) : value}
+    </span>
+  );
+}
+
+/** WF/Chat Bubble — From=Other|Me. 상대 말풍선만 왼쪽에 아바타(28)를 둔다. 최대 폭 240px, 줄바꿈(\n) 유지 */
+export function ChatBubble({ from, message, time, avatar }: { from: "other" | "me"; message: string; time?: string; avatar?: ReactNode }) {
+  return (
+    <div className={cx("ds-chat-bubble", from)}>
+      {from === "other" && avatar}
+      <p className="bubble t-body-s">{message}</p>
+      {time && <span className="time t-label-xs-md">{time}</span>}
+    </div>
+  );
+}
+
 /* ── 조합 컴포넌트 ────────────────────────────────── */
 
 /** WF/Segmented — Active=Left|Right */
@@ -259,23 +296,75 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   );
 }
 
-/** 기본 급여 / 추가 보상 / 총 보상 초록 박스 (Shift Card 안 Pay) */
+/** 기본 급여 + 추가 보상 | 총 보상 — 절취선이 있는 연한 초록 티켓 (Shift Card 안 Pay) */
 export function PayBox({ base, extra, total }: { base: string; extra: string; total: string }) {
   return (
-    <div className="ds-pay">
-      <div>
-        <span className="k t-label-xs-md">기본 급여</span>
-        <span className="v t-body-s">{base}</span>
+    <div className="ds-pay t-label-xs-md">
+      <div className="breakdown">
+        <div className="line">
+          <span className="k">기본 급여</span>
+          <span className="v">{base}</span>
+        </div>
+        <div className="line">
+          <span className="k">추가 보상</span>
+          <span className="v">{extra}</span>
+        </div>
       </div>
-      <div>
-        <span className="k t-label-xs-md">추가 보상</span>
-        <span className="v t-body-s">{extra}</span>
+      <span className="tear" aria-hidden />
+      <div className="sum">
+        <span className="k">총 보상</span>
+        <span className="total">{total}</span>
       </div>
-      <div>
-        <span className="k t-label-xs-md">총 보상</span>
-        <span className="v total t-heading-s">{total}</span>
-      </div>
+      <img src={icons["notch-top"]} className="notch top" alt="" />
+      <img src={icons["notch-bottom"]} className="notch bottom" alt="" />
     </div>
+  );
+}
+
+/** WF/Offer Card — 보상 협상 카드. 상대 제안은 왼쪽, 내 제안은 오른쪽. 만료되면 흐려진다 */
+export type Offer = {
+  from: "me" | "other";
+  status: "pending" | "expired" | "accepted";
+  who: string;
+  at: string;
+  kind: string;
+  amount: number;
+  /** 예: "내 제안과 −5,000원 차이" — 부호는 signedWon으로 붙인다 */
+  delta?: string;
+  /** 요청 사항. 없으면 구분선까지 함께 숨긴다 */
+  request?: string;
+};
+export { signedWon };
+export function OfferCard({ offer: o }: { offer: Offer }) {
+  const status = o.status === "expired" ? "만료" : o.status === "accepted" ? "합의됨" : o.from === "other" ? "응답 필요" : "상대 응답 대기";
+  return (
+    <article className={cx("ds-offer", o.from, o.status)}>
+      <div className="head">
+        <Icon name="person-filled" />
+        <div className="meta">
+          <span className="t-heading-s c-strong">{o.who}</span>
+          <span className="bar" aria-hidden />
+          <span className="t-label-xs c-alt">{o.at}</span>
+        </div>
+        <span className="status t-label-xs-md">{status}</span>
+      </div>
+      <div className="price">
+        <p className="t-label-xs-md c-alt">{o.kind}</p>
+        <div className="amount-row">
+          <p className={cx("amount", o.status === "expired" ? "t-heading-m" : "t-heading-xl")}>{signedWon(o.amount)}원</p>
+          {o.delta && <p className="delta t-label-xs-md">{o.delta}</p>}
+        </div>
+      </div>
+      {o.request && (
+        <div className="request">
+          <p className="label t-label-xs-md c-alt">
+            <Icon name="chat-bubble-filled" size={20} />
+            요청 사항
+          </p>
+          <p className="text t-body-s">{o.request}</p>
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -303,8 +392,8 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
   const inner = (
     <>
       <div className="ds-row" style={{ gap: 6 }}>
-        <Badge tone="gold">{shift.category}</Badge>
-        {shift.negotiable && <Badge tone="green">협상 가능</Badge>}
+        <Badge>{shift.category}</Badge>
+        {shift.negotiable && <Badge tone="mint">협상 가능</Badge>}
         <span style={{ flex: 1 }} />
         <Icon name="christmas-clock" size={18} />
         <span className="t-label-xs-md c-primary">{shift.deadline}</span>
@@ -316,22 +405,23 @@ export function ShiftCard({ shift, to }: { shift: Shift; to?: string }) {
       </div>
       <PayBox base={shift.base} extra={shift.extra} total={shift.total} />
       <div className="ds-row">
-        <span className="t-body-xs c-alt" style={{ flex: 1 }}>
-          {shift.applicants}
-        </span>
+        <div className="ds-row" style={{ flex: 1, gap: 4 }}>
+          <Icon name="group-filled" size={18} />
+          <span className="t-body-xs c-alt">{shift.applicants}</span>
+        </div>
         <div className="ds-row" style={{ gap: 4 }}>
-          <Icon name="lock" size={18} />
-          <Meta items={shift.bidInfo} className="t-body-xs c-strong" />
+          <Icon name="lock-filled" size={18} />
+          <Meta items={shift.bidInfo} className="t-body-xs c-alt" />
         </div>
       </div>
     </>
   );
   return to ? (
-    <Link to={to} className="ds-card">
+    <Link to={to} className="ds-card ds-shift">
       {inner}
     </Link>
   ) : (
-    <div className="ds-card">{inner}</div>
+    <div className="ds-card ds-shift">{inner}</div>
   );
 }
 
@@ -425,10 +515,10 @@ export function HourTimeline({
 
   const pct = (h: number) => `${((h - from) / hours.length) * 100}%`;
   return (
-    <div className="ds-timeline">
+    <div className={cx("ds-timeline", readOnly && "readonly")}>
       <div
         ref={barRef}
-        className={cx("bar", readOnly && "readonly")}
+        className="bar"
         onPointerDown={
           readOnly
             ? undefined

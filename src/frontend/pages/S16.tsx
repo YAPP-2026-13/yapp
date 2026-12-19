@@ -2,11 +2,12 @@
 // 저장 = PATCH /auth/me { character } (lib/session updateCharacter). 화면 키(rudolph 등) ↔ 서버 키(reindeer 등)
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, Icon, Screen } from "../ds/index.ts";
+import { BottomSheet, Button, Icon } from "../ds/index.ts";
 import { useAction } from "../lib/query.ts";
 import { updateCharacter, useMe } from "../lib/session.ts";
 import characterSheet from "../assets/img/avatar-characters.png";
 import checkWhite from "../assets/icons/s16-check-white.svg";
+import My from "./My.tsx";
 import "./S16.css";
 
 // WF/Avatar Character — 캐릭터 시트 한 장을 잘라서 쓴다 (Figma crop 값 그대로)
@@ -30,71 +31,76 @@ export default function S16() {
   const { me } = useMe();
   const [selected, setSelected] = useState(() => fromServer(me?.character));
   const current = CHARACTERS.find((c) => c.key === selected)!;
-  const close = () => navigate({ to: "/my" });
-  const save = useAction(async () => {
+  const save = useAction(async (close: () => void) => {
     await updateCharacter(toServer(selected));
     close();
   });
 
   return (
-    <Screen>
-      <div className="s16-dim" onClick={close}>
-        <section className="s16-sheet" role="dialog" aria-modal="true" aria-labelledby="s16-title" onClick={(e) => e.stopPropagation()}>
+    <BottomSheet
+      label="나의 크리스마스 캐릭터를 골라보세요"
+      className="s16-sheet"
+      backdrop={<My />}
+      onClosed={() => navigate({ to: "/my" })}
+      header={() => (
+        <>
           <div className="handle" />
-          <h2 id="s16-title" className="t-heading-xl c-strong">
+          <h2 className="t-heading-xl c-strong">
             나의 크리스마스 캐릭터를 골라보세요
           </h2>
-
-          <div className="s16-preview">
-            <div className="row">
-              <Icon name="money-candle" className="s16-candle" />
-              <span className="ring">
-                <Avatar c={current} size={128} />
-              </span>
-              <Icon name="money-candle" className="s16-candle" />
-            </div>
-            <p className="t-heading-s c-strong">{current.name}</p>
-          </div>
-
-          <div className="s16-picker">
-            <div className="ds-row">
-              <p className="t-heading-s c-strong" style={{ flex: 1 }}>
-                캐릭터 고르기
-              </p>
-              <span className="t-label-xs-md c-alt">{CHARACTERS.length}종</span>
-            </div>
-            <div className="grid" role="radiogroup" aria-label="캐릭터">
-              {CHARACTERS.map((c) => {
-                const on = c.key === selected;
-                return (
-                  <button key={c.key} type="button" role="radio" aria-checked={on} className={`option${on ? " on" : ""}`} onClick={() => setSelected(c.key)}>
-                    <span className="ring">
-                      <Avatar c={c} size={64} />
-                      {on && (
-                        <span className="badge">
-                          <img src={checkWhite} width={18} height={18} alt="" />
-                        </span>
-                      )}
-                    </span>
-                    <span className={on ? "t-label-xs-md c-strong name-on" : "t-label-xs-md c-alt"}>{c.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {save.error && <p className="t-body-xs c-alt">{save.error}</p>}
-          <div className="s16-actions">
-            <Button variant="secondary" block={false} onClick={() => setSelected(DEFAULT)}>
-              기본 이미지로 변경
-            </Button>
-            <Button disabled={save.pending} onClick={() => void save.run()}>
-              {save.pending ? "저장 중…" : "저장"}
-            </Button>
-          </div>
-        </section>
+        </>
+      )}
+      footer={(close) => (
+        <>
+          <Button variant="secondary" block={false} onClick={() => setSelected(DEFAULT)}>
+            기본 이미지로 변경
+          </Button>
+          <Button disabled={save.pending} onClick={() => void save.run(close)}>
+            {save.pending ? "저장 중…" : "저장"}
+          </Button>
+        </>
+      )}
+    >
+      <div className="s16-preview">
+        <div className="row">
+          <Icon name="money-candle" className="s16-candle" />
+          <span className="ring">
+            <Avatar c={current} size={128} />
+          </span>
+          <Icon name="money-candle" className="s16-candle" />
+        </div>
+        <p className="t-heading-s c-strong">{current.name}</p>
       </div>
-    </Screen>
+
+      {save.error && <p className="t-body-xs c-alt">{save.error}</p>}
+
+      <div className="s16-picker">
+        <div className="ds-row">
+          <p className="t-heading-s c-strong" style={{ flex: 1 }}>
+            캐릭터 고르기
+          </p>
+          <span className="t-label-xs-md c-alt">{CHARACTERS.length}종</span>
+        </div>
+        <div className="grid" role="radiogroup" aria-label="캐릭터">
+          {CHARACTERS.map((c) => {
+            const on = c.key === selected;
+            return (
+              <button key={c.key} type="button" role="radio" aria-checked={on} className={`option${on ? " on" : ""}`} onClick={() => setSelected(c.key)}>
+                <span className="ring">
+                  <Avatar c={c} size={64} />
+                  {on && (
+                    <span className="badge">
+                      <img src={checkWhite} width={18} height={18} alt="" />
+                    </span>
+                  )}
+                </span>
+                <span className={on ? "t-label-xs-md c-strong name-on" : "t-label-xs-md c-alt"}>{c.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </BottomSheet>
   );
 }
 

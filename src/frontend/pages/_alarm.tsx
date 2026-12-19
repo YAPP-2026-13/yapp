@@ -14,12 +14,12 @@ export function AlarmLink() {
   });
   const unread = me ? (q.data ?? 0) : 0;
   return (
-    <Link to="/notifications" aria-label={unread ? `알림 ${unread}개` : "알림"} style={{ display: "flex", position: "relative" }}>
-      <Icon name="alarm" alt="알림" />
+    <Link to="/notifications" className="icon-btn" aria-label={unread ? `알림 ${unread}개` : "알림"} style={{ position: "relative" }}>
+      <Icon name="bell" size={26} />
       {unread > 0 && (
         <span
           data-testid="alarm-dot"
-          style={{ position: "absolute", top: 1, right: 1, width: 8, height: 8, borderRadius: 999, background: "var(--accent-red-default)", border: "1.5px solid #fff" }}
+          style={{ position: "absolute", top: 3, right: 3, width: 8, height: 8, borderRadius: 999, background: "var(--accent-red-default)", border: "1.5px solid #fff" }}
         />
       )}
     </Link>

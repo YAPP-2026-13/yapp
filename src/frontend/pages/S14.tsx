@@ -1,7 +1,7 @@
 // S14 근무자 상세 — Figma 38:804
 // GET /workers/:id — 프로필·거래 통계·가능 시간·이력서(경력 여러 건은 RS2처럼 타임라인으로)
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Body, Button, CtaBar, Dot, HourTimeline, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Body, Button, CtaBar, Dot, HourTimeline, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import { workersApi } from "../lib/api.workers.ts";
 import { useQuery } from "../lib/query.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
@@ -35,11 +35,15 @@ export default function S14() {
           </div>
         </div>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 8 }}>
           <SectionTitle title={`${WORKER.dateLabel} 근무 가능 시간`} />
           <HourTimeline readOnly range={WORKER.range} />
           <Meta items={WORKER.rangeMeta} className="t-body-s c-strong" />
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack s14-conditions" style={{ gap: 10 }}>
           <SectionTitle title="희망 조건" />
@@ -62,6 +66,8 @@ export default function S14() {
         </section>
 
         {WORKER.resume && WORKER.resume.experiences.length > 0 && (
+          <>
+          <SectionDivider />
           <section className="ds-stack" style={{ gap: 10 }}>
             <SectionTitle title={`업무 경험 ${WORKER.resume.experiences.length}건`} />
             {WORKER.resume.intro && <p className="t-body-s c-normal">“{WORKER.resume.intro}”</p>}
@@ -81,6 +87,7 @@ export default function S14() {
               ))}
             </ol>
           </section>
+          </>
         )}
       </Body>
 

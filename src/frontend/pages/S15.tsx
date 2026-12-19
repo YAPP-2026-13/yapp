@@ -2,7 +2,7 @@
 // 근무자(GET /workers/:id) + 내 모집 중 공고(GET /shifts?mine) → POST /offers. 시간은 근무자 가능 시간 안이어야 한다.
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Input, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Body, Button, CtaBar, Dot, InfoRow, Input, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { digits, parseTime } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
@@ -42,6 +42,8 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
   const total = BASE + extraNum;
   const short = WANTED === null ? 0 : WANTED - total;
   const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
+  // 필수(시작·종료·추가 보상, 새 근무면 사업장명·기본 급여)를 채우기 전엔 보내기 버튼을 끈다
+  const ready = start.trim() !== "" && end.trim() !== "" && /[1-9]/.test(extra) && (shift !== "new" || isMock() || (store.trim() !== "" && digits(basePay) > 0));
 
   const submit = useAction(async () => {
     if (isMock()) {
@@ -75,6 +77,8 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
           <p className="t-heading-s c-strong">{w.name}님에게 제안해요</p>
           <Meta items={[`가능 ${w.rangeMeta[0]}`, ...w.conditions.filter((c) => c.label === "희망 보상").flatMap((c) => c.values.map((v) => `희망 ${v}`))]} className="t-body-xs c-alt" />
         </div>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <h2 className="t-heading-m c-strong">어떤 근무를 제안할까요?</h2>
@@ -139,11 +143,13 @@ function OfferForm({ w, myShifts }: { w: WorkerDetail; myShifts: MyShiftOption[]
           )}
         </div>
 
+        <SectionDivider />
+
         <Input label="메시지 (선택)" placeholder="예) 오픈 경험이 있으면 좋아요" value={message} onChange={(e) => setMessage(e.target.value)} />
       </Body>
 
       <CtaBar hint={submit.error ?? (sent ? "제안을 보냈어요. 근무자가 수락하면 알려드릴게요" : "근무자가 수락하고 사장님이 승인하면 거래가 확정돼요")}>
-        <Button disabled={sent || submit.pending} onClick={() => submit.run()}>
+        <Button disabled={!ready || sent || submit.pending} onClick={() => submit.run()}>
           {sent ? "제안 완료" : "제안 보내기"}
         </Button>
       </CtaBar>

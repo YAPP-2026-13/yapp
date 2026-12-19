@@ -2,7 +2,7 @@
 // GET /availability/me(+ /resumes/me 요약)로 채우고, 등록하기 = PUT /availability/me
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Button, Chip, ChipGroup, CtaBar, Dot, Field, HourTimeline, Icon, Input, MultiChipGroup, Screen, ToggleRow } from "../ds/index.ts";
+import { AppBar, Button, Chip, ChipGroup, CtaBar, Dot, Field, HourTimeline, Icon, Input, MultiChipGroup, Screen, SectionDivider, ToggleRow } from "../ds/index.ts";
 import { workersApi } from "../lib/api.workers.ts";
 import { useAction, useQuery } from "../lib/query.ts";
 import type { AvailabilityForm } from "../mocks/workers.ts";
@@ -30,12 +30,15 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
   const [workType, setWorkType] = useState([init.workType]);
   const [urgent, setUrgent] = useState([init.urgent]);
   const [isPublic, setIsPublic] = useState(init.isPublic);
+  // 필수(지역·분야·최소 보상)를 채우기 전엔 등록 버튼을 끈다. 입력만 하고 "추가"를 안 누른 지역도 친다
+  const typedAreas = areaText.split(",").map((s) => s.trim()).filter((s) => s && !areas.includes(s));
+  const ready = areas.length + typedAreas.length > 0 && fields.length > 0 && minPay !== "";
   const save = useAction(async () => {
     await workersApi.saveAvailability(
       {
         range,
         minHours: minHours[0] ?? "상관없음",
-        areas,
+        areas: [...areas, ...typedAreas],
         distance: distance[0] ?? "3km",
         fields,
         payType: payType[0] ?? "시급",
@@ -91,6 +94,8 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
           </Button>
         </section>
 
+        <SectionDivider />
+
         <Field label={`근무 가능 시간 (${date.slice(5).replace("-", "/")}, 끌어서 선택)`}>
           <HourTimeline range={range} onChange={setRange} />
           <p className="t-body-xs c-alt">
@@ -101,6 +106,8 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
         <Field label="최소 근무 시간">
           <ChipGroup options={["1시간", "2시간", "4시간", "상관없음"]} value={minHours} onChange={setMinHours} />
         </Field>
+
+        <SectionDivider />
 
         <div className="ds-stack" style={{ gap: 10 }}>
           <Input
@@ -124,6 +131,8 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
         <Field label="이동 거리">
           <ChipGroup options={["1km", "3km", "5km", "10km"]} value={distance} onChange={setDistance} />
         </Field>
+
+        <SectionDivider />
 
         <Field label="근무 분야">
           <MultiChipGroup options={["카페", "음식점", "판매", "행사", "기타"]} value={fields} onChange={setFields} />
@@ -155,7 +164,7 @@ function S05Form({ init, resume, date }: { init: AvailabilityForm; resume: strin
       </main>
 
       <CtaBar hint={save.error ?? undefined}>
-        <Button disabled={save.pending || range[1] <= range[0]} onClick={() => void save.run()}>
+        <Button disabled={!ready || save.pending || range[1] <= range[0]} onClick={() => void save.run()}>
           {save.pending ? "저장 중…" : "등록하기"}
         </Button>
       </CtaBar>

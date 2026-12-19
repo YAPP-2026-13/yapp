@@ -22,5 +22,4 @@
 .s07-offer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--accent-green-default); color: var(--accent-green-neutral); }
 .s07-offer .amount { color: var(--accent-lime-default); }
 .s07-actions { display: flex; gap: 8px; }
-.s07-actions > * { flex: 1; min-width: 0; }
-.s07-disabled:disabled { opacity: 0.4; cursor: default; }
+.s07-actions > .ds-btn { flex: 1; min-width: 0; height: 44px; border-radius: var(--radius-lg); }

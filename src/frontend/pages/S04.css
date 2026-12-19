@@ -1,5 +1,7 @@
-.s04-intro { display: flex; align-items: flex-end; gap: 12px; }
-.s04-candle { flex: none; }
+.s04-intro { display: flex; flex-direction: column; gap: 8px; }
+/* 여백이 있는 원본 그림을 50×75 칸에서 Figma crop 값대로 잘라 보여준다 */
+.s04-snowman { position: relative; width: 50px; height: 75px; overflow: hidden; }
+.s04-snowman img { position: absolute; left: -27.12%; top: -11.25%; width: 153.39%; height: 111.27%; max-width: none; }
 .s04-row { display: flex; gap: 8px; }
 .s04-row > * { flex: 1; min-width: 0; }
 .s04-auction { display: flex; flex-direction: column; gap: 12px; }

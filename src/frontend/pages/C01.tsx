@@ -23,7 +23,7 @@ export default function C01() {
       <Body gap={16} className="c01-body">
         <div className="c01-info">
           <Icon name="lock" size={18} />
-          <p className="t-body-xs c-alt">근무가 확정되면 채팅할 수 있어요. 확정 전에는 보상을 제안해 주세요.</p>
+          <p className="t-body-xs c-alt">근무가 확정되면 채팅할 수 있어요.</p>
         </div>
 
         <section className="ds-stack">

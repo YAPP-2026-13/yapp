@@ -14,7 +14,7 @@ button.s11-row { cursor: pointer; }
 
 .s11-dim { opacity: 0.45; }
 
-.s11-summary { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
-.s11-summary .ds-info-row .k { width: 96px; color: var(--accent-green-neutral); }
-.s11-summary .ds-info-row .v { color: var(--static-white); }
-.s11-summary .lime { color: var(--accent-lime-default); }
+.s11-summary { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--surface-green-subtle); }
+.s11-summary .ds-info-row .k { width: 96px; color: var(--text-normal-neutral); }
+.s11-summary .ds-info-row .v { color: var(--text-normal-strong); }
+.s11-summary .total { color: var(--accent-green-default); }

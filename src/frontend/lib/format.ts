@@ -1,6 +1,8 @@
 // 서버 값(ISO 시각·숫자) → 화면 글자. 목 데이터와 같은 모양으로 맞춘다.
 
 export const won = (n: number) => n.toLocaleString("ko-KR");
+/** 3000 → "+3,000", -5000 → "−5,000", 0 → "0" */
+export const signedWon = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ko-KR")}`;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

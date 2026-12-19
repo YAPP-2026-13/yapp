@@ -12,12 +12,9 @@ import { useMe } from "../lib/session.ts";
 import type { DealSummary } from "../mocks/deals.ts";
 import { Pending } from "./_pending.tsx";
 import heroCheck from "../assets/icons/a06-hero-check.svg";
-import checkWhite from "../assets/icons/a06-check-white.svg";
 import checkDark from "../assets/icons/a06-check-dark.svg";
-import stepCurrent from "../assets/icons/a06-step-current.svg";
+import { StepCard, type Step } from "./_A07Result.tsx";
 import "./A06.css";
-
-type StepState = "done" | "current" | "pending";
 
 export default function A06() {
   const navigate = useNavigate();
@@ -43,13 +40,14 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
   const navigate = useNavigate();
   const [agree, setAgree] = useState(true);
   const agreed = !!d.workerAgreedAt;
-  const STEPS: { label: string; meta: string; state: StepState }[] = [
-    { label: "사장님 승인", meta: d.approvedAt, state: "done" },
-    { label: "대타 선택", meta: d.selectedAt, state: "done" },
-    { label: "나의 최종 동의", meta: agreed ? d.workerAgreedAt! : `확정 기한 ${d.confirmBy}까지`, state: agreed ? "done" : "current" },
-    { label: "추가 보상 예치", meta: d.requesterAgreedAt ?? "동의 후 요청자가 진행", state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
-    { label: "근무 시간 확인", meta: "겹치는 확정 근무 없음", state: "done" },
+  const STEPS: Step[] = [
+    { label: "사장님 승인", meta: [d.approvedAt] },
+    { label: "대타 선택", meta: [d.selectedAt] },
+    { label: "근무 시간 확인", meta: ["겹치는 확정 근무 없음"] },
+    { label: "나의 최종 동의", meta: agreed ? [d.workerAgreedAt!] : ["지금 내 차례", `${d.confirmBy}까지`], state: agreed ? "done" : "current" },
+    { label: "추가 보상 예치", meta: [d.requesterAgreedAt ?? (agreed ? "요청자가 진행 중" : "동의 후 요청자가 진행")], state: d.requesterAgreedAt ? "done" : agreed ? "current" : "pending" },
   ];
+  const left = STEPS.filter((s) => (s.state ?? "done") !== "done").length;
   const hourly = Math.round(d.total / d.workHours / 100) * 100;
   const act = useAction(async (kind: "agree" | "reject") => {
     if (isMock()) return navigate({ to: kind === "agree" ? "/result/won" : "/deals" });
@@ -96,7 +94,7 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
         </section>
 
         <section className="a06-pay">
-          <p className="t-heading-s c-white">합의된 보상</p>
+          <p className="t-heading-s c-strong">합의된 보상</p>
           <Row label="기본 급여">
             <span className="ds-meta">
               <span>{won(d.base)}원</span>
@@ -117,13 +115,12 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
           </Row>
         </section>
 
-        <section className="a06-card" style={{ gap: 10 }}>
-          <p className="t-heading-s c-strong">근무 확정 조건</p>
-          {STEPS.map((s) => (
-            <CheckStep key={s.label} {...s} />
-          ))}
-          <p className="t-body-xs c-alt">확정 후에는 어느 한쪽도 조건을 일방적으로 바꿀 수 없어요.</p>
-        </section>
+        <StepCard
+          title={left ? `근무 확정까지 ${left}단계 남았어요` : "근무가 확정됐어요"}
+          caption={agreed ? "요청자가 추가 보상을 예치하면 근무가 확정돼요." : "내가 동의하면 요청자가 추가 보상을 예치해요."}
+          steps={STEPS}
+          note="확정 후에는 어느 한쪽도 조건을 일방적으로 바꿀 수 없어요."
+        />
 
         <label className="a06-agree">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
@@ -160,27 +157,6 @@ function Final({ d, reload }: { d: DealSummary; reload: () => void }) {
         )}
       </CtaBar>
     </Screen>
-  );
-}
-
-/** WF/Check Step — Done | Current | Pending */
-function CheckStep({ label, meta, state }: { label: string; meta: string; state: StepState }) {
-  return (
-    <div className={`a06-step ${state}`}>
-      {state === "done" ? (
-        <span className="dot done">
-          <img src={checkWhite} width={18} height={18} alt="" />
-        </span>
-      ) : state === "current" ? (
-        <img src={stepCurrent} width={22} height={22} alt="" />
-      ) : (
-        <span className="dot pending" />
-      )}
-      <span className="txt">
-        <span className={state === "current" ? "t-heading-s c-strong" : `t-body-s ${state === "done" ? "c-strong" : "c-assist"}`}>{label}</span>
-        <span className="t-label-xs-md c-assist">{meta}</span>
-      </span>
-    </div>
   );
 }
 

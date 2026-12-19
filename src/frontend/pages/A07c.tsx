@@ -6,7 +6,7 @@ import { useQuery } from "../lib/query.ts";
 import { Pending } from "./_pending.tsx";
 import { Button } from "../ds/index.ts";
 import heroClock from "../assets/img/hero-clock.svg";
-import { A07Result, CheckStep, ResultCard } from "./_A07Result.tsx";
+import { A07Result, StepCard } from "./_A07Result.tsx";
 
 export default function A07c() {
   const navigate = useNavigate();
@@ -15,7 +15,8 @@ export default function A07c() {
   const q = useQuery(() => dealsApi.expired(deal), [deal]);
   if (q.data === undefined) return <Pending q={q} title="경매 결과" back={false} />;
   const STEPS = (q.data ?? EXPIRED_VIEW).steps;
-  const done = STEPS.filter((s) => s.state === "done").length;
+  // 끝난 단계 수 = 멈춘 단계 (Figma: 3단계에서 멈췄어요)
+  const stoppedAt = STEPS.filter((s) => s.state === "done").length;
   return (
     <A07Result
       hero={heroClock}
@@ -31,11 +32,7 @@ export default function A07c() {
         </>
       }
     >
-      <ResultCard title={`최종 낙찰 조건 ${done}/${STEPS.length}`} gap={10}>
-        {STEPS.map((s) => (
-          <CheckStep key={s.label} label={s.label} meta={s.meta} state={s.state} />
-        ))}
-      </ResultCard>
+      <StepCard title={`${stoppedAt}단계에서 멈췄어요`} caption="지원자가 기한 안에 동의하지 않아 거래가 만료됐어요." steps={STEPS} stopped />
     </A07Result>
   );
 }

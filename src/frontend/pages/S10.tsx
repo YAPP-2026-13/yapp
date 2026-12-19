@@ -3,7 +3,7 @@
 // 소켓을 ?ownerToken= 으로 다시 열어 approval:<shiftId> 의 새 지원(bid.created)을 받는다.
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Body, Button, CtaBar, Dot, Empty, InfoRow, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Body, Button, CtaBar, Dot, Empty, InfoRow, Meta, Screen, SectionDivider } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -45,7 +45,7 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
 
   return (
     <Screen>
-      <AppBar title="사장님 승인" />
+      <AppBar title="사장님 승인" bell={false} />
       <Body gap={24}>
         <div className="ds-stack" style={{ gap: 6 }}>
           <p className="t-heading-l c-strong">대타 승인 요청이 도착했어요</p>
@@ -68,6 +68,8 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
           />
           <InfoRow label="요청자" value={`${v.requesterName} (기존 근무자)`} />
         </div>
+
+        <SectionDivider />
 
         <section className="ds-stack">
           <div className="s10-head">
@@ -92,7 +94,7 @@ function Approve({ token, v }: { token: string; v: OwnerApprovalView }) {
           })}
         </section>
 
-        <p className="t-body-xs c-alt">추가 보상 금액과 연락처는 사장님께 공개되지 않아요. 근무 조건이 바뀌면 다시 승인을 요청드려요.</p>
+        <p className="t-body-xs c-alt">추가 보상과 연락처는 비공개예요. 조건이 바뀌면 다시 요청해요.</p>
       </Body>
 
       <CtaBar hint={decide.error ?? (result === "approved" ? `${checked.length}명을 승인했어요` : result === "rejected" ? "모든 지원자를 거절했어요" : undefined)}>

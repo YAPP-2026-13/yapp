@@ -71,7 +71,7 @@ export const DEAL_SUMMARY: DealSummary = {
 export const DEAL_TABS = ["내 대타 요청", "내 지원 내역", "받은 제안", "확정 근무"] as const;
 /** 목 모드는 Figma 그대로 DEAL_TABS 4개. 실제 모드 요청자는 "보낸 제안", 근무자는 "받은 제안"을 본다 (S13 ROLE_TABS) */
 export type DealTab = (typeof DEAL_TABS)[number] | "보낸 제안";
-export type StatusIcon = "group" | "coin" | "moneySafe" | "clockAlarm" | "calendar" | "crossCircle";
+export type StatusIcon = "group" | "coin" | "handCoin" | "moneySafe" | "clockAlarm" | "calendar" | "crossCircle";
 
 export type DealCardData = {
   id: string;
@@ -109,7 +109,7 @@ export const DEAL_CARDS: DealCardData[] = [
     store: "파스타공방 건대점 (지원)",
     badge: "승인 대기",
     time: "12/25 17:00 – 22:00",
-    info: { icon: "coin", items: ["내 제안 +40,000"] },
+    info: { icon: "handCoin", items: ["내 제안 +40,000"] },
     step: 1,
     progressLabel: "1/4 단계",
     status: { icon: "clockAlarm", strong: "사장님 승인을 기다리고 있어요" },
@@ -123,7 +123,7 @@ export const DEAL_CARDS: DealCardData[] = [
     info: { icon: "coin", items: ["총 보상 90,000원"] },
     step: 4,
     progressLabel: "4/4 단계",
-    status: { icon: "calendar", strong: "근무 시작까지 D-6", text: "1시간 전에 알려드려요" },
+    status: { icon: "clockAlarm", strong: "근무 시작까지 D-6", text: "1시간 전에 알려드려요" },
     action: { label: "근무 정보 보기", to: "/result/won" },
   },
   {

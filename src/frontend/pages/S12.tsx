@@ -3,7 +3,7 @@
 // shift:<id> 의 deal.* 가 오면 다시 부른다 (근무자가 A06에서 동의하면 바로 반영).
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Body, Button, ChipGroup, CtaBar, Empty, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Body, Button, ChipGroup, CtaBar, Empty, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { won } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
@@ -14,7 +14,7 @@ import type { DealSummary } from "../mocks/deals.ts";
 import { Pending } from "./_pending.tsx";
 import moneySafeHero from "../assets/icons/money-safe-hero.svg";
 import checkDark from "../assets/icons/check-dark.svg";
-import { CheckStep, StripeBar } from "./_A07Result.tsx";
+import { StepCard, StripeBar, type Step } from "./_A07Result.tsx";
 import "./S12.css";
 
 const STEPS = ["승인", "최종 선택", "합의와 예치", "근무 확정"];
@@ -23,7 +23,7 @@ const CURRENT_STEP = 2; // 0부터. "합의와 예치"
 const METHODS = ["카드", "계좌이체", "간편결제"];
 
 const AGREEMENTS = [
-  { id: "terms", label: "근무 조건에 동의해요 (근무자와 요청자 모두 동의 필요)", required: true },
+  { id: "terms", label: "근무 조건에 동의해요 (양측 모두 동의 필요)", required: true },
   { id: "policy", label: "취소와 정산 정책을 확인했어요", required: true },
   { id: "alarm", label: "알림 수신에 동의해요 (선택)", required: false },
 ];
@@ -66,6 +66,14 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
   });
   const [agreed, setAgreed] = useState<Record<string, boolean>>({ terms: true, policy: true, alarm: false });
   const canSubmit = AGREEMENTS.every((a) => !a.required || agreed[a.id]);
+  const CONDITIONS: Step[] = [
+    { label: "사장님 승인", meta: [d.approvedAt, "사장님의 OK를 받았어요"].filter(Boolean) },
+    { label: "대타 선택", meta: [d.selectedAt, d.worker] },
+    { label: "근무 시간 확인", meta: ["겹치는 확정 근무 없음"] },
+    { label: "지원자 동의", meta: [d.workerAgreedAt ?? "응답 대기"], state: workerOk ? "done" : "current" },
+    { label: "추가 보상 예치", meta: iAgreed ? [d.requesterAgreedAt!, `${won(d.extra)}원 예치`] : ["지금 내 차례", `${won(d.extra)}원 예치`], state: iAgreed ? "done" : workerOk ? "current" : "pending" },
+  ];
+  const left = CONDITIONS.filter((s) => (s.state ?? "done") !== "done").length;
 
   return (
     <Screen>
@@ -85,15 +93,11 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
           <h2 className="t-heading-l c-strong">추가 보상을 예치하면 대타 근무가 확정돼요</h2>
         </div>
 
-        <section className="ds-card" style={{ gap: 10 }}>
-          <p className="t-heading-s c-strong">근무 확정 조건</p>
-          <CheckStep label="사장님 승인" meta={[d.approvedAt, "사장님의 OK를 받았어요"].filter(Boolean)} />
-          <CheckStep label="대타 선택" meta={[d.selectedAt, d.worker]} />
-          <CheckStep label="지원자 동의" meta={[d.workerAgreedAt ?? "응답 대기"]} state={workerOk ? "done" : "current"} />
-          <CheckStep label="추가 보상 예치" meta={iAgreed ? [d.requesterAgreedAt!, `${won(d.extra)}원`] : ["지금", `${won(d.extra)}원`]} state={iAgreed ? "done" : workerOk ? "current" : "pending"} />
-          <CheckStep label="근무 시간 확인" meta={["겹치는 확정 근무 없음"]} />
-          <p className="t-body-xs c-alt">모든 조건이 충족되면 근무가 확정돼요.</p>
-        </section>
+        <StepCard
+          title={left ? `근무 확정까지 ${left}단계 남았어요` : "근무가 확정됐어요"}
+          caption={iAgreed ? `${d.worker}님이 동의하면 바로 확정돼요.` : workerOk ? "추가 보상을 예치하면 바로 확정돼요." : "먼저 예치해 두면 지원자가 동의하는 순간 확정돼요."}
+          steps={CONDITIONS}
+        />
 
         <section className="ds-card" style={{ gap: 8 }}>
           <p className="t-heading-s c-strong">근무 계약 요약</p>
@@ -105,11 +109,13 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
         </section>
 
         <section className="s12-payment">
-          <p className="t-heading-s c-white">보상과 지급 흐름</p>
+          <p className="t-heading-s c-strong">보상과 지급 흐름</p>
           <InfoRow label="기본 급여" value={<Meta items={[`${won(d.base)}원`, "사장님 → 근무자"]} className="" />} />
           <InfoRow label="추가 보상" value={<Meta items={[`${won(d.extra)}원`, "요청자 → 근무자"]} className="" />} />
-          <InfoRow label="총 보상" value={<span className="lime">{won(d.total)}원</span>} />
+          <InfoRow label="총 보상" value={<span className="total">{won(d.total)}원</span>} />
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 8 }}>
           <SectionTitle title="취소와 분쟁 처리" action="자세히" />
@@ -119,11 +125,15 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
           <InfoRow label="분쟁" value="증빙 확인 후 정산" />
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <p className="t-heading-s c-normal">예치 수단 (모의)</p>
           <ChipGroup options={METHODS} value={method} onChange={setMethod} />
           <p className="t-body-xs c-alt">테스트 결제이며 실제 금액은 청구되지 않아요.</p>
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 12 }}>
           {AGREEMENTS.map((a) => (
@@ -143,7 +153,7 @@ function Confirm({ d, reload }: { d: DealSummary; reload: () => void }) {
             : iAgreed
               ? `예치했어요. ${d.worker}님이 동의하면 근무가 확정돼요.`
               : workerOk
-                ? `${d.worker}님이 조건에 동의했어요. 예치하면 크리스마스 근무가 확정돼요.`
+                ? `${d.worker}님이 동의했어요. 예치하면 근무가 확정돼요.`
                 : `${d.worker}님의 동의를 기다리고 있어요. 먼저 예치해 두면 동의하는 순간 확정돼요.`)
         }
       >

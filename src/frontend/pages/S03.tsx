@@ -1,7 +1,7 @@
 // S03 대타 상세 · A02 경매 상세 — Figma 34:292
 // GET /shifts/:id. shift:<id> 이벤트(지원·마감)가 오면 다시 부른다. "이 조건으로 지원" = POST /shifts/:id/bids {}
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, MapView, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, Button, CtaBar, Dot, Icon, InfoRow, MapView, Screen, SectionDivider, SectionTitle, SpeechBubble } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { directionsUrl, distanceLabel, hasCoords, useMyLocation } from "../lib/geo.ts";
 import { isMock } from "../lib/mockMode.ts";
@@ -10,8 +10,8 @@ import { useTopic } from "../lib/realtime.ts";
 import { useMe } from "../lib/session.ts";
 import { Pending } from "./_pending.tsx";
 import mapArt from "../assets/img/s03-location-map.svg";
-import pinTail from "../assets/icons/s03-pin-tail.svg";
 import locationWhite from "../assets/icons/s03-location-white.svg";
+import clock from "../assets/icons/clock-alarm.svg";
 import soloGroup from "../assets/icons/s03-solo-group.svg";
 import "./S03.css";
 
@@ -43,10 +43,7 @@ export default function S03() {
         <div className="s03-map">
           <img src={mapArt} alt="" className="art" />
           <div className="pin">
-            <div className="bubble">
-              <span className="label t-label-xs-md">{SHIFT.store}</span>
-              <img src={pinTail} width={14} height={7} alt="" />
-            </div>
+            <SpeechBubble label={SHIFT.store} />
             <span className="marker">
               <img src={locationWhite} width={20} height={20} alt="" />
             </span>
@@ -86,12 +83,14 @@ export default function S03() {
         </header>
 
         <section className="s03-pay">
-          <p className="t-heading-s c-white">보상</p>
+          <p className="t-heading-s c-strong">보상</p>
           <PayRow label="기본 급여" value={[SHIFT.base, "사장님 확정"]} />
           <PayRow label="첫 추가 보상" value={[SHIFT.extra, "요청자 지급"]} />
           <PayRow label="총 보상" value={[SHIFT.total]} highlight />
-          <p className="t-body-xs note">희망 추가 보상을 제안할 수 있어요. 마감 전까지 다시 제안할 수 있어요.</p>
+          <p className="t-body-xs note">마감 전까지 희망 추가 보상을 다시 제안할 수 있어요.</p>
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="경매 현황" />
@@ -101,23 +100,25 @@ export default function S03() {
                 <img src={soloGroup} width={24} height={24} alt="" />
               </span>
               <p className="t-heading-l c-strong">{SHIFT.applicants}</p>
-              <p className="t-label-xs-md c-alt">지원자</p>
+              <p className="t-label-xs-md c-neutral">지원자</p>
             </div>
             <div className="stat">
               <span className="tile">
-                <Icon name="money-candle" className="s03-candle" />
+                <img src={clock} width={24} height={24} alt="" />
               </span>
               <p className="t-heading-l c-strong">{SHIFT.remaining}</p>
-              <p className="t-label-xs-md c-alt">경매 마감까지</p>
+              <p className="t-label-xs-md c-neutral">경매 마감까지</p>
             </div>
           </div>
           <InfoRow label="경매 마감" value={SHIFT.auctionEnd} />
           <InfoRow label="근무 확정 기한" value={SHIFT.confirmBy} />
           <div className="ds-row" style={{ gap: 6, alignItems: "flex-start" }}>
             <Icon name="lock" size={18} />
-            <p className="t-body-xs c-alt">비공개 입찰이에요. 다른 지원자의 제안 금액과 개인정보는 볼 수 없어요.</p>
+            <p className="t-body-xs c-alt">다른 지원자의 제안 금액과 개인정보는 볼 수 없어요.</p>
           </div>
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="근무 정보" />

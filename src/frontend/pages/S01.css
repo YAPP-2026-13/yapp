@@ -1,21 +1,27 @@
-.s01-filters { display: flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+/* 탭 · 시세 카드 · 긴급 배너 사이는 12px (화면 기본 간격 20px) */
+.s01-market-link { display: block; margin-top: -8px; color: inherit; }
+.s01-filters { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
 .s01-filters .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex: none; }
-.s01-emergency { padding: 14px; cursor: pointer; }
-.s01-icon-tile { width: 48px; height: 48px; border-radius: var(--radius-xl); background: var(--accent-lime-default); display: flex; align-items: center; justify-content: center; flex: none; }
-.s01-candle-icon { width: 22px !important; height: 38px !important; }
-.s01-change { padding: 2px 6px; border-radius: var(--radius-md); background: var(--accent-red-default); color: var(--static-white); font-weight: 600; }
-.s01-market-box { display: flex; flex-direction: column; gap: 12px; padding: 10px 12px; border-radius: var(--radius-lg); background: linear-gradient(180deg, #ffffff 0%, #04c87a 100%); }
-.s01-metrics { display: flex; gap: 8px; }
+.ds-card.s01-emergency { margin-top: -8px; padding: 12px; cursor: pointer; }
+.ds-card.s01-market { padding: 0; overflow: hidden; }
+.s01-market .head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 0; }
+.s01-market .headline { padding: 0 16px; }
+.s01-market .average { font-size: 24px; }
+.s01-icon-tile { width: 48px; height: 48px; border-radius: var(--radius-xl); background: #e5e7ea; display: flex; align-items: center; justify-content: center; flex: none; }
+.s01-market-box { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: linear-gradient(180deg, #ffffff 0%, #04c87a 100%); }
 .s01-plot { position: relative; display: flex; align-items: flex-end; justify-content: space-between; }
 .s01-plot .grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--dim-white-25); }
 .s01-plot .candle { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.s01-plot .area { height: 116px; width: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.s01-plot .area { height: 116px; width: 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .s01-plot .wick { width: 2px; height: 8px; background: var(--dim-white-50); }
 .s01-plot .body { width: 16px; border-radius: 4px; background: linear-gradient(180deg, var(--accent-lime-default) 0%, #fcf8ed 45%, var(--accent-red-default) 100%); }
-.s01-plot .lbl { color: var(--accent-green-neutral); }
+.s01-plot .lbl { color: var(--text-normal-strong); }
+.s01-plot .now .lbl { font-weight: 700; }
+/* 불꽃은 8×10 자리에 놓고, 빛 번짐까지 포함된 32×34 이미지를 가운데 맞춘다 */
+.s01-plot .flame { position: relative; width: 8px; height: 10px; flex: none; }
+.s01-plot .flame img { position: absolute; left: -12px; top: -12px; max-width: none; }
 .s01-plot .now .wick { background: var(--accent-lime-default); }
 .s01-plot .now .body { box-shadow: 0 0 12px 0 #dfff73b3; }
-.s01-plot .now .lbl { color: var(--accent-lime-default); }
 .s01-plot .now-tag { padding: 1px 5px; border-radius: 4px; background: var(--accent-lime-default); color: var(--text-normal-strong); font-weight: 700; }
 .s01l-map-toggle { margin-left: auto; margin-right: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line-normal-neutral, #e1e2e4); border-radius: 999px; background: var(--background-normal-normal, #fff); cursor: pointer; }
 .s01l-map-toggle[aria-pressed="true"] { background: var(--accent-lime-default, #dfff73); border-color: transparent; }

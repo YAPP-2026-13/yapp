@@ -18,9 +18,9 @@ export const EXPIRED_VIEW: ExpiredView = {
   steps: [
     { label: "사장님 승인", meta: ["12/24 15:10"], state: "done" },
     { label: "대타 선택", meta: ["12/24 16:02"], state: "done" },
+    { label: "근무 시간 확인", state: "done" },
     { label: "지원자 동의", meta: ["응답 없음"], state: "pending" },
     { label: "추가 보상 예치", meta: ["진행 안 됨", "결제되지 않았어요"], state: "pending" },
-    { label: "근무 시간 확인", state: "done" },
   ],
 };
 
@@ -36,13 +36,13 @@ const toExpiredView = (d: DealView): ExpiredView => ({
   steps: [
     { label: "사장님 승인", meta: d.source === "auction" ? [d.approvedAt ? mdhm(d.approvedAt) : "승인 완료"] : ["직접 제안"], state: "done" },
     { label: "대타 선택", meta: [mdhm(d.createdAt)], state: "done" },
+    { label: "근무 시간 확인", state: "done" },
     { label: "지원자 동의", meta: [d.workerAgreedAt ? mdhm(d.workerAgreedAt) : "응답 없음"], state: d.workerAgreedAt ? "done" : "pending" },
     {
       label: "추가 보상 예치",
       meta: d.requesterAgreedAt ? [mdhm(d.requesterAgreedAt)] : ["진행 안 됨", "결제되지 않았어요"],
       state: d.requesterAgreedAt ? "done" : "pending",
     },
-    { label: "근무 시간 확인", state: "done" },
   ],
 });
 

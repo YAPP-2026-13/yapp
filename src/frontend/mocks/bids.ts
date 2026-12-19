@@ -1,5 +1,7 @@
 // S07 지원자 목록 · S08 지원자 상세(요청자) · A05 보상 협상(근무자) 화면 데이터 (Figma 예시 값)
 import type { Character } from "../pages/_charAvatar.tsx";
+import type { Offer } from "../ds/components.tsx";
+export type { Offer };
 
 export type Applicant = {
   id: string;
@@ -38,17 +40,7 @@ export const APPLICANTS_VIEW: ApplicantsView = {
   ],
 };
 
-/** 협상 내역 한 줄. from = 보는 사람 기준 (me | other) */
-export type Offer = {
-  from: "me" | "other";
-  status: "pending" | "expired";
-  who: string;
-  at: string;
-  kind: string;
-  amount: number;
-  delta?: string;
-  reason?: string;
-};
+/* 협상 내역 한 줄(Offer)은 ds OfferCard 의 타입. from = 보는 사람 기준 (me | other) */
 
 /** S08 — 요청자가 보는 지원 상세 */
 export type BidForRequester = {
@@ -87,9 +79,9 @@ export const BID_FOR_REQUESTER: BidForRequester = {
   basePay: 75000,
   offers: [
     { from: "me", status: "expired", who: "나", at: "12/19 14:00", kind: "첫 추가 보상", amount: 20000 },
-    { from: "other", status: "expired", who: "김하린", at: "14:02", kind: "새 제안", amount: 30000, delta: "최초 조건과 10,000원 차이", reason: "카페 마감 경력 2년이에요." },
-    { from: "me", status: "expired", who: "나", at: "15:10", kind: "다시 제안", amount: 25000, delta: "김하린 제안과 5,000원 차이", reason: "마감 청소까지 부탁드려요." },
-    { from: "other", status: "pending", who: "김하린", at: "15:32", kind: "새 제안", amount: 28000, delta: "내 다시 제안과 3,000원 차이", reason: "오픈 준비도 같이 할게요." },
+    { from: "other", status: "expired", who: "김하린", at: "14:02", kind: "새 제안", amount: 30000, delta: "최초 조건과 +10,000원 차이", request: "마감 정리까지 맡을게요." },
+    { from: "me", status: "expired", who: "나", at: "15:10", kind: "다시 제안", amount: 25000, delta: "김하린 제안과 −5,000원 차이", request: "마감 청소까지 부탁드려요." },
+    { from: "other", status: "pending", who: "김하린", at: "15:32", kind: "새 제안", amount: 28000, delta: "내 제안과 +3,000원 차이", request: "오픈 준비도 같이 할게요." },
   ],
   deadline: "마감 3시간 전",
   validUntil: "12/24 22:00까지 유효해요",
@@ -129,8 +121,8 @@ export const BID_FOR_WORKER: BidForWorker = {
   statusBadge: "경매 진행 중",
   offers: [
     { from: "other", status: "expired", who: "대타 요청자", at: "12/19 14:00", kind: "첫 추가 보상", amount: 20_000 },
-    { from: "me", status: "expired", who: "나", at: "14:02", kind: "새 제안", amount: 30_000, delta: "최초 조건과 10,000원 차이", reason: "카페 마감 경력 2년이에요." },
-    { from: "other", status: "pending", who: "대타 요청자", at: "15:10", kind: "다시 제안", amount: 25_000, delta: "내 제안과 5,000원 차이", reason: "마감 청소까지 부탁드려요." },
+    { from: "me", status: "expired", who: "나", at: "14:02", kind: "새 제안", amount: 30_000, delta: "최초 조건과 +10,000원 차이", request: "마감 정리까지 맡을게요." },
+    { from: "other", status: "pending", who: "대타 요청자", at: "15:10", kind: "다시 제안", amount: 25_000, delta: "내 제안과 −5,000원 차이", request: "마감 청소까지 부탁드려요." },
   ],
   active: true,
   agreed: null,

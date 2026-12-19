@@ -64,7 +64,7 @@ export default function S01L() {
       <AppBar title="곧 마감되는 대타" back />
       <main className="ds-body" style={{ gap: 16 }}>
         <div className="s01-filters">
-          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
+          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "shifts" } })}>
             <Icon name="tune" />
           </button>
           {chips.length ? (

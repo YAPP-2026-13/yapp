@@ -3,7 +3,7 @@
 // 빠른 답장 칩은 칩 글자를 그대로 보낸다. "거래 상세"는 내 역할에 맞는 거래 화면으로 (lib/api.chat.ts dealDetailPath).
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Button, Chip, Icon, Meta, Screen } from "../ds/index.ts";
+import { AppBar, Button, ChatBubble, Chip, Icon, Meta, Screen } from "../ds/index.ts";
 import { useChatRoom } from "../lib/api.chat.ts";
 import { useMe } from "../lib/session.ts";
 import { Pending } from "./_pending.tsx";
@@ -81,20 +81,9 @@ export default function C02() {
         <div className="c02-system">
           <Meta items={[H.openedAt, "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
         </div>
-        {messages.map((m) =>
-          m.from === "other" ? (
-            <div key={m.id} className="c02-line">
-              <CharAvatar character={H.partnerCharacter} size={28} />
-              <p className="c02-bubble other t-body-s">{m.text}</p>
-              <span className="t-label-xs-md c-assist">{m.time}</span>
-            </div>
-          ) : (
-            <div key={m.id} className="c02-line me">
-              <span className="t-label-xs-md c-assist">{m.time}</span>
-              <p className="c02-bubble me t-body-s">{m.text}</p>
-            </div>
-          ),
-        )}
+        {messages.map((m) => (
+          <ChatBubble key={m.id} from={m.from} message={m.text} time={m.time} avatar={<CharAvatar character={H.partnerCharacter} size={28} />} />
+        ))}
         <div ref={endRef} className="c02-end" />
       </div>
 

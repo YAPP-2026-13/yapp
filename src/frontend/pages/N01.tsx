@@ -38,6 +38,7 @@ export default function N01() {
       <AppBar
         title="알림"
         back
+        bell={false}
         action={
           q.data?.unread && !isMock() ? (
             <button type="button" className="t-body-xs c-alt" style={{ border: 0, background: "none", cursor: "pointer" }} onClick={readAll}>

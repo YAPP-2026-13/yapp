@@ -37,7 +37,7 @@ export default function S01B() {
         />
 
         <div className="s01b-filters">
-          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
+          <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter", state: { filterFrom: "workers" } })}>
             <Icon name="tune" />
           </button>
           {FILTERS.map((f) => (
@@ -75,12 +75,13 @@ export default function S01B() {
         </div>
 
         {me?.role !== "requester" && <div className="s01b-mine">
-          <div className="ds-row" style={{ gap: 12 }}>
-            <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
-              <p className="t-heading-s c-strong">나도 크리스마스에 일할 수 있어요</p>
-              <p className="t-body-xs c-alt">가능 시간을 등록하면 사장님과 알바생이 먼저 제안해요.</p>
-            </div>
-            <Icon name="money-candle" size={28} className="s01b-candle" />
+          <div className="ds-stack" style={{ gap: 4 }}>
+            <p className="t-heading-s c-strong">나도 크리스마스에 일할 수 있어요</p>
+            <p className="t-body-xs c-neutral">
+              가능 시간을 등록하면
+              <br />
+              사장님과 알바생이 먼저 제안해요.
+            </p>
           </div>
           <Button variant="secondary" onClick={() => navigate({ to: "/availability" })}>
             근무 가능 시간 등록

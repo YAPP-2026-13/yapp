@@ -3,7 +3,7 @@
 // shift:<id> 의 offer.countered(이 지원)·deal.selected 가 오면 다시 부른다.
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Badge, Button, CtaBar, Dot, Input, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Button, CtaBar, Dot, Input, OfferCard, Screen, SectionDivider, SectionTitle, signedWon } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -11,8 +11,6 @@ import { useTopic } from "../lib/realtime.ts";
 import type { BidForWorker, Offer } from "../mocks/bids.ts";
 import { Pending } from "./_pending.tsx";
 import heroVector from "../assets/icons/a05-hero-vector.svg";
-import avatarOther from "../assets/icons/a05-avatar-other.svg";
-import avatarMe from "../assets/icons/a05-avatar-me.svg";
 import "./A05.css";
 
 const won = (n: number) => n.toLocaleString("ko-KR");
@@ -71,10 +69,9 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
 
   const counter = () => {
     if (!amountNum) return;
-    const diff = Math.abs(amountNum - latestOther.amount);
     setOffers((list) => [
       ...list.map((o) => ({ ...o, status: "expired" as const })),
-      { from: "me", status: "pending", who: "나", at: now(), kind: "새 제안", amount: amountNum, delta: `상대 제안과 ${won(diff)}원 차이`, reason: reason || undefined },
+      { from: "me", status: "pending", who: "나", at: now(), kind: "새 제안", amount: amountNum, delta: `상대 제안과 ${signedWon(amountNum - latestOther.amount)}원 차이`, request: reason || undefined },
     ]);
     setAmount("");
     setReason("");
@@ -126,21 +123,25 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
           </div>
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack" style={{ gap: 10 }}>
           <SectionTitle title="보상 제안 내역" />
           {offers.map((o, i) => (
             <OfferCard key={i} offer={o} />
           ))}
-          <p className="t-body-xs c-alt">협상 내역은 양측 모두 볼 수 있어요. 다른 지원자의 제안은 공개되지 않아요.</p>
+          <p className="t-body-xs c-alt">양측 모두 볼 수 있고, 다른 지원자의 제안은 공개되지 않아요.</p>
         </section>
 
         <section className="a05-accept">
-          <p className="t-heading-s c-white">+{won(accepted)}원을 수락하면</p>
+          <p className="t-heading-s c-strong">+{won(accepted)}원을 수락하면</p>
           <Row label="기본 급여" value={[`${won(BASE)}원`, "사장님 지급"]} />
           <Row label="추가 보상" value={[`+${won(accepted)}원`, "요청자 지급"]} />
           <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />
           <Row label="시간당 환산" value={[`약 ${won(Math.round(total / WORK_HOURS / 100) * 100)}원 (휴게 제외 ${WORK_HOURS}시간)`]} />
         </section>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }}>
           <p className="t-heading-s c-strong">다시 제안하기</p>
@@ -175,7 +176,7 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
           <Button onClick={() => navigate({ to: `/bids/${v.bidId}/final` })}>최종 조건 확인하기</Button>
         </CtaBar>
       ) : (
-        <CtaBar hint={act.error ?? "수락해도 바로 확정되지 않아요. 사장님 승인과 최종 선택 뒤에 확정돼요."}>
+        <CtaBar hint={act.error ?? "수락해도 사장님 승인과 최종 선택 뒤에 근무가 확정돼요."}>
           <Button variant="secondary" disabled={act.pending || (!isMock() && !othersPending)} onClick={() => act.run("reject")}>
             제안 거절
           </Button>
@@ -188,38 +189,6 @@ function Negotiate({ v, reload }: { v: BidForWorker; reload: () => void }) {
         </CtaBar>
       )}
     </Screen>
-  );
-}
-
-/** WF/Offer Card — 상대 제안은 왼쪽, 내 제안은 오른쪽 */
-function OfferCard({ offer: o }: { offer: Offer }) {
-  const tone = o.status === "expired" ? "expired" : o.from === "other" ? "other" : "me";
-  return (
-    <div className={`a05-offer ${o.from}`}>
-      <div className={`bubble ${tone}`}>
-        <div className="head">
-          <img src={o.from === "me" ? avatarMe : avatarOther} width={20} height={20} alt="" />
-          <span className="ds-meta who t-label-xs-md">
-            <span>{o.who}</span>
-            <Dot />
-            <span>{o.at}</span>
-          </span>
-          {o.status === "expired" ? (
-            <span className="status t-label-xs-md">만료</span>
-          ) : o.from === "other" ? (
-            <Badge tone="lime">응답 필요</Badge>
-          ) : (
-            <span className="status t-label-xs-md">상대 응답 대기</span>
-          )}
-        </div>
-        <p className="kind t-body-s">{o.kind}</p>
-        <div className="amount-row">
-          <span className={`amount ${o.status === "pending" ? "t-heading-xl" : "t-heading-m"}`}>+{won(o.amount)}원</span>
-          {o.delta && <span className="delta t-label-xs-md">{o.delta}</span>}
-        </div>
-        {o.reason && <p className="reason t-body-s">{o.reason}</p>}
-      </div>
-    </div>
   );
 }
 

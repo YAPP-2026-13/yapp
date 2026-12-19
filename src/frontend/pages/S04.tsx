@@ -2,16 +2,17 @@
 // POST /shifts → 지원자 목록(S07)으로. 목 모드면 서버 없이 r1 지원자 목록으로.
 import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, MapView, Screen, ToggleRow } from "../ds/index.ts";
+import { AppBar, Body, Button, ChipGroup, CtaBar, Field, Icon, Input, MapView, Screen, SectionDivider, ToggleRow } from "../ds/index.ts";
 import { api, type CreateShiftInput } from "../lib/api.ts";
 import { SEONGSU_STATION, searchPlaces, type LatLng, type Place } from "../lib/geo.ts";
 import { digits, fromLocalInput, parseBreak, parseTime, toLocalInput, won } from "../lib/format.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction } from "../lib/query.ts";
-import moneyCandle from "../assets/icons/money-candle.svg";
+import snowmanGreeting from "../assets/img/s04-snowman-greeting.png";
 import "./S04.css";
 
 const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"];
+const REQUIRED = ["storeName", "address", "start", "end", "breakTime", "tasks", "requiredExperience", "basePay", "extraPay", "auctionDeadline", "confirmBy"] as const;
 
 /** 기본 마감·확정 기한: 12/24 22:00 · 12/25 08:00 (이미 지났으면 지금부터 3시간·13시간 뒤) */
 function defaultTimes() {
@@ -62,6 +63,8 @@ export default function S04() {
   const [earlyConfirm, setEarlyConfirm] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const setVal = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+  // 라벨에 "(선택)"이 없는 입력은 모두 필수 — 다 채우기 전엔 등록 버튼을 끈다 (근무 일자는 자동 지정)
+  const ready = category.length > 0 && REQUIRED.every((k) => f[k].trim());
 
   // ── 위치: Nominatim 검색(버튼·Enter, 600ms 디바운스) → 결과 고르기 → 지도 탭·핀 끌기로 다듬기
   const [spot, setSpot] = useState<LatLng | null>(null);
@@ -136,11 +139,13 @@ export default function S04() {
       <AppBar title="대타 등록" back />
       <Body gap={24}>
         <div className="s04-intro">
-          <div className="ds-stack" style={{ flex: 1, gap: 4 }}>
+          <span className="s04-snowman">
+            <img src={snowmanGreeting} alt="" />
+          </span>
+          <div className="ds-stack" style={{ gap: 4 }}>
             <p className="t-heading-l c-strong">크리스마스에 대신 일해 줄 사람을 찾아요</p>
             <p className="t-body-s c-alt">근무 조건을 등록하면 대타 지원을 받을 수 있어요.</p>
           </div>
-          <img src={moneyCandle} width={32} height={56} alt="" className="s04-candle" />
         </div>
 
         <Input label="사업장명" placeholder="예) 카페 소복 성수점" value={f.storeName} onChange={set("storeName")} />
@@ -199,10 +204,12 @@ export default function S04() {
         <Input label="업무 내용" placeholder="예) 음료 제조, 포스 계산, 마감 청소" value={f.tasks} onChange={set("tasks")} />
         <Input label="필요한 경력" placeholder="예) 카페 6개월 이상" value={f.requiredExperience} onChange={set("requiredExperience")} />
 
+        <SectionDivider />
+
         <section className="s04-auction">
           <div className="ds-stack" style={{ gap: 4 }}>
             <h2 className="t-heading-m c-strong">추가 보상을 얼마로 정할까요?</h2>
-            <p className="t-body-xs c-alt">기본 급여는 사장님이, 추가 보상은 내가 부담해요. 지원자는 추가 보상만 다시 제안할 수 있어요.</p>
+            <p className="t-body-xs c-alt">추가 보상은 내가 부담하고, 지원자가 다시 제안할 수 있어요.</p>
           </div>
           <Input label="기본 급여 (사장님 지급)" placeholder="75,000" suffix="원" inputMode="numeric" value={f.basePay} onChange={money(setVal("basePay"))} />
           <p className="t-body-xs c-alt">사장님과 협의되지 않은 급여는 확정 정보로 표시되지 않아요.</p>
@@ -214,16 +221,18 @@ export default function S04() {
           </div>
           <ToggleRow label="보상 협상 가능" description="지원자가 금액을 다시 제안할 수 있어요" on={negotiable} onChange={setNegotiable} />
           <Input label="경매 마감 시간" placeholder="12월 24일 (목) 22:00" type={M ? undefined : "datetime-local"} value={f.auctionDeadline} onChange={set("auctionDeadline")} />
-          <p className="t-body-xs c-alt">마감 후엔 새 지원과 보상 변경이 멈춰요. 받은 제안 중에선 계속 고를 수 있어요.</p>
+          <p className="t-body-xs c-alt">마감 후엔 지원·보상 변경이 멈추고, 받은 제안에서 골라요.</p>
           <Input label="근무 확정 기한" placeholder="12월 25일 (금) 08:00" type={M ? undefined : "datetime-local"} value={f.confirmBy} onChange={set("confirmBy")} />
-          <p className="t-body-xs c-alt">이때까지 사장님 승인과 최종 확정이 끝나지 않으면 거래가 만료돼요.</p>
-          <ToggleRow label="마감 전 확정 가능 (선택)" description="사장님 승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
+          <p className="t-body-xs c-alt">이때까지 승인과 최종 확정이 안 되면 거래가 만료돼요.</p>
+          <ToggleRow label="마감 전 확정 가능 (선택)" description="승인과 양측 동의가 끝나면 마감 전에 경매를 끝내요" on={earlyConfirm} onChange={setEarlyConfirm} />
         </section>
+
+        <SectionDivider />
 
         <Input label="기타 (선택)" placeholder="복장, 준비물, 유의사항" value={f.notes} onChange={set("notes")} />
       </Body>
       <CtaBar hint={submit.error ?? undefined}>
-        <Button disabled={submit.pending} onClick={() => submit.run()}>
+        <Button disabled={!ready || submit.pending} onClick={() => submit.run()}>
           {submit.pending ? "등록 중…" : "대타 경매 등록하기"}
         </Button>
       </CtaBar>

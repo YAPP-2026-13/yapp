@@ -13,7 +13,7 @@ import { Pending } from "./_pending.tsx";
 import soloGroupIcon from "../assets/icons/solo-group.svg";
 import waitingPersonIcon from "../assets/icons/waiting-person.svg";
 import confirmIcon from "../assets/icons/confirm.svg";
-import infoIcon from "../assets/icons/info.svg";
+import infoIcon from "../assets/icons/info-filled.svg";
 import avatarSheet from "../assets/img/avatar-characters.png";
 import "./S07.css";
 
@@ -56,7 +56,7 @@ export default function S07() {
       <Body>
         <section className="ds-stack" style={{ gap: 6 }}>
           <div className="ds-row" style={{ gap: 6 }}>
-            <Badge tone="green">{v.statusBadge}</Badge>
+            <Badge tone="mint">{v.statusBadge}</Badge>
             <Badge>{v.deadline}</Badge>
           </div>
           <Meta items={v.title} className="t-heading-m c-strong" />
@@ -91,9 +91,7 @@ export default function S07() {
           ))}
         </div>
 
-        <p className="t-body-xs c-alt">
-          제안 금액은 나에게만 보여요. 지원자끼리는 서로의 제안과 개인정보를 볼 수 없어요. 최저가 지원자를 자동으로 추천하거나 확정하지 않아요.
-        </p>
+        <p className="t-body-xs c-alt">제안 금액은 나에게만 보이고, 자동으로 확정되지 않아요.</p>
       </Body>
       <CtaBar hint="사장님이 승인한 지원자 중에서 최종 선택할 수 있어요">
         <Button onClick={() => navigate({ to: `/shifts/${shiftId}/share` })}>사장님께 승인 요청하기</Button>
@@ -126,7 +124,7 @@ function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
           <p className="t-heading-s c-strong">{a.name}</p>
           <Meta items={a.meta} className="t-body-xs c-alt" />
         </div>
-        {a.approved ? <Badge tone="green">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}
+        {a.approved ? <Badge tone="mint">사장님 승인</Badge> : <span className="ds-badge t-label-xs-md s07-badge-wait">승인 대기</span>}
       </Link>
       <div className="s07-offer">
         <span className="t-label-xs-md">희망 추가 보상</span>
@@ -140,7 +138,7 @@ function ApplicantCard({ a, shiftId }: { a: Applicant; shiftId: string }) {
         {a.approved ? (
           <Button onClick={() => navigate({ to: `/shifts/${shiftId}/select` })}>선택하기</Button>
         ) : (
-          <Button variant="secondary" disabled className="s07-disabled">
+          <Button variant="secondary" disabled>
             승인 대기
           </Button>
         )}

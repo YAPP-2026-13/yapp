@@ -1,14 +1,24 @@
 // S02 필터 — Figma 34:206 (홈 위에 뜨는 바텀시트)
 import { useRef, useState } from "react";
-import { useRouter } from "@tanstack/react-router";
-import { Button, ChipGroup, Field, Input, MultiChipGroup, Screen, ToggleRow } from "../ds/index.ts";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { BottomSheet, Button, ChipGroup, Field, Input, MultiChipGroup, ToggleRow } from "../ds/index.ts";
 import { api, type ShiftQuery } from "../lib/api.ts";
 import { useMyLocation } from "../lib/geo.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useQuery } from "../lib/query.ts";
 import cancelIcon from "../assets/icons/s02-cancel.svg";
 import thumbIcon from "../assets/icons/s02-range-thumb.svg";
+import S01 from "./S01.tsx";
+import S01B from "./S01B.tsx";
+import S01L from "./S01L.tsx";
 import "./S02.css";
+
+// 어느 화면에서 열었는지 기억해, 시트 뒤에 원래 보던 화면을 깐다 (없으면 홈)
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    filterFrom?: "workers" | "shifts";
+  }
+}
 
 const TIMES = ["오전", "오후", "저녁", "종일"];
 const CATEGORIES = ["카페", "음식점", "판매", "행사", "기타"];
@@ -42,7 +52,7 @@ const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export default function S02() {
   const router = useRouter();
-  const close = () => router.history.back();
+  const from = useRouterState({ select: (s) => s.location.state.filterFrom });
 
   const [time, setTime] = useState(DEFAULTS.time);
   const [hours, setHours] = useState(DEFAULTS.hours);
@@ -81,7 +91,7 @@ export default function S02() {
     sort: sortKey,
   };
   const count = useQuery(() => api.shiftCount(query), [JSON.stringify(query)]);
-  const apply = () => {
+  const apply = (close: () => void) => {
     if (isMock()) return close();
     const search = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined && v !== ""));
     router.navigate({ to: "/shifts", search: search as never });
@@ -102,9 +112,13 @@ export default function S02() {
   };
 
   return (
-    <Screen>
-      <div className="s02-dim" onClick={close}>
-        <section className="s02-sheet" role="dialog" aria-label="필터" onClick={(e) => e.stopPropagation()}>
+    <BottomSheet
+      label="필터"
+      className="s02-sheet"
+      backdrop={from === "workers" ? <S01B /> : from === "shifts" ? <S01L /> : <S01 />}
+      onClosed={() => router.history.back()}
+      header={(close) => (
+        <>
           <div className="s02-handle" />
           <div className="s02-title">
             <h2 className="t-heading-l c-strong">필터</h2>
@@ -112,76 +126,77 @@ export default function S02() {
               <img src={cancelIcon} width={24} height={24} alt="" />
             </button>
           </div>
+        </>
+      )}
+      footer={(close) => (
+        <>
+          <Button variant="secondary" block={false} className="s02-reset" onClick={reset}>
+            초기화
+          </Button>
+          <Button onClick={() => apply(close)}>대타 {count.data ?? "-"}건 보기</Button>
+        </>
+      )}
+    >
+      <Field label="지역">
+        <Input placeholder="성수동, 화양동 외 1곳 (3km 이내)" value={region} onChange={(e) => setRegion(e.target.value)} />
+        <ChipGroup options={DISTANCES} value={distance} onChange={setDistance} />
+      </Field>
 
-          <Field label="지역">
-            <Input placeholder="성수동, 화양동 외 1곳 (3km 이내)" value={region} onChange={(e) => setRegion(e.target.value)} />
-            <ChipGroup options={DISTANCES} value={distance} onChange={setDistance} />
-          </Field>
+      <Field label="근무 시간 (12/25)">
+        <ChipGroup options={TIMES} value={time} onChange={pickTime} />
+        <RangeSlider
+          min={6}
+          max={24}
+          step={1}
+          value={hours}
+          onChange={(v) => {
+            setHours(v);
+            setTime([]);
+          }}
+          label={`${hh(hours[0])} – ${hh(hours[1])}`}
+          hint={`${hours[1] - hours[0]}시간`}
+          minLabel="06:00"
+          maxLabel="24:00"
+        />
+      </Field>
 
-          <Field label="근무 시간 (12/25)">
-            <ChipGroup options={TIMES} value={time} onChange={pickTime} />
-            <RangeSlider
-              min={6}
-              max={24}
-              step={1}
-              value={hours}
-              onChange={(v) => {
-                setHours(v);
-                setTime([]);
-              }}
-              label={`${hh(hours[0])} – ${hh(hours[1])}`}
-              hint={`${hours[1] - hours[0]}시간`}
-              minLabel="06:00"
-              maxLabel="24:00"
-            />
-          </Field>
+      <Field label="업종">
+        <MultiChipGroup options={CATEGORIES} value={categories} onChange={setCategories} />
+      </Field>
 
-          <Field label="업종">
-            <MultiChipGroup options={CATEGORIES} value={categories} onChange={setCategories} />
-          </Field>
+      <Field label="보상">
+        <RangeSlider
+          min={30000}
+          max={150000}
+          step={5000}
+          value={pay}
+          onChange={setPay}
+          label={`${won(pay[0])} – ${won(pay[1])}원`}
+          hint="기본 급여"
+          minLabel="30,000원"
+          maxLabel="150,000원+"
+        />
+        <Input
+          label="총 보상 최소"
+          placeholder="90,000"
+          suffix="원 이상"
+          inputMode="numeric"
+          value={minTotal}
+          onChange={(e) => setMinTotal(e.target.value)}
+        />
+        <ToggleRow label="추가 보상 있는 대타만" on={extra} onChange={setExtra} />
+      </Field>
 
-          <Field label="보상">
-            <RangeSlider
-              min={30000}
-              max={150000}
-              step={5000}
-              value={pay}
-              onChange={setPay}
-              label={`${won(pay[0])} – ${won(pay[1])}원`}
-              hint="기본 급여"
-              minLabel="30,000원"
-              maxLabel="150,000원+"
-            />
-            <Input
-              label="총 보상 최소"
-              placeholder="90,000"
-              suffix="원 이상"
-              inputMode="numeric"
-              value={minTotal}
-              onChange={(e) => setMinTotal(e.target.value)}
-            />
-            <ToggleRow label="추가 보상 있는 대타만" on={extra} onChange={setExtra} />
-          </Field>
+      <Field label="경력">
+        <ChipGroup options={CAREERS} value={career} onChange={setCareer} />
+      </Field>
 
-          <Field label="경력">
-            <ChipGroup options={CAREERS} value={career} onChange={setCareer} />
-          </Field>
+      <ToggleRow label="긴급 요청만 보기" description={`경매가 ${URGENT_HOURS}시간 안에 마감되는 요청`} on={urgent} onChange={setUrgent} />
 
-          <ToggleRow label="긴급 요청만 보기" description={`경매가 ${URGENT_HOURS}시간 안에 마감되는 요청`} on={urgent} onChange={setUrgent} />
-
-          <Field label="정렬">
-            <ChipGroup options={SORTS} value={sort} onChange={setSort} />
-          </Field>
-
-          <div className="s02-actions">
-            <Button variant="secondary" block={false} className="s02-reset" onClick={reset}>
-              초기화
-            </Button>
-            <Button onClick={apply}>대타 {count.data ?? "-"}건 보기</Button>
-          </div>
-        </section>
-      </div>
-    </Screen>
+      <Field label="정렬">
+        <ChipGroup options={SORTS} value={sort} onChange={setSort} />
+      </Field>
+    </BottomSheet>
   );
 }
 

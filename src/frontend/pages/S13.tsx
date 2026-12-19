@@ -3,7 +3,7 @@
 // user:<id> 알림(제안 도착·수락·거절·취소 등)이 오면 다시 부른다. 목 모드는 Figma 탭 4개 그대로.
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, Empty, ErrorBox, InfoRow, Loading, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, Empty, ErrorBox, InfoRow, Loading, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -11,9 +11,11 @@ import { useTopic } from "../lib/realtime.ts";
 import { useMe } from "../lib/session.ts";
 import { DEAL_TABS as TABS, type DealCardData as Deal, type DealTab as TabName, type StatusIcon } from "../mocks/deals.ts";
 import { AlarmLink } from "./_alarm.tsx";
+import calendarGreen from "../assets/icons/calendar-green.svg";
 import calendarRed from "../assets/icons/calendar-red.svg";
 import groupIcon from "../assets/icons/group.svg";
 import coinIcon from "../assets/icons/coin.svg";
+import handCoin from "../assets/icons/hand-coin.svg";
 import moneySafe from "../assets/icons/money-safe.svg";
 import clockAlarm from "../assets/icons/clock-alarm.svg";
 import calendarIcon from "../assets/icons/calendar.svg";
@@ -33,7 +35,7 @@ const EMPTY: Record<TabName, string> = {
   "확정 근무": "확정된 근무가 없어요.",
 };
 
-const ICONS: Record<StatusIcon, string> = { group: groupIcon, coin: coinIcon, moneySafe, clockAlarm, calendar: calendarIcon, crossCircle };
+const ICONS: Record<StatusIcon, string> = { group: groupIcon, coin: coinIcon, handCoin, moneySafe, clockAlarm, calendar: calendarIcon, crossCircle };
 
 export default function S13() {
   const navigate = useNavigate();
@@ -84,6 +86,8 @@ export default function S13() {
           ))
         )}
 
+        <SectionDivider />
+
         <section className="ds-stack s13-notis">
           <SectionTitle title="최근 알림" action="전체" onAction={() => navigate({ to: "/notifications" })} />
           {(notis.data ?? []).map((n) =>
@@ -114,7 +118,7 @@ function DealCard({ deal, onAction, onOffer, busy }: { deal: Deal; onAction: (to
       </div>
 
       <div className="ds-stack" style={{ gap: 4 }}>
-        <MetaLine icon={calendarRed}>{deal.time}</MetaLine>
+        <MetaLine icon={deal.cancelled ? calendarRed : calendarGreen}>{deal.time}</MetaLine>
         {deal.info && (
           <MetaLine icon={ICONS[deal.info.icon]}>
             {deal.info.items.map((it, i) => (

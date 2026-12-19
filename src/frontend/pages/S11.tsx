@@ -2,7 +2,7 @@
 // 지원자 중 사장님 승인(approved)만 고를 수 있다. POST /shifts/:id/select {bidId} → 거래 확정(S12)
 import { useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Body, Button, CtaBar, Empty, InfoRow, Meta, Screen, SectionTitle } from "../ds/index.ts";
+import { AppBar, Body, Button, CtaBar, Empty, InfoRow, Meta, Screen, SectionDivider, SectionTitle } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -58,6 +58,8 @@ function Select({ v }: { v: SelectView }) {
           ))}
         </section>
 
+        <SectionDivider />
+
         <section className="ds-stack s11-dim">
           <SectionTitle title={`승인되지 않은 지원자 ${NOT_APPROVED.length}명`} />
           {NOT_APPROVED.map((p) => (
@@ -67,7 +69,7 @@ function Select({ v }: { v: SelectView }) {
 
         {selected && (
           <div className="s11-summary">
-            <InfoRow label="총 보상" value={<span className="lime">{won(BASE_PAY + selected.extra)}원</span>} />
+            <InfoRow label="총 보상" value={<span className="total">{won(BASE_PAY + selected.extra)}원</span>} />
             <InfoRow label="내가 지급" value={`추가 보상 ${won(selected.extra)}원 (예치)`} />
             <InfoRow label="사장님 지급" value={`기본 급여 ${won(BASE_PAY)}원`} />
           </div>

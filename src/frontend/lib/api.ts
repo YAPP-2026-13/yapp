@@ -73,6 +73,7 @@ import {
   timeRange,
   won,
   workHours,
+  signedWon,
 } from "./format.ts";
 import { ApiError, del, get, patch, post, put, qs } from "./http.ts";
 import { isMock } from "./mockMode.ts";
@@ -189,7 +190,8 @@ const toMarket = (s: MarketStats): MarketView => {
   const money = (n: number | null) => (n === null ? "-" : won(n));
   return {
     average: s.averageTotal === null ? "-" : `${won(s.averageTotal)}원`,
-    change: s.changePercent === null ? "–" : `${s.changePercent >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.changePercent))}%`,
+    // TrendChip 이 ▲/▼ 를 그린다 → 숫자만 ("12%", 내리면 "-12%")
+    change: s.changePercent === null ? "–" : `${s.changePercent < 0 ? "-" : ""}${Math.abs(Math.round(s.changePercent))}%`,
     avgOffer: money(s.avgOfferTotal),
     avgDeal: money(s.avgDealTotal),
     open: `${s.openCount}건`,
@@ -288,7 +290,7 @@ const toOffers = (d: BidDetailView, viewer: "requester" | "worker", otherName: s
   return rows.map((r, i) => {
     const from = r.fromRole === viewer ? "me" : "other";
     const prev = rows[i - 1];
-    const diff = prev ? Math.abs(r.amount - prev.amount) : 0;
+    const diff = prev ? r.amount - prev.amount : 0;
     const prevWho = prev ? (prev.fromRole === viewer ? "내 제안" : `${otherName} 제안`) : "";
     return {
       from,
@@ -297,8 +299,8 @@ const toOffers = (d: BidDetailView, viewer: "requester" | "worker", otherName: s
       at: i === 0 || !sameDay(r.at, rows[i - 1]!.at) ? mdhm(r.at) : hm(r.at),
       kind: r.first ? "첫 추가 보상" : r.fromRole === "worker" ? "새 제안" : "다시 제안",
       amount: r.amount,
-      delta: prev ? (i === 1 ? `최초 조건과 ${won(diff)}원 차이` : `${prevWho}과 ${won(diff)}원 차이`) : undefined,
-      reason: r.reason ?? undefined,
+      delta: prev ? (i === 1 ? `최초 조건과 ${signedWon(diff)}원 차이` : `${prevWho}과 ${signedWon(diff)}원 차이`) : undefined,
+      request: r.reason ?? undefined,
     } satisfies Offer;
   });
 };
@@ -411,7 +413,7 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
       info: { icon: "coin", items: [`총 보상 ${won(deal?.totalPay ?? s.totalPay)}원`] },
       step: 4,
       progressLabel: "4/4 단계",
-      status: { icon: "calendar", strong: `${deal?.worker.name ?? "근무자"}님과 확정`, text: "채팅으로 근무 정보를 나눠요" },
+      status: { icon: "moneySafe", strong: `${deal?.worker.name ?? "근무자"}님과 확정`, text: "채팅으로 근무 정보를 나눠요" },
       action: deal ? { label: "근무 정보 보기", to: `/result/won?deal=${deal.id}` } : undefined,
     };
   }
@@ -441,7 +443,7 @@ const dealCardFromShift = (s: ShiftView, deal: DealView | undefined): DealCardDa
 const dealCardFromBid = (b: BidDetailView): DealCardData => {
   const time = timeRange(b.shift.date, b.shift.startTime, b.shift.endTime, " – ");
   const base = { id: `b-${b.id}`, tab: "내 지원 내역" as const, store: `${b.shift.storeName} (지원)`, time };
-  const offer = { icon: "coin" as const, items: [`내 제안 +${won(b.agreedAmount ?? b.amount)}`] };
+  const offer = { icon: "handCoin" as const, items: [`내 제안 +${won(b.agreedAmount ?? b.amount)}`] };
   if (b.status === "withdrawn" || b.status === "lost") {
     return {
       ...base,
@@ -455,7 +457,7 @@ const dealCardFromBid = (b: BidDetailView): DealCardData => {
     };
   }
   if (b.status === "won") {
-    return { ...base, badge: "확정", info: offer, step: 4, progressLabel: "4/4 단계", status: { icon: "calendar", strong: "낙찰됐어요" }, action: b.deal ? { label: "근무 정보 보기", to: `/result/won?deal=${b.deal.id}` } : undefined };
+    return { ...base, badge: "확정", info: offer, step: 4, progressLabel: "4/4 단계", status: { icon: "moneySafe", strong: "낙찰됐어요" }, action: b.deal ? { label: "근무 정보 보기", to: `/result/won?deal=${b.deal.id}` } : undefined };
   }
   if (b.deal?.status === "pending") {
     return { ...base, badge: "최종 선택됨", info: offer, step: 3, progressLabel: "3/4 단계", status: { icon: "moneySafe", strong: "최종 선택됐어요", text: "조건을 확인해 주세요" }, action: { label: "최종 확인하기", to: `/bids/${b.id}/final` } };

@@ -29,6 +29,7 @@ img { display: block; }
 .ds-screen.bg-home { background: var(--gradient-home); }
 .ds-screen.bg-alt { background: var(--background-normal-alternative); }
 .ds-body { display: flex; flex-direction: column; gap: 20px; padding: 20px 16px 24px; flex: 1; }
+.ds-section-divider { flex: none; height: 8px; margin: 0 -16px; border: 0; background: var(--fill-normal-interaction-hover); }
 .ds-stack { display: flex; flex-direction: column; }
 .ds-row { display: flex; align-items: center; }
 
@@ -56,8 +57,9 @@ img { display: block; }
   border-top: 1px solid var(--line-normal-neutral);
 }
 .ds-bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-normal-assistive); }
-.ds-bottomnav a.on { color: var(--text-primary-normal); }
-.ds-bottomnav a.on img { filter: none; }
+.ds-bottomnav a > span:last-child { color: var(--text-normal-alternative); }
+.ds-bottomnav a.on { color: var(--accent-red-default); }
+.ds-bottomnav a.on > span:last-child { color: var(--text-primary-normal); }
 
 /* ── Button ────────────────────────────────────────── */
 .ds-btn {
@@ -69,9 +71,10 @@ img { display: block; }
 }
 .ds-btn:active:not(:disabled) { transform: scale(0.98); }
 .ds-btn.block { width: 100%; }
-.ds-btn.primary { background: var(--fill-primary-normal-normal); color: var(--static-white); }
+.ds-btn.primary { background: var(--accent-lime-default); color: var(--text-normal-normal); }
 .ds-btn.primary:disabled { background: var(--fill-primary-normal-interaction-disable); color: var(--text-normal-assistive); cursor: default; }
 .ds-btn.secondary { background: var(--background-normal-normal); border-color: var(--line-normal-strong); color: var(--text-normal-strong); }
+.ds-btn.secondary:disabled { opacity: 0.4; cursor: default; }
 .ds-btn.text { background: none; color: var(--text-normal-alternative); height: auto; padding: 8px; }
 
 /* FAB */
@@ -80,7 +83,7 @@ img { display: block; }
   display: inline-flex; align-items: center; gap: 6px;
   padding: 12px 18px; border-radius: var(--radius-xl);
   background: var(--fill-primary-normal-normal); color: var(--static-white);
-  box-shadow: 0 6px 16px #ea494f40; cursor: pointer;
+  cursor: pointer;
 }
 
 /* CTA 바 (화면 하단 고정 버튼 영역) */
@@ -114,7 +117,7 @@ img { display: block; }
   transition: background .15s, color .15s, transform .08s;
 }
 .ds-chip:active { transform: scale(0.97); }
-.ds-chip.on { background: var(--accent-lime-default); border-color: var(--accent-lime-default); color: var(--text-primary-assistive); }
+.ds-chip.on { background: var(--accent-lime-default); border-color: var(--accent-lime-default); color: var(--text-primary-normal); }
 
 /* ── Badge / Tag ───────────────────────────────────── */
 .ds-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-md); white-space: nowrap; flex: none; }
@@ -123,17 +126,22 @@ img { display: block; }
 .ds-badge.outline { border: 1px solid var(--line-normal-strong); color: var(--text-normal-neutral); padding: 2px 7px; }
 .ds-badge.red { background: var(--fill-primary-normal-normal); color: var(--static-white); }
 .ds-badge.green { background: var(--tag-green-background); color: var(--tag-green-text); }
+.ds-badge.mint { background: var(--surface-green-strong); color: var(--tag-green-text); }
 .ds-badge.gold { background: var(--tag-gold-background); color: var(--tag-gold-text); }
 .ds-badge.lime { background: var(--accent-lime-default); color: var(--text-normal-strong); }
 
 /* ── Dot / Meta ────────────────────────────────────── */
 .ds-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--fill-primary-normal-interaction-disable); flex: none; }
 .ds-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ds-speech-bubble { display: flex; flex-direction: column; align-items: center; width: fit-content; }
+.ds-speech-bubble.left { align-items: flex-start; }
+.ds-speech-bubble .label { margin-bottom: -1px; padding: 6px 12px; border-radius: var(--radius-lg); background: var(--static-black); color: var(--static-white); white-space: nowrap; }
+.ds-speech-bubble.left img { margin-left: 16px; }
 
 /* ── Section Title ─────────────────────────────────── */
 .ds-section-title { display: flex; align-items: center; width: 100%; }
 .ds-section-title .title { flex: 1; color: var(--text-normal-strong); }
-.ds-section-title .action { color: var(--text-normal-alternative); background: none; border: 0; padding: 0; cursor: pointer; }
+.ds-section-title .action { color: var(--text-normal-neutral); background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* ── Card ──────────────────────────────────────────── */
 .ds-card {
@@ -148,16 +156,37 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-card.red { background: var(--surface-red-subtle); border-color: var(--line-primary-assistive); }
 
 /* ── Pay Box (기본 급여 / 추가 보상 / 총 보상) ───────── */
-.ds-pay { display: flex; gap: 8px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--accent-green-default); }
-.ds-pay > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ds-pay .k { color: var(--accent-green-neutral); }
-.ds-pay .v { color: var(--static-white); }
-.ds-pay .v.total { color: var(--accent-lime-default); }
+.ds-card.ds-shift { border-color: var(--line-normal-normal); }
+.ds-pay { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--accent-green-neutral); white-space: nowrap; }
+.ds-pay .breakdown { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ds-pay .line { display: flex; justify-content: space-between; }
+.ds-pay .k { color: var(--text-normal-neutral); }
+.ds-pay .v { color: var(--text-normal-normal); font-weight: 600; }
+/* 자리는 1px만 차지하고, 3px 점선을 가운데에 그린다 */
+.ds-pay .tear { position: relative; align-self: stretch; width: 1px; flex: none; }
+.ds-pay .tear::before { content: ""; position: absolute; inset: 0 -1px; background: repeating-linear-gradient(var(--dim-alpha-black50) 0 3px, transparent 3px 5.75px); opacity: .6; }
+.ds-pay .sum { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ds-pay .sum .k, .ds-pay .total { color: var(--accent-green-default); }
+.ds-pay .total { font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.0075em; }
+/* 절취선 위아래 홈. 가운데가 절취선에 온다 */
+.ds-pay .notch { position: absolute; right: 112.88px; width: 16.25px; height: 6px; }
+.ds-pay .notch.top { top: 0; }
+.ds-pay .notch.bottom { bottom: 0; }
+
+/* ── Trend Chip ────────────────────────────────────── */
+.ds-trend { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: var(--radius-md); background: var(--accent-red-default); color: var(--static-white); font-weight: 600; white-space: nowrap; flex: none; }
+
+/* ── Chat Bubble ───────────────────────────────────── */
+.ds-chat-bubble { display: flex; align-items: flex-end; gap: 6px; width: 100%; }
+.ds-chat-bubble.me { flex-direction: row-reverse; }
+.ds-chat-bubble .bubble { max-width: 240px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--fill-normal-interaction-hover); color: var(--text-normal-normal); white-space: pre-line; overflow-wrap: anywhere; }
+.ds-chat-bubble.me .bubble { background: var(--accent-green-default); color: var(--static-white); }
+.ds-chat-bubble .time { flex: none; color: var(--text-normal-assistive); white-space: nowrap; }
 
 /* ── Segmented ─────────────────────────────────────── */
-.ds-segmented { display: flex; height: 44px; padding: 4px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); width: 100%; }
-.ds-segmented button { flex: 1; border: 0; background: none; border-radius: var(--radius-lg); cursor: pointer; color: var(--text-normal-alternative); transition: background .15s, color .15s; }
-.ds-segmented button.on { background: var(--accent-lime-default); color: var(--text-normal-strong); }
+.ds-segmented { display: flex; height: 44px; padding: 4px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-pressed); width: 100%; }
+.ds-segmented button { flex: 1; border: 0; background: none; border-radius: var(--radius-lg); cursor: pointer; color: var(--text-normal-neutral); transition: background .15s, color .15s; }
+.ds-segmented button.on { background: var(--fill-normal-normal); color: var(--text-normal-strong); }
 
 /* ── Info Row (라벨 · 값) ──────────────────────────── */
 .ds-info-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
@@ -196,8 +225,65 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 /* ── Hour Timeline (S05 · S14) ─────────────────────── */
 .ds-timeline { display: flex; flex-direction: column; gap: 6px; width: 100%; user-select: none; }
 .ds-timeline .bar { position: relative; display: flex; gap: 2px; height: 40px; touch-action: none; }
-.ds-timeline .bar.readonly { height: 28px; }
+/* 보기 전용은 낮은 막대 (Figma 38:828) */
+.ds-timeline.readonly { gap: 8px; }
+.ds-timeline.readonly .bar { height: 28px; }
+.ds-timeline.readonly .cell { border-radius: 3px; }
 .ds-timeline .cell { flex: 1; border-radius: 4px; background: var(--fill-normal-interaction-pressed); transition: background .1s; }
-.ds-timeline .cell.on { background: var(--accent-green-default); }
-.ds-timeline .handle { position: absolute; top: 50%; width: 8px; height: 24px; margin: -12px 0 0 -4px; border-radius: 4px; background: #fff; border: 2px solid var(--accent-green-default); pointer-events: none; }
-.ds-timeline .scale { display: flex; justify-content: space-between; color: var(--text-normal-assistive); }
+.ds-timeline .cell.on { background: var(--color-green-50); }
+.ds-timeline .handle { position: absolute; top: 50%; width: 8px; height: 24px; margin: -12px 0 0 -4px; border-radius: 4px; background: var(--background-normal-normal); border: 2px solid var(--color-green-50); pointer-events: none; }
+.ds-timeline .scale { display: flex; justify-content: space-between; color: var(--text-normal-alternative); }
+
+/* ── Bottom Sheet ──────────────────────────────────── */
+.ds-sheet-backdrop { position: fixed; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 430px; transform: translateX(-50%); overflow: hidden; }
+.ds-sheet-dim { position: fixed; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 430px; transform: translateX(-50%); display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; }
+/* 어두운 배경은 시트와 따로 흐려지도록 별도 층으로 둔다 */
+.ds-sheet-dim::before { content: ""; position: absolute; inset: 0; background: var(--dim-alpha-black50); animation: ds-sheet-dim-in .3s ease-out both; }
+.ds-sheet { position: relative; display: flex; flex-direction: column; max-height: calc(100% - 120px); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--background-normal-normal); animation: ds-sheet-in .42s cubic-bezier(.32, .72, 0, 1) both; }
+.ds-sheet-header { flex: none; display: flex; flex-direction: column; gap: 24px; padding: 12px 16px 0; }
+.ds-sheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 24px; padding: 24px 16px 12px; }
+.ds-sheet-footer { flex: none; display: flex; gap: 8px; padding: 12px 16px max(28px, env(safe-area-inset-bottom)); }
+.ds-sheet-dim.closing { pointer-events: none; }
+.ds-sheet-dim.closing::before { animation: ds-sheet-dim-out .26s ease-in both; }
+.ds-sheet-dim.closing .ds-sheet { animation: ds-sheet-out .26s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes ds-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ds-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes ds-sheet-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-sheet-dim-out { from { opacity: 1; } to { opacity: 0; } }
+/* 동작 줄이기: 움직임 없이 바로 열고 닫는다 (닫힘 신호인 animationend는 필요해서 1ms로 둔다) */
+@media (prefers-reduced-motion: reduce) {
+  .ds-sheet-dim::before, .ds-sheet,
+  .ds-sheet-dim.closing::before, .ds-sheet-dim.closing .ds-sheet { animation-duration: 1ms; }
+}
+
+/* ── Offer Card (보상 협상) ─────────────────────────── */
+.ds-offer { width: 288px; max-width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: var(--radius-xl); }
+.ds-offer.other { align-self: flex-start; border-top-left-radius: 0; background: var(--surface-green-subtle); }
+.ds-offer.me { align-self: flex-end; border-top-right-radius: 0; background: var(--accent-lime-default); }
+.ds-offer.accepted { background: var(--surface-green-subtle); }
+.ds-offer.other.expired { background: var(--fill-normal-interaction-hover); }
+.ds-offer.me.expired { background: var(--accent-lime-lighten, #faffe8); }
+.ds-offer .head { display: flex; align-items: center; gap: 6px; }
+.ds-offer .meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+/* 2px 선이지만 Figma처럼 간격 계산에는 넣지 않는다 */
+.ds-offer .bar { width: 2px; height: 13px; margin: 0 -1px; border-radius: 1px; background: var(--line-normal-strong); }
+.ds-offer .status { flex: none; padding: 3px 8px; border-radius: var(--radius-md); white-space: nowrap; }
+.ds-offer.other.pending .status { background: var(--accent-lime-default); color: var(--text-normal-strong); }
+.ds-offer.me.pending .status { background: var(--accent-green-default); color: var(--static-white); }
+.ds-offer.accepted .status { background: var(--status-positive); color: var(--static-white); }
+.ds-offer.expired .status { background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); }
+.ds-offer .price, .ds-offer .request { display: flex; flex-direction: column; gap: 2px; }
+/* 금액 옆에 차이를 붙인다. 오른쪽 여백까지 12px 더 쓰고, 그래도 길면 아랫줄로 내린다 */
+.ds-offer .amount-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-right: -12px; }
+.ds-offer .amount { color: var(--accent-green-default); }
+.ds-offer .amount.t-heading-xl { line-height: 1.34; letter-spacing: -0.02em; }
+.ds-offer.me.pending .amount { color: var(--text-normal-strong); }
+.ds-offer.expired .amount { color: var(--text-normal-neutral); }
+.ds-offer .delta { color: var(--text-normal-neutral); }
+.ds-offer.other.expired .delta { color: var(--text-normal-alternative); }
+.ds-offer .request { position: relative; padding-top: 10px; }
+.ds-offer .request::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line-normal-strong); }
+.ds-offer .label { display: flex; align-items: center; gap: 2px; }
+.ds-offer .text { color: var(--text-normal-normal); overflow-wrap: anywhere; }
+.ds-offer.other.pending .text { color: var(--text-normal-strong); }
+.ds-offer.expired .text { color: var(--text-normal-neutral); }

@@ -2,7 +2,7 @@
 import { useState } from "react";
 // GET /shifts/:id → POST /shifts/:id/bids {amount?, message} → 내 지원(A05)으로
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { AppBar, Button, Chip, CtaBar, Dot, Input, Screen } from "../ds/index.ts";
+import { AppBar, Button, Chip, CtaBar, Dot, Input, Screen, SectionDivider } from "../ds/index.ts";
 import { api } from "../lib/api.ts";
 import { isMock } from "../lib/mockMode.ts";
 import { useAction, useQuery } from "../lib/query.ts";
@@ -64,7 +64,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
             <Dot />
             <span>{SHIFT.category}</span>
           </div>
-          <div className="ds-meta t-body-xs c-alt">
+          <div className="ds-meta t-body-xs c-neutral">
             <span>{SHIFT.time}</span>
             <Dot />
             <span>{SHIFT.breakTime}</span>
@@ -75,7 +75,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
 
         <div className="s06-stats">
           <div className="stat">
-            <div className="ds-meta t-label-xs-md c-assist">
+            <div className="ds-meta t-label-xs-md c-alt">
               <span>기본 급여</span>
               <Dot />
               <span>사장님 지급</span>
@@ -83,10 +83,12 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
             <p className="t-heading-m c-strong">{won(SHIFT.base)}원</p>
           </div>
           <div className="stat">
-            <p className="t-label-xs-md c-assist">첫 추가 보상</p>
+            <p className="t-label-xs-md c-alt">첫 추가 보상</p>
             <p className="t-heading-m c-strong">+{won(SHIFT.firstExtra)}원</p>
           </div>
         </div>
+
+        <SectionDivider />
 
         <section className="ds-stack" style={{ gap: 10 }} role="radiogroup">
           <h3 className="t-heading-m c-strong">어떻게 지원할까요?</h3>
@@ -109,6 +111,8 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
             </span>
           </button>}
         </section>
+
+        <SectionDivider />
 
         {mode === "propose" && (
           <section className="ds-stack" style={{ gap: 10 }}>
@@ -134,7 +138,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
                 style={{ ["--pct" as string]: `${pct}%` }}
                 aria-label="희망 추가 보상"
               />
-              <div className="ds-row t-label-xs-md c-assist" style={{ justifyContent: "space-between" }}>
+              <div className="ds-row t-label-xs-md c-alt" style={{ justifyContent: "space-between" }}>
                 <span>0원</span>
                 <span>{won(MAX)}원</span>
               </div>
@@ -144,7 +148,7 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
                 <Chip key={q} label={`+${won(q)}`} selected={amount === q} onClick={() => setAmount(q)} />
               ))}
             </div>
-            <p className="t-body-xs c-alt">1,000원 단위로 제안해요. 다른 지원자의 제안 금액은 공개되지 않아요.</p>
+            <p className="t-body-xs c-alt">1,000원 단위로 제안해요. 다른 지원자는 볼 수 없어요.</p>
           </section>
         )}
 
@@ -156,11 +160,11 @@ function ApplyForm({ SHIFT }: { SHIFT: ApplyShift }) {
         </section>
 
         <Input label="제안 사유 (선택)" placeholder="예) 카페 마감 경력 2년이에요." value={reason} onChange={(e) => setReason(e.target.value)} />
-        <p className="t-body-xs c-alt">확정 전까지 다시 제안하거나 철회할 수 있어요. 최저가로 자동 선정되지 않고 요청자가 직접 골라요.</p>
+        <p className="t-body-xs c-alt">확정 전까지 수정·철회할 수 있고, 요청자가 직접 골라요.</p>
       </main>
 
       <CtaBar hint={submit.error ?? undefined}>
-        <Button disabled={submit.pending} onClick={() => submit.run()}>
+        <Button disabled={submit.pending || (mode === "propose" && amount === 0)} onClick={() => submit.run()}>
           {mode === "asis" ? "이 조건으로 지원하기" : `추가 보상 ${won(amount)}원 제안하기`}
         </Button>
       </CtaBar>
