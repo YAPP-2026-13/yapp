@@ -19,7 +19,10 @@ export default function render(root, params) {
   const focus = params.get('id');
   const mine = myWorkerIds(st);
 
-  root.append(h('div', { class: 'seg', style: 'margin-bottom:16px' }, TABS.map(([k, label]) => h('button', { class: `seg-btn${tab === k ? ' active' : ''}`, onclick: () => nav('s13', { tab: k }) }, label))));
+  const seg = h('div', { class: 'seg', style: 'margin-bottom:16px' }, TABS.map(([k, label]) => h('button', { class: `seg-btn${tab === k ? ' active' : ''}`, onclick: () => nav('s13', { tab: k }) }, label)));
+  root.append(seg);
+  // 뒤쪽 탭(확정 근무·대기 계약)이 골라져 있으면 탭 줄을 밀어 보이게 한다
+  requestAnimationFrame(() => { const on = seg.querySelector('.active'); if (on) seg.scrollLeft = Math.max(0, on.offsetLeft - seg.offsetLeft - 16); });
   // 최근 알림은 목록 아래에 (탭 내용이 먼저 그려진 뒤 붙인다)
   const mark = root.lastChild; // 다른 화면으로 다시 그려졌으면 붙이지 않는다
   queueMicrotask(() => { if (mark && mark.isConnected) root.append(recentAlerts(st)); });
@@ -40,6 +43,10 @@ export default function render(root, params) {
     root.append(h('div', { class: 'section-title' }, `보낸 제안 ${sent.length}`));
     root.append(sent.length ? h('div', { class: 'list' }, sent.map((o) => offerCard(o, false, st))) : h('div', { class: 'empty' }, '보낸 제안이 없어요.'));
   } else if (tab === 'confirmed') {
+    // S22 정산 내역으로 가는 길 (확정 근무의 지급·예치 상태)
+    root.append(h('button', { class: 'card card-link row between', style: 'width:100%;text-align:left;margin-bottom:12px', onclick: () => nav('s22') },
+      h('div', null, h('div', { class: 'card-title' }, '정산 내역 보기'), h('div', { class: 'small muted mt-sm' }, '기본 급여 · 추가 보상 예치 · 대기 보상 지급 상태')),
+      h('span', { class: 'muted', 'aria-hidden': 'true' }, '›')));
     const list = st.requests.filter((r) => LATE.includes(dealStage(r, st)) && (r.requesterId === st.me.id || st.applications.some((a) => a.requestId === r.id && a.selected && mine.includes(a.workerId))));
     if (!list.length) return root.append(empty('확정된 근무가 없어요.', '대타 찾기', 's01'));
     root.append(h('div', { class: 'list' }, list.map((r) => dealCard(r, st, true))));
