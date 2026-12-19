@@ -1,6 +1,6 @@
 // S09 사장님 승인 요청 · 링크 공유 (Claude) — 팀 피그마 프레임 36:535
 // 링크 #/s10?token=own-r1. file:// · 샌드박스에서도 맞는 링크가 되게 현재 주소에서 해시만 바꾼다.
-import { store, nowIso } from '../store.js';
+import { store, nowIso, server } from '../store.js';
 import { h, won, nav, toast, fmtDateTime } from '../ui.js';
 
 export const title = '사장님 승인 요청';
@@ -21,7 +21,7 @@ export default function render(root, params) {
   const pending = apps.filter((a) => a.ownerApproved == null).length;
   const msg = `사장님, ${String(r.date).slice(5).replace('-', '/')} ${r.start}–${r.end} ${r.shop} 대타 지원자 ${apps.length}명 승인 부탁드려요. (기본 급여 ${won(r.basePay)}, 간편 인증 코드 1225)\n${link}`;
 
-  const markShared = () => store.set((s) => {
+  const markShared = () => server.on ? server.run((a) => a.requests.share(r.id), (m) => toast(m, 'error')) : store.set((s) => {
     const x = s.requests.find((y) => y.id === r.id);
     if (!x) return;
     if (!x.sharedAt) x.sharedAt = nowIso();

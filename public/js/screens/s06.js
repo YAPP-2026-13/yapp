@@ -1,4 +1,4 @@
-import { store, nowIso, workHours, DEAL_STEPS, DEAL_END } from '../store.js';
+import { store, nowIso, workHours, DEAL_STEPS, DEAL_END, server } from '../store.js';
 import { won, nav, toast, loadAi } from '../ui.js';
 import { setup, esc, uid, emptyState, notify, dayLabel, MIN_HOURLY } from './s05.js';
 
@@ -124,6 +124,15 @@ export default function render(root, params) {
     if (!latest.negotiable && extra !== Number(latest.extraPay || 0)) return error('이 요청은 제시된 보상으로만 지원할 수 있어요.');
     const message = form.elements.message.value.trim();
     form.querySelector('[type=submit]').disabled = true;
+    if (server.on) {
+      // 서버 모드: 서버가 지원(또는 재제안)·알림을 처리한다
+      server.run(a => a.requests.apply(request.id, { proposedExtra: extra, message, workerId }), m => { form.querySelector('[type=submit]').disabled = false; error(m); }).then(ok => {
+        if (!ok) return;
+        toast(previous ? '새로운 지원 조건을 보냈어요.' : '지원이 완료됐어요. 요청자에게 알림을 보냈어요.');
+        nav('a05w', { id: request.id });
+      });
+      return;
+    }
     store.set(next => {
       // 근무자 기록이 없으면 임시(draft) 기록만 만든다. S05에서 처음 등록처럼 기본값으로 시작하게 하기 위해서다 (QA #13).
       if (!next.workers.some(item => item.id === workerId)) {

@@ -117,6 +117,7 @@ node scripts/smoke-api.mjs --spawn              # 서버를 따로 띄워 data/s
 | POST | `/api/applications/:id/accept-counter` | 본인 | 요청자 제안에 합의 → `agreedExtra = proposedExtra = 역제안`(역제안이 없으면 최초 추가 보상), `counterExtra = null` (auction.workerAccept와 같음) |
 | POST | `/api/applications/:id/reject-counter` | 본인 | 역제안 거절. 내 마지막 제안은 그대로 유효하고 내역에 `reject`가 남는다 (auction.workerReject) |
 | POST | `/api/applications/:id/accept` | 요청자 | 근무자 희망 금액에 합의 → `agreedExtra = proposedExtra` (`maxExtra` 이하) |
+| POST | `/api/applications/:id/requester-decline` | 요청자 | 이 지원자 거절 (S08 거절). `declined: true`로 표시만 하고 지원서는 남긴다 |
 | POST | `/api/applications/:id/withdraw` (또는 `DELETE /api/applications/:id`) | 본인 | 지원 철회. 지원서와 내역을 지운다 (auction.workerWithdraw). 확정 뒤에는 409 |
 | POST | `/api/applications/:id/decline` | 선택된 본인 | 최종 확정 거절 (a06 거절). 선택이 풀리고, 거래는 취소(예치 환불)되며, 요청은 승인 완료로 돌아간다 |
 | POST | `/api/applications/:id/agree` | 선택된 본인 | 조건 동의. 예치까지 돼 있으면 바로 확정 |
@@ -156,9 +157,26 @@ node scripts/smoke-api.mjs --spawn              # 서버를 따로 띄워 data/s
 | POST | `/api/notifications/:id/read`, `/api/notifications/read-all` | 읽음 |
 | POST | `/api/ai/:fn` | `draftPost·suggestExtra·matchScore·suggestStandby`. `ANTHROPIC_API_KEY`가 없으면 501(키는 넣지 않았음) |
 
-## store.js 서버 모드: api.js로 바꾸는 방법
+## store.js 서버 모드 (12-19 연결함)
 
-store.js는 고치지 않았다. 서버 모드를 켤 때 바꿀 곳만 적는다. 원칙은 세 가지다.
+**켜는 법**: `npm run seed` → `npm start`(포트는 `PORT=3100` 등) → `http://localhost:3100/?server=1#/s01`.
+`?server=1`이 주소에 있고 http(s)로 열었을 때만 켜진다. 기억하지 않으므로 파라미터 없이 열거나 dist 한 파일(file://, CSP `connect-src 'none'`)로 열면 언제나 지금 목업 그대로다.
+해시 이동(`#/s07?id=...`)과 S09 승인 링크는 `?server=1`을 그대로 가지고 간다.
+
+store.js 끝에 붙인 어댑터가 하는 일:
+
+- `SERVER`(= `serverEnabled()`): 서버 모드 여부. 서버 모드는 localStorage 키를 `solo-exchange:server-cache`로 따로 써서 목업 저장본(`solo-exchange:v1`)을 덮지 않는다.
+- 켜질 때 `/api/state`를 한 번 받고, 4초마다 다시 받는다. 탭이 숨었거나 입력 화면(s04·s05·s06·s08·s10·s11·s12·s15·s16·s17·s19·a05w·a06)이면 건너뛴다. 시각 말고 바뀐 게 없으면 다시 그리지 않는다.
+- 받은 상태의 대기·대기 제안 상태 값(영어)을 화면 라벨(한국어)로 바꾼다: `available→대기 가능`, `offered→제안 접수`, `contracted→대기 계약 확정`, `pending→제안 접수`, `accepted→대기 계약 확정`, `auto_rejected→자동 거절`, `rejected→거절`. 원래 값은 `serverStatus`에 남긴다.
+- `server.run(fn, onError)`: `fn(api)` 호출 → 상태 다시 받기. 실패하면 서버의 한국어 문구로 `onError`를 부르고 `null`을 돌려준다.
+- `server.demoRequesterReply(app, r)`, `server.demoOwnerApprove(r, ids)`: 1인 시연 '데모:' 버튼. `api.as(id)`로 상대(요청자·사업주) 이름표를 잠깐 빌린다.
+- `applicantCount(r)`: 서버 모드에선 `r.applicantCount`(서버가 셈), 목업에선 지금처럼 `applications`를 센다. S01 카드가 쓴다.
+- `store.reset()`: 서버 모드면 `POST /api/admin/reset` 뒤 다시 받는다.
+
+**서버로 연결한 화면 (12-19)**: S04 등록, S06 지원·재제안, A05W(다시 제안·수락·역제안 거절·철회·데모 3개), S07 데모 지원자 3명, S08(역제안·수락·거절·데모 근무자 수락), S09 공유, S10 사업주 승인, S11 최종 선택·데모 승인, A06(동의·거절·데모 예치), S12(예치·동의·데모 동의), S01 지원자 수. 각 화면은 `if (server.on) { server.run(...) ; return; }` 한 덩어리만 더했고 목업 코드는 그대로다.
+**아직 목업 그대로인 화면**: S13 상태 진행·직접 제안 수락, A07 대타 요청 닫기, S15~S23(직접 제안·대기 계약·긴급 호출·정산·사업주 대시보드), 알림 읽음. 서버 모드에서 이 화면의 `store.set` 변경은 다음 상태 받기(4초) 때 서버 값으로 되돌아간다.
+
+아래는 처음 설계할 때 적은 바꾸는 방법이다. 남은 화면을 연결할 때 쓴다. 원칙은 세 가지다.
 
 1. **읽기는 `/api/state` 한 번이면 된다.** 모양이 store.js와 같아서 화면 코드는 그대로 둔다.
 2. **쓰기는 화면이 `store.set(fn)`으로 직접 고치던 곳만 API 호출로 바꾼다.** 서버가 검증·알림·상태 변경을 다 하고, 끝나면 `pullState(store)`로 다시 받는다.
@@ -226,9 +244,9 @@ catch (e) { toast(e.message, 'error'); }
 
 ## 아직 안 한 것
 
-- **화면 연결**: 화면 연결은 프론트 워커 몫이다. store.js와 화면은 아직 localStorage만 쓴다. 위 표대로 바꾸면 된다.
+- **화면 연결**: 핵심 흐름(S04→S06→A05W→S07/S08→S09→S10→S11→A06→S12)은 연결했다. 나머지는 위 '아직 목업 그대로인 화면' 목록과 표대로 바꾸면 된다.
 - **app.js import**: `app.js`가 `import './api.js';`로 부른다(12f4099). 그래서 dist 빌드가 통과한다. 아무도 부르지 않는 동안에는 esbuild가 api.js 코드를 빼서 정적 링크에 네트워크 코드가 없다.
-- **지원자 수**: 서버 모드의 `/api/state`에는 남의 요청에 들어온 지원서가 없다(비공개 입찰). 목록 카드의 지원자 수는 `applications`를 세지 말고 `request.applicantCount`를 읽어야 한다.
+- **지원자 수**: 서버 모드의 `/api/state`에는 남의 요청에 들어온 지원서가 없다(비공개 입찰). S01은 `applicantCount(r)`로 바꿨다. 내 요청만 보는 S03·S07·S09·S10·S11·S13은 지원서를 다 받으므로 그대로 둔다.
 - **상태 이름**: 화면 일부(S17·S18·S20)는 한국어 상태('대기 계약 확정', '호출 수락')를 쓴다. 서버는 영어 키를 쓰지만 한국어 값도 저장·비교는 받아 준다.
 - **대기·긴급 목록 공개 범위**: 데모 화면이 그대로 돌도록 대기 제안·긴급 요청 목록은 공개로 두었다. 비공개는 대타 입찰(지원 금액·협상 내역)에만 건다.
 - **사업주 대시보드(S23)**: `/api/state?me=u1`은 내 요청의 ownerToken만 준다. 사업주 id로 부르면(`X-User-Id: own1`, `GET /api/requests`) 그 매장 요청의 토큰도 나온다. 다른 매장 요청의 승인 링크는 그 요청자만 연다.

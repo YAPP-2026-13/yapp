@@ -1,4 +1,4 @@
-import { store, DEAL_STEPS, DEAL_END } from '../store.js';
+import { store, DEAL_STEPS, DEAL_END, server } from '../store.js';
 import { won, nav, toast } from '../ui.js';
 import { setup, esc, emptyState, notify, maskName, dayLabel } from './s05.js';
 
@@ -85,6 +85,12 @@ export default function render(root, params) {
   const saveDecision = (approvedIds, rejectAll = false) => {
     form.querySelectorAll('button').forEach(button => { button.disabled = true; });
     const reviewedIds = new Set(applications.map(item => item.id));
+    if (server.on) {
+      // 서버 모드: 승인 링크 토큰 + 확인 코드로 서버가 승인·알림을 처리한다
+      server.run(a => a.owner.decide(token, String(request.ownerCode || '1225'), { approve: [...approvedIds], rejectAll, reviewed: [...reviewedIds] }), m => { form.querySelectorAll('button').forEach(button => { button.disabled = false; }); toast(m, 'error'); })
+        .then(ok => { if (ok) { toast('승인 결과를 전달했어요.'); nav('s10', { token, result: 'done' }); } });
+      return;
+    }
     store.set(next => {
       next.applications.filter(item => reviewedIds.has(item.id)).forEach(application => {
         const before = application.ownerApproved ?? null;

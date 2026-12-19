@@ -1,6 +1,6 @@
 // S01 홈 (Claude) — 팀 피그마 프레임 34:40(대타 구해요) · 38:587(S01-B 일할 수 있어요)
 // 시세 카드 → S25, 필터 칩 → S02, 긴급 띠 → S20, 대타 카드 → S03, 근무자 → S14, + 대타 등록 → S04
-import { store, hourlyOf, totalOf, workHours, dealStage } from '../store.js';
+import { store, hourlyOf, totalOf, workHours, dealStage, applicantCount } from '../store.js';
 import { h, won, nav, fmtLeft, maskName } from '../ui.js';
 
 export const title = '홈';
@@ -129,7 +129,7 @@ function chartBox(offers, deals) {
 
 // 피그마 WF/Shift Card
 export function requestCard(r, st) {
-  const apps = st.applications.filter((a) => a.requestId === r.id).length;
+  const apps = applicantCount(r, st); // 서버 모드는 비공개 입찰이라 서버가 센 수(applicantCount)를 쓴다
   const mine = r.requesterId === st.me.id;
   const left = fmtLeft(r.deadline);
   const brk = Number(r.breakMin) || 0;

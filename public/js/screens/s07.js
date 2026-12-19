@@ -1,6 +1,6 @@
 // S07 지원자 목록 · A04 지원자 리스팅 (Claude) — 팀 피그마 프레임 36:379
 // 금액은 store.extraOf(지원서) 하나만 쓴다 (QA #4: 역제안은 근무자가 받아들이기 전까지 금액에 안 들어감).
-import { store, workerOf, dealStage, nowIso, extraOf, negotiationOf } from '../store.js';
+import { store, workerOf, dealStage, nowIso, extraOf, negotiationOf, server } from '../store.js';
 import { h, won, nav, toast, loadAi, fmtDateTime, fmtLeft, fmtExp, avatar, maskName } from '../ui.js';
 
 export const title = '지원자 목록';
@@ -128,6 +128,15 @@ function bidCard(r, a, w) {
 
 function addDemoApplicants(r) {
   const picks = [['w1', 30000, '연말 경험 많아요. 바로 가능합니다.'], ['w5', r.extraPay, '처음 조건 그대로 좋아요!'], ['w6', (Number(r.extraPay) || 0) + 10000, '경력 2년, 마감까지 책임질게요.']];
+  if (server.on) {
+    // 서버 모드: 데모 근무자 이름표로 실제 지원을 넣는다
+    server.run(async (a) => {
+      for (const [workerId, extra, message] of picks) {
+        await a.as(workerId).requests.apply(r.id, { workerId, proposedExtra: Math.max(0, r.negotiable ? Number(extra) || 0 : Number(r.extraPay) || 0), message });
+      }
+    }, (m) => toast(m, 'error')).then((ok) => ok && toast('지원자 3명이 도착했어요', 'success'));
+    return;
+  }
   store.set((s) => {
     picks.forEach(([workerId, extra, message]) => {
       s.applications.push({ id: store.uid('a'), requestId: r.id, workerId, proposedExtra: Math.max(0, r.negotiable ? extra : r.extraPay), message, ownerApproved: null, selected: false, agreed: false, createdAt: nowIso() });

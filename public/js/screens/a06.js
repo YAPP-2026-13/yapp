@@ -2,7 +2,7 @@
 // 요청자가 나를 최종 선택한 뒤, 근무자가 조건과 합의된 보상에 동의하는 화면.
 // 동의(agreed) + 요청자 예치(deposit.paid)가 모두 끝나면 근무 확정 → A07-a 낙찰. (S12와 같은 필드를 쓴다)
 // 주소: #/a06?id=<요청 id>  또는  #/a06?app=<지원서 id>
-import { store, extraOf, nowIso } from '../store.js';
+import { store, extraOf, nowIso, server } from '../store.js';
 import { h, won, nav, toast } from '../ui.js';
 import {
   screen, badge, infoRow, checkStep, ctaBar, button, myAppOf, isMine, isConfirmed, overlapOf, overlaps,
@@ -57,6 +57,16 @@ export default function render(root, params) {
     if (!agreeBox.checked) return toast('근무 조건과 합의된 보상에 동의해 주세요', 'error');
     if (overlap) return toast(`${overlap.shop} 근무와 시간이 겹쳐요`, 'error');
     let done = false;
+    if (server.on) {
+      // 서버 모드: 동의·겹치는 지원 정리·확정 판단은 서버가 한다
+      agreeBtn.disabled = true;
+      server.run((a) => a.applications.agree(app.id), (m) => { agreeBtn.disabled = false; toast(m, 'error'); }).then((ok) => {
+        if (!ok) return;
+        if (isConfirmed(store.get().requests.find((x) => x.id === r.id) || r)) nav('a07', { id: r.id });
+        else toast('동의했어요. 요청자가 추가 보상을 예치하면 근무가 확정돼요.', 'success');
+      });
+      return;
+    }
     store.set((s) => {
       const A = s.applications.find((x) => x.id === app.id);
       const R = s.requests.find((x) => x.id === r.id);
@@ -88,6 +98,11 @@ export default function render(root, params) {
   agreeBox.addEventListener('change', () => { agreeBtn.disabled = !agreeBox.checked; });
 
   const decline = button('거절', () => {
+    if (server.on) {
+      server.run((a) => a.applications.decline(app.id), (m) => toast(m, 'error'))
+        .then((ok) => { if (ok) { toast('최종 선택을 거절했어요'); nav('s13', { tab: 'applied' }); } });
+      return;
+    }
     store.set((s) => {
       const A = s.applications.find((x) => x.id === app.id);
       const R = s.requests.find((x) => x.id === r.id);
@@ -104,6 +119,10 @@ export default function render(root, params) {
   const demoDeposit = agreed && !paid ? h('div', { class: 'au-demo' },
     h('p', null, '데모(시연용) · 요청자 역할을 흉내 내요'),
     button('데모: 요청자 추가 보상 예치', () => {
+      if (server.on) {
+        server.run((a) => a.as(r.requesterId).requests.deposit(r.id), (m) => toast(m, 'error')).then((ok) => ok && nav('a07', { id: r.id }));
+        return;
+      }
       store.set((s) => {
         const R = s.requests.find((x) => x.id === r.id);
         R.deposit = { paid: true, amount: extra, at: nowIso() };

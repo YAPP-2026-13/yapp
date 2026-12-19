@@ -1,6 +1,6 @@
 // S12 거래 확정 · 낙찰 조건 (Claude) — 팀 피그마 프레임 37:619
 // 추가 보상 예치(모의) + 근무자 동의 → 근무 확정. 금액은 store.extraOf 하나 (QA #4).
-import { store, workerOf, myWorkerIds, nowIso, extraOf } from '../store.js';
+import { store, workerOf, myWorkerIds, nowIso, extraOf, server } from '../store.js';
 import { h, won, nav, toast, fmtDate, fmtDateTime, maskName } from '../ui.js';
 
 export const title = '거래 확정';
@@ -25,7 +25,12 @@ export default function render(root, params) {
   const iAmWorker = myWorkerIds(st).includes(a.workerId) && store.role === 'worker';
   const requester = r.requesterId === st.me.id ? st.me.name : r.requesterName || '요청자';
 
-  const update = (fn, msg) => {
+  // 서버 모드: 예치는 요청자 이름표로, 동의는 근무자 이름표로 서버에 보낸다 (확정 판단·알림은 서버)
+  const update = (fn, msg, call) => {
+    if (server.on && call) {
+      server.run(call, (m) => toast(m, 'error')).then((ok) => ok && msg && toast(msg, 'success'));
+      return;
+    }
     store.set((s) => {
       const R = s.requests.find((x) => x.id === r.id);
       const A = s.applications.find((x) => x.id === a.id);
@@ -96,7 +101,7 @@ export default function render(root, params) {
     const chips = h('div', { class: 'seg wrap' });
     const drawChips = () => { chips.innerHTML = ''; chips.append(...PAY_METHODS.map((m) => h('button', { class: `seg-btn${method === m ? ' active' : ''}`, onclick: () => { method = m; drawChips(); } }, m))); };
     drawChips();
-    btn.onclick = () => update((R) => { R.deposit = { paid: true, amount: extra, method, at: nowIso() }; }, `${won(extra)}을 예치했어요 (모의)`);
+    btn.onclick = () => update((R) => { R.deposit = { paid: true, amount: extra, method, at: nowIso() }; }, `${won(extra)}을 예치했어요 (모의)`, (api) => api.as(r.requesterId).requests.deposit(r.id));
     sync();
     root.append(
       h('div', { class: 'section-title' }, '예치 수단 (모의)'),
@@ -111,21 +116,22 @@ export default function render(root, params) {
     root.append(h('div', { class: 'cta-bar' },
       h('div', { class: 'cta-note' }, a.agreed ? `${w.name}님이 조건에 동의했어요. 예치하면 크리스마스 근무가 확정돼요.` : `예치하고 ${w.name}님이 동의하면 크리스마스 근무가 확정돼요.`),
       btn,
-      !a.agreed ? demoAgree(w, update, iAmWorker) : null,
+      !a.agreed ? demoAgree(w, update, iAmWorker, a) : null,
     ));
   } else {
     root.append(h('div', { class: 'cta-bar' },
       h('div', { class: 'cta-note' }, confirmed ? '요청자·근무자·사업주에게 알림을 보냈어요.' : `추가 보상 ${won(r.deposit.amount)}을 예치했어요. ${w.name}님의 동의를 기다려요.`),
       confirmed
         ? h('button', { class: 'btn btn-primary btn-block btn-lg', onclick: () => nav('a07', { v: 'a', id: r.id }) }, '낙찰 결과 보기')
-        : demoAgree(w, update, iAmWorker),
+        : demoAgree(w, update, iAmWorker, a),
       h('button', { class: 'btn btn-block mt-sm', onclick: () => nav('s13', { tab: iAmWorker ? 'applied' : 'registered', id: r.id }) }, '내 거래에서 보기'),
     ));
   }
 }
 
-function demoAgree(w, update, iAmWorker) {
+function demoAgree(w, update, iAmWorker, a) {
+  const agree = (api) => api.as(a.workerId).applications.agree(a.id); // 서버 모드: 근무자 이름표로 동의
   return iAmWorker
-    ? h('button', { class: 'btn btn-primary btn-block mt-sm', onclick: () => update((R, A) => { A.agreed = true; }, '조건에 동의했어요') }, '조건에 동의하기')
-    : h('button', { class: 'btn btn-demo btn-sm btn-block mt-sm', onclick: () => update((R, A) => { A.agreed = true; }, `데모: ${w.name}님이 동의했어요`) }, '데모: 근무자 동의');
+    ? h('button', { class: 'btn btn-primary btn-block mt-sm', onclick: () => update((R, A) => { A.agreed = true; }, '조건에 동의했어요', agree) }, '조건에 동의하기')
+    : h('button', { class: 'btn btn-demo btn-sm btn-block mt-sm', onclick: () => update((R, A) => { A.agreed = true; }, `데모: ${w.name}님이 동의했어요`, agree) }, '데모: 근무자 동의');
 }

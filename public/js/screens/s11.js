@@ -1,5 +1,5 @@
 // S11 최종 선택 (Claude) — 팀 피그마 프레임 37:544. 사장님이 승인한 사람만 고를 수 있다.
-import { store, totalOf, workerOf, extraOf } from '../store.js';
+import { store, totalOf, workerOf, extraOf, server } from '../store.js';
 import { h, won, nav, toast, avatar, maskName } from '../ui.js';
 import { workerLine } from './s07.js';
 
@@ -77,6 +77,15 @@ export default function render(root, params) {
   send.onclick = () => {
     if (!pick) return toast('한 명을 골라 주세요', 'error');
     const w = workerOf(st.applications.find((a) => a.id === pick)?.workerId, st);
+    if (server.on) {
+      send.disabled = true;
+      server.run((a) => a.requests.select(r.id, pick), (m) => { send.disabled = false; toast(m, 'error'); }).then((ok) => {
+        if (!ok) return;
+        toast(`${maskName(w.name)}님에게 확정 요청을 보냈어요`, 'success');
+        nav('s12', { id: r.id });
+      });
+      return;
+    }
     store.set((s) => {
       s.applications.filter((a) => a.requestId === r.id).forEach((a) => { a.selected = a.id === pick; if (a.id !== pick) a.agreed = false; });
       const x = s.requests.find((y) => y.id === r.id);
@@ -91,6 +100,11 @@ export default function render(root, params) {
 }
 
 function demoApprove(r) {
+  if (server.on) {
+    const ids = store.get().applications.filter((a) => a.requestId === r.id && a.ownerApproved == null).map((a) => a.id);
+    server.demoOwnerApprove(r, ids, (m) => toast(m, 'error')).then((ok) => ok && toast('데모: 대기 중인 지원자를 모두 승인했어요'));
+    return;
+  }
   store.set((s) => {
     s.applications.filter((a) => a.requestId === r.id && a.ownerApproved == null).forEach((a) => {
       a.ownerApproved = true;

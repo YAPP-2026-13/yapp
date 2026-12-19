@@ -1,6 +1,6 @@
 // S04 대타 등록 · A01 경매 조건 설정 (Claude) — 팀 피그마 프레임 35:254 순서 그대로
 // 최저임금(10,320원) 미만 기본 급여, 음수 추가 보상, 최대 < 최초 추가 보상, 확정 기한 < 경매 마감을 막는다.
-import { store, MIN_WAGE, workHours } from '../store.js';
+import { store, MIN_WAGE, workHours, server } from '../store.js';
 import { h, won, nav, toast, loadAi, fmtDate } from '../ui.js';
 
 export const title = '대타 등록';
@@ -140,6 +140,22 @@ export default function render(root, params = new URLSearchParams()) {
     if (errs.length) return toast(errs[0], 'error');
     const id = store.uid('r');
     const region = d.address.split(' ').find((w) => /[구군시동]$/.test(w) && !/^서울/.test(w)) || '';
+    const body = {
+      shop: d.shop.trim(), address: d.address.trim(), region, distanceKm: 1.0, category: d.category,
+      date: d.date, start: d.start, end: d.end, breakMin: d.breakMin, tasks: d.tasks.trim(), needExp: d.needExp.trim() || '무관',
+      basePay: d.basePay, extraPay: d.extraPay, maxExtra: d.maxExtra === '' ? null : Number(d.maxExtra), negotiable: d.negotiable,
+      deadline: d.deadline, confirmBy: d.confirmBy, instantConfirm: d.instantConfirm, notes: d.notes.trim(),
+    };
+    if (server.on) {
+      // 서버 모드: 서버가 id·승인 링크 토큰·상태를 정한다
+      submit.disabled = true;
+      server.run((a) => a.requests.create(body), (m) => { submit.disabled = false; toast(m, 'error'); }).then((r) => {
+        if (!r) return;
+        toast('경매를 등록했어요. 지원자를 기다려요!', 'success');
+        nav('s07', { id: r.id });
+      });
+      return;
+    }
     store.set((s) => {
       s.requests.unshift({
         id, shop: d.shop.trim(), address: d.address.trim(), region, distanceKm: 1.0, category: d.category,

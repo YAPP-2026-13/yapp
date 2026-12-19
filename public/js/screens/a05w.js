@@ -2,7 +2,7 @@
 // 요청자 역제안을 수락·거절·재제안하고, 확정 전까지 지원을 철회할 수 있다 (Add.8).
 // 비공개 입찰: 이 화면에는 나와 요청자 사이의 제안만 보인다. 다른 지원자 금액은 쓰지 않는다.
 // 주소: #/a05w?id=<요청 id>  또는  #/a05w?app=<지원서 id>
-import { store, negotiationOf, extraOf, nowIso } from '../store.js';
+import { store, negotiationOf, extraOf, nowIso, server } from '../store.js';
 import { h, won, nav, toast } from '../ui.js';
 import {
   screen, badge, infoRow, sectionTitle, offerCard, ctaBar, button, live, leftChip, isPast, isMine, myAppOf,
@@ -132,21 +132,42 @@ export default function render(root, params) {
     if (v > 500000) { toast('추가 보상은 500,000원까지 제안할 수 있어요', 'error'); return; }
     if (v === extraOf(app) && state !== 'agreed') { toast('지금 제안과 같은 금액이에요', 'error'); return; }
     const reason = reasonIn.value.trim();
+    if (server.on) {
+      server.run((a) => a.applications.rebid(app.id, { proposedExtra: v, message: reason }), (m) => toast(m, 'error'))
+        .then((ok) => ok && toast(`${plus(v)}으로 다시 제안했어요`, 'success'));
+      return;
+    }
     store.set((s) => workerPropose(s, app.id, v, reason));
     toast(`${plus(v)}으로 다시 제안했어요`, 'success');
   };
   const accept = () => {
     let amt = 0;
+    if (server.on) {
+      amt = Number(app.counterExtra ?? r.extraPay) || 0;
+      server.run((a) => a.applications.acceptCounter(app.id), (m) => toast(m, 'error'))
+        .then((ok) => ok && toast(`추가 보상 ${plus(amt)}에 합의했어요`, 'success'));
+      return;
+    }
     store.set((s) => { amt = workerAccept(s, app.id); });
     toast(`추가 보상 ${plus(amt)}에 합의했어요`, 'success');
   };
   const reject = () => {
+    if (server.on) {
+      server.run((a) => a.applications.rejectCounter(app.id), (m) => toast(m, 'error'))
+        .then((ok) => ok && toast('역제안을 거절했어요. 내 제안은 그대로 유효해요.'));
+      return;
+    }
     store.set((s) => workerReject(s, app.id));
     toast('역제안을 거절했어요. 내 제안은 그대로 유효해요.');
   };
   let armed = false;
   const withdrawBtn = button('지원 철회하기', () => {
     if (!armed) { armed = true; withdrawBtn.textContent = '한 번 더 누르면 지원이 철회돼요'; return; }
+    if (server.on) {
+      server.run((a) => a.applications.withdraw(app.id), (m) => toast(m, 'error'))
+        .then((ok) => { if (ok) { toast('지원을 철회했어요'); nav('s13', { tab: 'applied' }); } });
+      return;
+    }
     store.set((s) => workerWithdraw(s, app.id));
     toast('지원을 철회했어요');
     nav('s13', { tab: 'applied' });
@@ -158,11 +179,20 @@ export default function render(root, params) {
     if (state === 'waiting_them') {
       demo = button('데모: 요청자 응답 받기', () => {
         let res = '';
+        if (server.on) {
+          server.demoRequesterReply(app, r, (m) => toast(m, 'error'))
+            .then((out) => out && toast(out === 'accept' ? '요청자가 내 제안에 합의했어요' : '요청자가 역제안을 보냈어요', 'success'));
+          return;
+        }
         store.set((s) => { res = demoRequesterReply(s, app.id); });
         toast(res === 'accept' ? '요청자가 내 제안에 합의했어요' : '요청자가 역제안을 보냈어요', 'success');
       });
     } else if (state === 'agreed' && app.ownerApproved !== true) {
       demo = button('데모: 사장님 승인 받기', () => {
+        if (server.on) {
+          server.demoOwnerApprove(r, [app.id], (m) => toast(m, 'error')).then((ok) => ok && toast('사장님이 승인했어요', 'success'));
+          return;
+        }
         store.set((s) => {
           const a = s.applications.find((x) => x.id === app.id);
           a.ownerApproved = true;
@@ -173,6 +203,11 @@ export default function render(root, params) {
       });
     } else if (state === 'agreed' && !app.selected) {
       demo = button('데모: 요청자 최종 선택 받기', () => {
+        if (server.on) {
+          server.run((a) => a.as(r.requesterId).requests.select(r.id, app.id), (m) => toast(m, 'error'))
+            .then((ok) => ok && nav('a06', { id: r.id }));
+          return;
+        }
         store.set((s) => {
           s.applications.filter((a) => a.requestId === r.id).forEach((a) => { a.selected = a.id === app.id; if (a.id !== app.id) a.agreed = false; });
           const a = s.applications.find((x) => x.id === app.id);

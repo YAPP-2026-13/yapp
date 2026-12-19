@@ -1,7 +1,7 @@
 // S08 지원자 상세 · A05 보상 협상(요청자) (Claude) — 팀 피그마 프레임 36:462
 // 역제안은 0원 이상 · 1,000원 단위만 (QA #3). 금액은 store.extraOf 하나 (QA #4):
 //   수락하기 = 근무자의 지금 제안에 합의(agreedExtra), 역제안 보내기 = 근무자 응답 대기(counterExtra, 금액엔 아직 안 들어감).
-import { store, totalOf, workerOf, extraOf, negotiationOf, acceptCounter, nowIso } from '../store.js';
+import { store, totalOf, workerOf, extraOf, negotiationOf, acceptCounter, nowIso, server } from '../store.js';
 import { h, won, nav, toast, fmtDateTime, avatar, maskName } from '../ui.js';
 import { approvalChip } from './s07.js';
 
@@ -97,6 +97,11 @@ export default function render(root, params) {
       : v % 1000 ? '1,000원 단위로 입력하세요.'
       : v === extra ? '지금 제안과 같은 금액이에요.' : '';
     if (bad) { err.textContent = bad; err.classList.add('error'); return toast(bad, 'error'); }
+    if (server.on) {
+      server.run((api) => api.applications.counter(a.id, v, reason.trim()), (m) => toast(m, 'error'))
+        .then((ok) => ok && toast('역제안을 보냈어요. 근무자 응답을 기다려요'));
+      return;
+    }
     store.set((s) => {
       const x = s.applications.find((y) => y.id === a.id);
       x.history = negotiationOf(x, s);
@@ -109,6 +114,10 @@ export default function render(root, params) {
     toast('역제안을 보냈어요. 근무자 응답을 기다려요');
   };
   const accept = () => {
+    if (server.on) {
+      server.run((api) => api.applications.accept(a.id), (m) => toast(m, 'error')).then((ok) => ok && toast('추가 보상에 합의했어요', 'success'));
+      return;
+    }
     store.set((s) => {
       const x = s.applications.find((y) => y.id === a.id);
       x.history = negotiationOf(x, s);
@@ -120,6 +129,11 @@ export default function render(root, params) {
     toast('추가 보상에 합의했어요', 'success');
   };
   const decline = () => {
+    if (server.on) {
+      server.run((api) => api.applications.requesterDecline(a.id), (m) => toast(m, 'error'))
+        .then((ok) => { if (ok) { toast('이 지원자를 거절했어요'); nav('s07', { id: r.id }); } });
+      return;
+    }
     store.set((s) => { const x = s.applications.find((y) => y.id === a.id); x.declined = true; });
     toast('이 지원자를 거절했어요');
     nav('s07', { id: r.id });
@@ -146,6 +160,11 @@ export default function render(root, params) {
         h('button', { class: 'btn btn-primary', onclick: accept, disabled: waiting }, '수락하기'),
       ),
       waiting ? h('button', { class: 'btn btn-demo btn-sm btn-block mt-sm', onclick: () => {
+        if (server.on) {
+          server.run((api) => api.as(a.workerId).applications.acceptCounter(a.id), (m) => toast(m, 'error'))
+            .then((ok) => ok && toast('데모: 근무자가 역제안을 받아들였어요', 'success'));
+          return;
+        }
         store.set((s) => acceptCounter(s.applications.find((y) => y.id === a.id)));
         toast('데모: 근무자가 역제안을 받아들였어요', 'success');
       } }, `데모: 근무자가 역제안 +${won(a.counterExtra)} 수락`) : h('span'),
