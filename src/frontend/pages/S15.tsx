@@ -11,6 +11,8 @@ const won = (n: number) => n.toLocaleString("ko-KR");
 
 export default function S15() {
   const [shift, setShift] = useState<"mine" | "new">("mine");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [extra, setExtra] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -18,6 +20,7 @@ export default function S15() {
   const extraNum = extra.trim() === "" ? 20000 : Number(extra.replace(/[^0-9]/g, "")) || 0;
   const total = BASE + extraNum;
   const short = WANTED - total;
+  const ready = start.trim() !== "" && end.trim() !== "" && /[1-9]/.test(extra);
 
   return (
     <Screen>
@@ -49,8 +52,8 @@ export default function S15() {
         </section>
 
         <div className="s15-time">
-          <Input label="시작" placeholder="10:00" inputMode="numeric" />
-          <Input label="종료" placeholder="18:00" inputMode="numeric" />
+          <Input label="시작" placeholder="10:00" inputMode="numeric" value={start} onChange={(e) => setStart(e.target.value)} />
+          <Input label="종료" placeholder="18:00" inputMode="numeric" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
         <p className="t-body-xs c-alt">
           근무자가 가능한 시간 안에서만 고를 수 있어요.
@@ -85,7 +88,7 @@ export default function S15() {
       </Body>
 
       <CtaBar hint={sent ? "제안을 보냈어요. 근무자가 수락하면 알려드릴게요" : "근무자가 수락하고 사장님이 승인하면 거래가 확정돼요"}>
-        <Button disabled={sent} onClick={() => setSent(true)}>
+        <Button disabled={!ready || sent} onClick={() => setSent(true)}>
           {sent ? "제안 완료" : "제안 보내기"}
         </Button>
       </CtaBar>

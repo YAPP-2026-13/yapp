@@ -183,7 +183,7 @@ export default function S08() {
         <Button variant="secondary" onClick={() => router.history.back()}>
           제안 거절
         </Button>
-        <Button variant="secondary" onClick={sendCounter}>
+        <Button variant="secondary" disabled={!amount} onClick={sendCounter}>
           다시 제안하기
         </Button>
         <Button disabled={!waitingMe} onClick={() => navigate({ to: "/shifts/r1/share" })}>

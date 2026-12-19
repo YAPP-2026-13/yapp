@@ -19,6 +19,8 @@ export default function S05() {
   const [workType, setWorkType] = useState(["모두 가능"]);
   const [urgent, setUrgent] = useState(["30분"]);
 
+  const ready = (areas.length > 0 || areaText.trim() !== "") && fields.length > 0 && minPay !== "";
+
   const addArea = () => {
     const next = areaText
       .split(",")
@@ -124,7 +126,7 @@ export default function S05() {
       </main>
 
       <CtaBar>
-        <Button onClick={() => navigate({ to: "/" })}>등록하기</Button>
+        <Button disabled={!ready} onClick={() => navigate({ to: "/" })}>등록하기</Button>
       </CtaBar>
     </Screen>
   );

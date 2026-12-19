@@ -74,6 +74,7 @@ img { display: block; }
 .ds-btn.primary { background: var(--fill-primary-normal-normal); color: var(--static-white); }
 .ds-btn.primary:disabled { background: var(--fill-primary-normal-interaction-disable); color: var(--text-normal-assistive); cursor: default; }
 .ds-btn.secondary { background: var(--background-normal-normal); border-color: var(--line-normal-strong); color: var(--text-normal-strong); }
+.ds-btn.secondary:disabled { opacity: 0.4; cursor: default; }
 .ds-btn.text { background: none; color: var(--text-normal-alternative); height: auto; padding: 8px; }
 
 /* FAB */
