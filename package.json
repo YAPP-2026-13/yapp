@@ -1,0 +1,13 @@
+{
+  "name": "solo-exchange",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SOLO EXCHANGE — 크리스마스 노동거래소 해커톤 프로토타입",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,214 @@
+// 앱 셸 (Claude 소유): 해시 라우터, 상단 역할 전환, 하단 탭.
+// 화면 24개(s01~s24)를 모두 불러오되, 한 파일이 깨져도 앱 전체가 멈추지 않게 하나씩 따로 import한다.
+import { store } from './store.js';
+import { h, nav, toast } from './ui.js';
+
+const SCREEN_IDS = Array.from({ length: 24 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`);
+const modules = {}; // id → { mod } | { error }
+
+const ROLE_LABEL = { requester: '요청자', worker: '근무자', owner: '사업주' };
+const TABS = [
+  { id: 'home', label: '홈', icon: '🏠', screen: 's01', match: ['s01', 's02', 's03', 's14'] },
+  { id: 'reg', label: '등록', icon: '➕', screen: 'reg', match: ['reg', 's04', 's05', 's16', 's19'] },
+  { id: 'deals', label: '내 거래', icon: '🤝', screen: 's13', match: ['s13', 's07', 's08', 's09', 's11', 's12', 's18', 's21', 's22'] },
+  { id: 'my', label: '마이', icon: '👤', screen: 's24', match: ['s24', 's23'] },
+];
+const TAB_ROOTS = new Set(['s01', 'reg', 's13', 's24']);
+
+function loadScreen(id) {
+  return import(`./screens/${id}.js`).then(
+    (mod) => (modules[id] = { mod }),
+    (error) => {
+      console.error(`[app] ${id}.js 불러오기 실패`, error);
+      return (modules[id] = { error });
+    },
+  );
+}
+
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [path, query = ''] = raw.split('?');
+  const name = (path || 's01').toLowerCase();
+  return { name, params: new URLSearchParams(query) };
+}
+
+let lastRoute = '';
+
+function render() {
+  const { name, params } = parseHash();
+  const routeKey = `${name}?${params.toString()}`;
+  const isNewRoute = routeKey !== lastRoute;
+  lastRoute = routeKey;
+
+  const root = document.getElementById('screen');
+  root.innerHTML = '';
+  let title = '';
+
+  if (name === 'reg') {
+    title = '등록';
+    renderRegisterHub(root);
+  } else if (!SCREEN_IDS.includes(name)) {
+    title = '없는 화면';
+    root.append(errorCard(`'${name}' 화면은 없어요.`, null));
+  } else {
+    const entry = modules[name];
+    if (!entry) {
+      title = '불러오는 중';
+      root.append(h('div', { class: 'empty' }, '화면을 불러오는 중…'));
+      loadScreen(name).then(() => render());
+    } else if (entry.error) {
+      title = name.toUpperCase();
+      root.append(errorCard(`${name}.js 파일을 불러오지 못했어요.`, entry.error));
+    } else {
+      title = entry.mod.title || name.toUpperCase();
+      try {
+        const fn = entry.mod.default;
+        if (typeof fn !== 'function') throw new Error(`${name}.js에 export default 함수가 없어요.`);
+        fn(root, params);
+      } catch (error) {
+        console.error(`[app] ${name} 그리기 오류`, error);
+        root.innerHTML = '';
+        root.append(errorCard(`${name} 화면을 그리다 오류가 났어요.`, error));
+      }
+    }
+  }
+
+  renderTopbar(name, title);
+  renderTabbar(name);
+  document.title = `${title ? `${title} · ` : ''}SOLO EXCHANGE`;
+  if (isNewRoute) window.scrollTo(0, 0);
+}
+
+function errorCard(msg, error) {
+  return h(
+    'div',
+    { class: 'card error-card' },
+    h('div', { class: 'error-title' }, '⚠️ ', msg),
+    error ? h('pre', { class: 'error-detail' }, String(error?.message || error)) : null,
+    h('button', { class: 'btn btn-ghost', onclick: () => nav('s01') }, '홈으로'),
+  );
+}
+
+function renderTopbar(name, title) {
+  const bar = document.getElementById('topbar');
+  const role = store.role;
+  const st = store.get();
+  const unread = st.notifications.filter((n) => n.to === st.me.id && !n.read).length;
+  bar.innerHTML = '';
+  bar.append(
+    h(
+      'div',
+      { class: 'topbar-row' },
+      TAB_ROOTS.has(name)
+        ? h('div', { class: 'brand', onclick: () => nav('s01') }, h('span', { class: 'brand-dot' }), 'SOLO EXCHANGE')
+        : h('button', { class: 'icon-btn', 'aria-label': '뒤로', onclick: () => (history.length > 1 ? history.back() : nav('s01')) }, '‹'),
+      h('div', { class: 'topbar-title' }, TAB_ROOTS.has(name) ? '' : title),
+      h(
+        'div',
+        { class: 'topbar-actions' },
+        h(
+          'button',
+          {
+            class: 'icon-btn bell',
+            'aria-label': `알림 ${unread}개`,
+            title: '알림 모두 읽음',
+            onclick: () => {
+              if (!unread) return toast('새 알림이 없어요');
+              const latest = st.notifications.find((n) => n.to === st.me.id && !n.read);
+              store.set((s) => s.notifications.forEach((n) => { if (n.to === s.me.id) n.read = true; }));
+              toast(`🔔 ${latest.text}${unread > 1 ? ` 외 ${unread - 1}개` : ''}`);
+            },
+          },
+          '🔔',
+          unread ? h('span', { class: 'badge' }, unread) : null,
+        ),
+        h(
+          'button',
+          {
+            class: 'icon-btn',
+            title: '목업 데이터 초기화',
+            'aria-label': '목업 데이터 초기화',
+            onclick: () => {
+              store.reset();
+              toast('목업 데이터를 처음 상태로 되돌렸어요');
+            },
+          },
+          '↺',
+        ),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'role-switch', role: 'tablist', 'aria-label': '역할 전환' },
+      Object.entries(ROLE_LABEL).map(([key, label]) =>
+        h(
+          'button',
+          {
+            class: `role-btn${role === key ? ' active' : ''}`,
+            role: 'tab',
+            'aria-selected': role === key ? 'true' : 'false',
+            onclick: () => {
+              if (store.role === key) return;
+              store.setRole(key);
+              toast(`${label} 모드로 바꿨어요`);
+            },
+          },
+          label,
+        ),
+      ),
+    ),
+  );
+}
+
+function renderTabbar(name) {
+  const bar = document.getElementById('tabbar');
+  bar.innerHTML = '';
+  for (const tab of TABS) {
+    const active = tab.match.includes(name);
+    bar.append(
+      h(
+        'button',
+        { class: `tab${active ? ' active' : ''}`, onclick: () => nav(tab.screen) },
+        h('span', { class: 'tab-icon' }, tab.icon),
+        h('span', { class: 'tab-label' }, tab.label),
+      ),
+    );
+  }
+}
+
+// IA 9절 '등록' 메뉴: 대타 요청, 근무 가능 시간, 대기 가능 시간, 긴급 요청
+function renderRegisterHub(root) {
+  const role = store.role;
+  const items = [
+    { screen: 's04', icon: '🎄', title: '대타 요청', desc: '내 크리스마스 근무를 대신할 사람 구하기', roles: ['requester'] },
+    { screen: 's05', icon: '🕒', title: '근무 가능 시간', desc: '일할 수 있는 시간을 올리고 제안 받기', roles: ['worker'] },
+    { screen: 's16', icon: '⏳', title: '대기 가능 시간', desc: '긴급 대비 대기 계약 받기', roles: ['worker'] },
+    { screen: 's19', icon: '🚨', title: '긴급 요청', desc: '지금 바로 올 사람 부르기 (사업주)', roles: ['owner'] },
+  ];
+  items.sort((a, b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role)));
+  root.append(
+    h('div', { class: 'section-head' }, h('h2', null, '무엇을 등록할까요?'), h('p', { class: 'muted' }, `지금은 ${ROLE_LABEL[role]} 모드예요. 맞는 항목을 위에 올렸어요.`)),
+    h(
+      'div',
+      { class: 'list' },
+      items.map((it) =>
+        h(
+          'button',
+          { class: `card card-link${it.roles.includes(role) ? ' card-accent' : ''}`, onclick: () => nav(it.screen) },
+          h('div', { class: 'row gap' }, h('span', { class: 'big-emoji' }, it.icon), h('div', null, h('div', { class: 'card-title' }, it.title), h('div', { class: 'muted small' }, it.desc))),
+        ),
+      ),
+    ),
+  );
+}
+
+window.addEventListener('hashchange', render);
+store.subscribe(render);
+
+// 디버그용
+window.__solo = { store, nav };
+
+Promise.allSettled(SCREEN_IDS.map(loadScreen)).then(() => {
+  if (!location.hash) history.replaceState(null, '', '#/s01');
+  render();
+});
