@@ -5,3 +5,9 @@
 .s01b-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; white-space: nowrap; }
 .s01b-mine { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--fill-normal-normal); }
 .s01b-mine .ds-btn.secondary { background: transparent; }
+
+.s01b-myshift { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-normal); color: inherit; text-decoration: none; }
+.s01b-myshift .ds-icon, .s01b-myshift svg { flex: none; color: var(--text-normal-assistive); }
+.s01b-status { padding: 2px 8px; border-radius: 999px; background: var(--fill-normal-normal); color: var(--text-normal-neutral); }
+.s01b-mine-empty { display: block; padding: 16px; border: 1px dashed var(--line-normal-neutral); border-radius: var(--radius-xl); text-decoration: none; }
+.s01b-divider { height: 8px; margin: 4px -16px; background: var(--fill-normal-normal); }
