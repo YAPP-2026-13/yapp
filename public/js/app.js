@@ -1,7 +1,7 @@
 // 앱 셸 (Claude 소유): 해시 라우터, 상단 역할 전환, 하단 탭.
 // 화면 25개(s01~s25, s25는 노동 시세판)와 시작 화면(start)을 모두 불러오되, 한 파일이 깨져도 앱 전체가 멈추지 않게 하나씩 따로 import한다.
 import { store } from './store.js';
-import { h, nav, toast } from './ui.js';
+import { h, nav, toast, groupList } from './ui.js';
 
 // start = 역할 고르는 시작 화면 (#/start)
 const SCREEN_IDS = [...Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`), 'start'];
@@ -81,6 +81,7 @@ function render() {
   }
 
   renderTopbar(name, title);
+  renderPagehead(name);
   renderTabbar(name);
   document.title = `${title ? `${title} · ` : ''}SOLO EXCHANGE`;
   if (isNewRoute) window.scrollTo(0, 0);
@@ -167,6 +168,15 @@ function renderTopbar(name, title) {
   );
 }
 
+// iOS식 큰 제목: 탭 첫 화면에서만
+const LARGE_TITLES = { s01: '홈', reg: '등록', s13: '내 거래', s24: '마이' };
+function renderPagehead(name) {
+  const el = document.getElementById('pagehead');
+  if (!el) return;
+  el.innerHTML = '';
+  if (LARGE_TITLES[name]) el.append(h('h1', { class: 'large-title' }, LARGE_TITLES[name]));
+}
+
 // 로고: 누르면 홈, 길게(0.6초) 누르면 시작 화면(역할 고르기)
 function brand() {
   let timer = null;
@@ -210,20 +220,14 @@ function renderRegisterHub(root) {
     { screen: 's19', icon: '🚨', title: '긴급 요청', desc: '지금 바로 올 사람 부르기 (사업주)', roles: ['owner'] },
   ];
   items.sort((a, b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role)));
+  const mineItems = items.filter((it) => it.roles.includes(role));
+  const others = items.filter((it) => !it.roles.includes(role));
+  const row = (it) => ({ icon: it.icon, title: it.title, sub: it.desc, onclick: () => nav(it.screen) });
   root.append(
-    h('div', { class: 'section-head' }, h('h2', null, '무엇을 등록할까요?'), h('p', { class: 'muted' }, `지금은 ${ROLE_LABEL[role]} 모드예요. 맞는 항목을 위에 올렸어요.`)),
-    h(
-      'div',
-      { class: 'list' },
-      items.map((it) =>
-        h(
-          'button',
-          { class: `card card-link${it.roles.includes(role) ? ' card-accent' : ''}`, onclick: () => nav(it.screen) },
-          h('div', { class: 'row gap' }, h('span', { class: 'big-emoji' }, it.icon), h('div', null, h('div', { class: 'card-title' }, it.title), h('div', { class: 'muted small' }, it.desc))),
-        ),
-      ),
-    ),
-    h('button', { class: 'btn btn-ghost btn-block mt', onclick: () => nav('start') }, '🔄 역할 다시 고르기 (시작 화면)'),
+    h('p', { class: 'muted small', style: 'margin:0 4px' }, `지금은 ${ROLE_LABEL[role]} 모드예요.`),
+    groupList(mineItems.map(row), `${ROLE_LABEL[role]}에게 맞는 등록`),
+    groupList(others.map(row), '다른 등록'),
+    groupList([{ icon: '🔄', title: '역할 다시 고르기', sub: '시작 화면으로', onclick: () => nav('start') }], '설정'),
   );
 }
 

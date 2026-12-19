@@ -23,8 +23,18 @@
   --gold-soft: rgba(232, 176, 75, 0.16);
   --yellow: var(--gold);
   --yellow-soft: var(--gold-soft);
-  --radius: 16px;
+  --radius: 20px;          /* 카드·묶음 목록 */
+  --radius-btn: 14px;      /* 버튼 */
   --radius-sm: 10px;
+  --font: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --blur: blur(24px) saturate(180%);
+  --bar-bg: color-mix(in srgb, var(--bg) 72%, transparent);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 6px 18px rgba(0, 0, 0, 0.14);
+  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.24), 0 3px 8px rgba(0, 0, 0, 0.16);
+  --separator: color-mix(in srgb, var(--text) 12%, transparent);
+  --press: scale(0.97);
+  --ease: 0.15s ease-out;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
   --maxw: 430px;
   --tabbar-h: 64px;
 }
@@ -34,7 +44,7 @@ html, body { margin: 0; padding: 0; overflow-x: hidden; }
 body {
   background: var(--bg-deep);
   color: var(--text);
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: var(--font);
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -301,3 +311,55 @@ a { color: inherit; }
 .mini-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .mini-row:last-child { border-bottom: 0; }
 .mini-row .num { font-size: 14px; }
+
+/* ── Apple식 마감 (apple-design-skill의 원칙 참고: 시스템 글꼴, 큰 제목, 반투명 바, 묶음 목록, 세그먼트, 누름 피드백) ── */
+#topbar, #tabbar { background: var(--bar-bg); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-color: var(--separator); }
+.topbar-title { font-size: 17px; font-weight: 600; }
+#pagehead:empty { display: none; }
+#pagehead { padding: var(--space-3) var(--space-4) 0; position: relative; z-index: 1; }
+.large-title { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.section-head h2 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+#screen { padding: var(--space-4); }
+
+/* 카드: 둥근 모서리 20px, 옅은 그림자, 넉넉한 여백 */
+.card, .widget, .hero { border-radius: var(--radius); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--border) 70%, transparent); }
+.card { padding: var(--space-4); }
+.hero { padding: var(--space-5); border-radius: 24px; }
+.list { gap: var(--space-3); }
+
+/* 버튼: 14px, 최소 44px 누름 영역 */
+.btn { border-radius: var(--radius-btn); min-height: 44px; }
+.btn-sm { min-height: 34px; border-radius: 10px; }
+
+/* 누를 때 살짝 줄어듦 */
+.btn, .card-link, .tab, .icon-circle, .seg-btn, .role-btn, .group-row, .icon-btn, .tick-link { transition: transform var(--ease), opacity var(--ease), background var(--ease), border-color var(--ease); }
+.btn:active, .card-link:active, .icon-circle:active, .seg-btn:active, .group-row:active, .icon-btn:active, .tick-link:active { transform: var(--press); opacity: 0.85; }
+.tab:active, .role-btn:active { transform: scale(0.94); }
+
+/* iOS 세그먼트 컨트롤 (역할 전환) */
+.role-switch { padding: 2px; gap: 0; border-radius: 9px; border: 0; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.role-btn { border-radius: 7px; min-height: 32px; padding: 6px 0; font-size: 13px; font-weight: 600; }
+.role-btn.active { background: var(--card-2); box-shadow: var(--shadow-thumb); color: var(--text); }
+.role-btn.active::before { content: none; }
+
+/* 설정 앱식 묶음 목록: .group > .group-row (구분선, › 화살표) */
+.group { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.group-title { font-size: 13px; color: var(--muted); text-transform: none; margin: var(--space-5) var(--space-4) var(--space-2); }
+.group-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: 11px var(--space-4); background: transparent; border: 0; text-align: left; color: var(--text); position: relative; }
+.group-row + .group-row::before { content: ''; position: absolute; top: 0; right: 0; left: 52px; height: 0.5px; background: var(--separator); }
+.group-row.no-icon + .group-row::before, .group-row + .group-row.no-icon::before { left: var(--space-4); }
+.group-row .gr-icon { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; background: var(--card-2); flex: 0 0 auto; }
+.group-row .gr-main { flex: 1; min-width: 0; }
+.group-row .gr-title { font-size: 16px; }
+.group-row .gr-sub { font-size: 13px; color: var(--muted); }
+.group-row .gr-right { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.group-row.chev::after { content: '›'; color: var(--faint); font-size: 22px; line-height: 1; margin-left: var(--space-1); }
+.group-row:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+
+.toast { -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); background: color-mix(in srgb, var(--card-2) 80%, transparent); border-radius: var(--radius-btn); }
+@media (prefers-reduced-transparency: reduce) {
+  #topbar, #tabbar, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .card-link:active, .icon-circle:active, .seg-btn:active, .group-row:active, .tab:active, .role-btn:active { transform: none; }
+}

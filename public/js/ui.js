@@ -97,3 +97,16 @@ export function fmtDateTime(dt) {
   const [, m, day] = d.split('-');
   return `${Number(m)}/${Number(day)} ${t.slice(0, 5)}`.trim();
 }
+
+// 설정 앱식 묶음 목록 (Apple식). 다른 화면도 써도 된다.
+// groupList([{ icon: '🎄', title: '대타 요청', sub: '설명', right: '3건', onclick: fn }], '묶음 제목')
+export function groupList(items, groupTitle) {
+  const rows = items.map((it) =>
+    h(it.onclick ? 'button' : 'div', { class: `group-row${it.onclick ? ' chev' : ''}${it.icon ? '' : ' no-icon'}`, onclick: it.onclick },
+      it.icon ? h('span', { class: 'gr-icon' }, it.icon) : null,
+      h('span', { class: 'gr-main' }, h('div', { class: 'gr-title' }, it.title), it.sub ? h('div', { class: 'gr-sub' }, it.sub) : null),
+      it.right != null ? h('span', { class: 'gr-right' }, it.right) : null,
+    ));
+  const box = h('div', { class: 'group' }, rows);
+  return groupTitle ? h('div', null, h('div', { class: 'group-title' }, groupTitle), box) : box;
+}
