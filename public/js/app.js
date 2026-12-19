@@ -2,6 +2,7 @@
 // 화면 25개(s01~s25, s25는 노동 시세판)와 시작 화면(start)을 모두 불러오되, 한 파일이 깨져도 앱 전체가 멈추지 않게 하나씩 따로 import한다.
 import { store } from './store.js';
 import { h, nav, toast, groupList } from './ui.js';
+import './api.js'; // 서버(SQLite) 연결 래퍼 (백엔드 워커 소유). 불러오기만으로는 요청 없음, ?server=1 일 때만 서버 모드
 
 // start = 역할 고르는 시작 화면 (#/start)
 // 테마: <html data-theme="...">이 기본값(없으면 v1 초록), 주소에 ?theme=noir 가 있으면 우선
