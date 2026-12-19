@@ -66,6 +66,7 @@ const extraRoutes = [
 ];
 
 export const router = createRouter({
+  defaultViewTransition: true, // 화면을 옮길 때 부드럽게 바뀐다 (ds/responsive.css)
   routeTree: rootRoute.addChildren([...screenRoutes, ...extraRoutes]),
   defaultNotFoundComponent: Screens,
 });

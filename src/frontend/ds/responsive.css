@@ -1,0 +1,76 @@
+/* 반응형 + 움직임. 화면은 어디서나 Figma 앱 모양 그대로 둔다.
+   - 휴대폰(~480px): 화면을 꽉 채운다.
+   - 그보다 넓으면: 같은 앱 화면을 가운데 휴대폰 틀처럼 띄운다.
+   - 화면을 옮길 때(메뉴, 다음 단계) 부드럽게 바뀐다(View Transitions, router.tsx의 defaultViewTransition). */
+:root { --rs-ease: cubic-bezier(.22, 1, .36, 1); }
+
+/* ── 넓은 화면: 앱 틀 ─────────────────────────────── */
+@media (min-width: 481px) {
+  /* 앱 화면이 있을 때만 (화면 확인 보드 /confirm 처럼 .ds-screen 이 없는 페이지는 그대로) */
+  body:has(.ds-screen) {
+    background:
+      radial-gradient(60vmax 60vmax at 10% 0%, #dcff7333, transparent 60%),
+      radial-gradient(50vmax 50vmax at 95% 100%, #ed494f1f, transparent 60%),
+      #efece3;
+    min-height: 100dvh;
+  }
+  .ds-screen { box-shadow: 0 0 0 1px #0000000d, 0 30px 80px -30px #02623c40; }
+}
+@media (min-width: 900px) and (min-height: 760px) {
+  /* 데스크톱: 둥근 휴대폰 틀 안에서 앱이 돈다 */
+  body:has(.ds-screen) { padding: 28px 0; }
+  .ds-screen {
+    max-width: 420px; min-height: calc(100dvh - 56px); max-height: calc(100dvh - 56px);
+    border-radius: 36px; overflow: auto; overscroll-behavior: contain; scrollbar-width: none;
+    box-shadow: 0 0 0 10px #1c1c1e, 0 0 0 11px #3a3a3c, 0 40px 90px -20px #0007;
+  }
+  .ds-screen::-webkit-scrollbar { display: none; }
+  /* 바텀시트·확인 시트도 같은 틀 안에 뜬다 */
+  .ds-sheet-backdrop, .ds-sheet-dim { top: 28px; bottom: 28px; max-width: 420px; border-radius: 36px; }
+}
+
+/* ── 화면 전환: 이전 화면은 살짝 물러나며 흐려지고, 새 화면은 조금 옆에서 겹쳐 들어온다 ── */
+::view-transition-group(root) { animation-duration: .5s; animation-timing-function: var(--rs-ease); }
+::view-transition-old(root) { animation: rs-out .38s var(--rs-ease) both; }
+::view-transition-new(root) { animation: rs-new .52s var(--rs-ease) .04s both; }
+@keyframes rs-out { to { opacity: 0; transform: translateX(-10px) scale(.992); } }
+@keyframes rs-new { from { opacity: 0; transform: translateX(14px); } }
+/* 하단 탭은 제자리에 두고 내용만 바뀌게 */
+.ds-bottomnav { view-transition-name: rs-tabs; }
+::view-transition-old(rs-tabs), ::view-transition-new(rs-tabs) { animation: none; }
+
+/* 처음 그릴 때 내용이 차례로 떠오른다 */
+.ds-body > * { animation: rs-in .6s var(--rs-ease) both; }
+.ds-body > :nth-child(2) { animation-delay: .05s; }
+.ds-body > :nth-child(3) { animation-delay: .1s; }
+.ds-body > :nth-child(4) { animation-delay: .15s; }
+.ds-body > :nth-child(n+5) { animation-delay: .2s; }
+@keyframes rs-in { from { opacity: 0; transform: translateY(8px); } }
+.ds-cta { animation: rs-up .55s var(--rs-ease) .12s both; }
+@keyframes rs-up { from { transform: translateY(100%); } }
+.ds-fab { animation: rs-pop .6s var(--rs-ease) .3s both; }
+@keyframes rs-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+
+/* ── 누르고 고르는 반응 ──────────────────────────── */
+.ds-chip, .ds-card, .ds-btn, .ds-role-card { transition: transform .25s var(--rs-ease), box-shadow .3s var(--rs-ease), background .3s, border-color .3s, color .3s, filter .3s; }
+.ds-bottomnav a { transition: color .3s var(--rs-ease); }
+.ds-bottomnav a > * { transition: transform .35s var(--rs-ease); }
+.ds-bottomnav a.on > :first-child { transform: translateY(-2px) scale(1.06); }
+.ds-bottomnav a:active > :first-child { transform: scale(.9); }
+.ds-segmented button { transition: background .35s var(--rs-ease), color .35s var(--rs-ease), box-shadow .35s var(--rs-ease); }
+.ds-segmented button.on { box-shadow: 0 2px 8px -3px #0003; }
+.ds-chip.on, .ds-role-card.on { animation: rs-tap .35s var(--rs-ease); }
+@keyframes rs-tap { 40% { transform: scale(1.04); } }
+a.ds-card:active, button.ds-card:active { transform: scale(.985); }
+.ds-btn:active:not(:disabled) { transform: scale(.975); }
+.ds-input .box { transition: border-color .25s, box-shadow .25s; }
+.ds-input .box:focus-within { box-shadow: 0 0 0 3px #02623c1f; }
+@media (hover: hover) {
+  a.ds-card:hover, button.ds-card:hover { box-shadow: 0 10px 24px -14px #02623c66; transform: translateY(-2px); }
+  .ds-btn.primary:hover:not(:disabled) { filter: brightness(1.05); }
+  .ds-bottomnav a:hover { color: var(--text-normal-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
+}
