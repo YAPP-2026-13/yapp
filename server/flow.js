@@ -206,18 +206,15 @@ function assertOpenForBids(r) {
   if (CLOSED.includes(r.status) || AFTER_CONFIRM.includes(r.status)) throw conflict('closed', '모집이 끝난 요청이에요.');
   if (r.deadline && nowIso() > r.deadline) throw conflict('deadline_passed', '모집 마감이 지나 새 지원과 보상 변경이 멈췄어요.');
 }
-// 지원·재제안·역제안 금액 검사: 0원 이상(int), 1,000원 단위, 상한 이하.
-// 상한은 요청의 maxExtra, 없으면 기본 급여(basePay). 처음 추가 보상(extraPay) 그대로는 언제나 받는다.
-// 근무자에게는 maxExtra 가 비공개라서(피그마: 나만의 상한선) 근무자 쪽 오류 문구·details 에 상한 금액을 넣지 않는다.
+// 금액 검사: 0원 이상(int), 1,000원 단위, 상한 이하. 처음 추가 보상(extraPay) 그대로는 언제나 받는다.
+// - 근무자 지원·재제안: 상한은 기본 급여(basePay). maxExtra 는 지원자에게 공개되지 않는 요청자 상한이라(피그마)
+//   그걸 넘는 제안도 받고, 요청자가 역제안으로 맞춘다 (DEMO.md). 요청자의 바로 합의만 maxExtra 로 막는다.
+// - 요청자 역제안: maxExtra 이하 (없으면 기본 급여 이하).
 function checkExtraAmount(r, amount, { requester = false } = {}) {
   if (amount === r.extraPay) return;
   if (amount % 1000 !== 0) throw bad('invalid_unit', '추가 보상은 1,000원 단위로 입력해 주세요.', { unit: 1000 });
-  if (r.maxExtra != null) {
-    if (amount > r.maxExtra) {
-      throw requester
-        ? bad('over_max_extra', `추가 보상 상한 ${r.maxExtra.toLocaleString()}원을 넘을 수 없어요.`, { maxExtra: r.maxExtra })
-        : bad('over_max_extra', '요청자가 정한 추가 보상 상한을 넘어요. 더 낮은 금액으로 제안해 주세요.');
-    }
+  if (requester && r.maxExtra != null) {
+    if (amount > r.maxExtra) throw bad('over_max_extra', `추가 보상 상한 ${r.maxExtra.toLocaleString()}원을 넘을 수 없어요.`, { maxExtra: r.maxExtra });
   } else if (amount > r.basePay) {
     throw bad('over_base_pay', `추가 보상은 기본 급여 ${r.basePay.toLocaleString()}원 이하로 입력해 주세요.`, { basePay: r.basePay });
   }

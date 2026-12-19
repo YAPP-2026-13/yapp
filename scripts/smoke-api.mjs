@@ -86,8 +86,10 @@ try {
   check('근무자2·3 지원', a2.status === 201 && a3.status === 201, [a2.data, a3.data]);
   r = await call('POST', `/requests/${req1.id}/applications`, { as: R, body: { proposedExtra: 1 } });
   check('내 요청에는 지원 못 함', r.status === 400 && r.data.error === 'own_request', r.data);
-  r = await call('POST', `/requests/${req1.id}/applications`, { as: W(10), body: { proposedExtra: 36000 } });
-  check('상한(35,000) 넘는 지원은 400, 근무자에게 상한 금액은 안 알려 줌', r.status === 400 && r.data.error === 'over_max_extra' && !/35,?000/.test(JSON.stringify(r.data)), r.data);
+  r = await call('POST', `/requests/${req1.id}/applications`, { as: W(10), body: { proposedExtra: 76000 } });
+  const over = await call('POST', `/requests/${req1.id}/applications`, { as: W(10), body: { proposedExtra: 36000 } });
+  check('기본 급여(75,000) 넘는 지원은 400, 비공개 상한(35,000) 넘는 지원은 받음(역제안으로 이어짐)', r.status === 400 && r.data.error === 'over_base_pay' && over.status === 201 && over.data.proposedExtra === 36000 && !('maxExtra' in over.data), [r.data, over.data]);
+  await call('POST', `/applications/${over.data.id}/withdraw`, { as: W(10) }); // 지원자 수를 3 으로 되돌림
   r = await call('PATCH', `/applications/${a2.data.id}`, { as: W(2), body: { proposedExtra: 25500 } });
   const c500 = await call('POST', `/applications/${a2.data.id}/counter`, { as: R, body: { amount: 22500 } });
   check('1,000원 단위 아닌 재제안·역제안은 400', r.status === 400 && r.data.error === 'invalid_unit' && c500.status === 400 && c500.data.error === 'invalid_unit', [r.data, c500.data]);
