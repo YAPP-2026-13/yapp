@@ -1,0 +1,97 @@
+// 데모용 가상 데이터. 금액·수요는 PRD 가상 예시 기반이며 검증되지 않은 값.
+window.SEED = () => ({
+  version: 3,
+  personaId: 'minji',
+  users: {
+    minji: { id: 'minji', name: '박민지', role: '대타 요청자', exp: '카페 2년', rating: 4.8 },
+    junho: { id: 'junho', name: '이준호', role: '대타 근무자', exp: '카페 1년 · 음식점 6개월', rating: 4.6 },
+    seoyeon: { id: 'seoyeon', name: '최서연', role: '대타 근무자', exp: '판매 3년', rating: 4.9 },
+    owner: { id: 'owner', name: '스노우볼 커피 사장님', role: '사업주', exp: '', rating: 0 },
+  },
+  shifts: [
+    {
+      id: 's1', requesterId: 'minji', store: '스노우볼 커피 성수점', address: '서울 성동구 연무장길 12', area: '성수',
+      category: '카페', date: '2026-12-25', start: '10:00', end: '18:00', breakMin: 60,
+      task: '에스프레소 바 · 홀 정리', exp: '바리스타 경험 6개월 이상', basePay: 75000, bonus: 20000,
+      negotiable: true, deadline: '2026-12-23T18:00', etc: '검정 앞치마 지참', distanceKm: 1.2, urgent: false,
+      status: 'recruiting', ownerToken: 'snow-7f3a',
+      applicants: [
+        { id: 'a1', workerId: 'seoyeon', name: '최서연', exp: '카페 1년 · 판매 3년', rating: 4.9, message: '연말 시즌 바 경험 있어요.',
+          offers: [{ by: 'worker', bonus: 30000, at: '2026-12-19T09:12' }], ownerApproved: null, appliedAt: '2026-12-19T09:12' },
+        { id: 'a2', workerId: 'w3', name: '정하늘', exp: '카페 3년', rating: 4.7, message: '최초 조건 그대로 수락합니다.',
+          offers: [{ by: 'worker', bonus: 20000, at: '2026-12-19T10:40' }], ownerApproved: null, appliedAt: '2026-12-19T10:40' },
+      ],
+      selectedApplicantId: null, escrow: false, workerAgreed: false,
+    },
+    {
+      id: 's2', requesterId: 'u9', store: '루돌프 베이커리 홍대', address: '서울 마포구 와우산로 33', area: '홍대',
+      category: '판매', date: '2026-12-24', start: '14:00', end: '22:00', breakMin: 30,
+      task: '케이크 픽업 응대 · 포장', exp: '무관', basePay: 80000, bonus: 35000,
+      negotiable: true, deadline: '2026-12-22T12:00', etc: '위생모 제공', distanceKm: 4.8, urgent: false,
+      status: 'recruiting', ownerToken: 'rudolf-21',
+      applicants: [
+        { id: 'a3', workerId: 'w4', name: '김도윤', exp: '판매 1년', rating: 4.5, message: '', offers: [{ by: 'worker', bonus: 40000, at: '2026-12-19T08:00' }], ownerApproved: null, appliedAt: '2026-12-19T08:00' },
+      ],
+      selectedApplicantId: null, escrow: false, workerAgreed: false,
+    },
+    {
+      id: 's3', requesterId: 'u10', store: '호랑이 한식주점 강남', address: '서울 강남구 테헤란로 5길 8', area: '강남',
+      category: '음식점', date: '2026-12-25', start: '17:00', end: '24:00', breakMin: 30,
+      task: '홀 서빙 · 테이블 정리', exp: '서빙 경험 3개월 이상', basePay: 72000, bonus: 50000,
+      negotiable: false, deadline: '2026-12-20T20:00', etc: '검정 상하의', distanceKm: 6.1, urgent: true,
+      status: 'recruiting', ownerToken: 'tiger-09', applicants: [], selectedApplicantId: null, escrow: false, workerAgreed: false,
+    },
+    {
+      id: 's4', requesterId: 'u11', store: '잠실 윈터 팝업스토어', address: '서울 송파구 올림픽로 300', area: '잠실',
+      category: '행사', date: '2026-12-25', start: '11:00', end: '17:00', breakMin: 30,
+      task: '대기열 안내 · 굿즈 판매', exp: '행사 스태프 경험 우대', basePay: 62000, bonus: 15000,
+      negotiable: true, deadline: '2026-12-24T10:00', etc: '스태프 점퍼 제공', distanceKm: 9.4, urgent: false,
+      status: 'recruiting', ownerToken: 'popup-55',
+      applicants: [
+        { id: 'a4', workerId: 'w5', name: '오지민', exp: '행사 2년', rating: 4.8, message: '', offers: [{ by: 'worker', bonus: 15000, at: '2026-12-18T21:00' }], ownerApproved: null, appliedAt: '2026-12-18T21:00' },
+        { id: 'a5', workerId: 'w6', name: '한유진', exp: '판매 6개월', rating: 4.3, message: '', offers: [{ by: 'worker', bonus: 25000, at: '2026-12-19T07:30' }], ownerApproved: null, appliedAt: '2026-12-19T07:30' },
+        { id: 'a6', workerId: 'w7', name: '서지후', exp: '행사 1년', rating: 4.6, message: '', offers: [{ by: 'worker', bonus: 18000, at: '2026-12-19T11:00' }], ownerApproved: null, appliedAt: '2026-12-19T11:00' },
+      ],
+      selectedApplicantId: null, escrow: false, workerAgreed: false,
+    },
+    {
+      id: 's5', requesterId: 'u12', store: '신촌 산타 마라탕', address: '서울 서대문구 연세로 20', area: '신촌',
+      category: '음식점', date: '2026-12-24', start: '18:00', end: '23:00', breakMin: 0,
+      task: '주방 보조 · 재료 손질', exp: '주방 경험 우대', basePay: 52000, bonus: 25000,
+      negotiable: true, deadline: '2026-12-21T09:00', etc: '', distanceKm: 3.3, urgent: false,
+      status: 'recruiting', ownerToken: 'santa-mala', applicants: [], selectedApplicantId: null, escrow: false, workerAgreed: false,
+    },
+    {
+      id: 's6', requesterId: 'u13', store: '성수 오너먼트 카페', address: '서울 성동구 아차산로 7', area: '성수',
+      category: '카페', date: '2026-12-25', start: '08:00', end: '13:00', breakMin: 0,
+      task: '오픈 준비 · 음료 제조', exp: '오픈 경험 필수', basePay: 52000, bonus: 30000,
+      negotiable: true, deadline: '2026-12-22T22:00', etc: '', distanceKm: 0.8, urgent: false,
+      status: 'recruiting', ownerToken: 'orna-3',
+      applicants: [
+        { id: 'a7', workerId: 'w8', name: '문채원', exp: '카페 2년', rating: 4.7, message: '', offers: [{ by: 'worker', bonus: 30000, at: '2026-12-19T06:00' }], ownerApproved: null, appliedAt: '2026-12-19T06:00' },
+      ],
+      selectedApplicantId: null, escrow: false, workerAgreed: false,
+    },
+  ],
+  workers: [
+    { id: 'junho', name: '이준호', area: '성수 · 5km', categories: ['카페', '음식점'], exp: '카페 1년 · 음식점 6개월', slots: ['12/24 14-22', '12/25 09-19'],
+      minHours: 4, wantHourly: 14000, mode: '모두 가능', arrival: '30분', rating: 4.6, offers: [] },
+    { id: 'seoyeon', name: '최서연', area: '홍대 · 3km', categories: ['판매', '카페'], exp: '판매 3년', slots: ['12/25 종일'],
+      minHours: 2, wantHourly: 15000, mode: '일반', arrival: '1시간', rating: 4.9, offers: [] },
+    { id: 'w3', name: '정하늘', area: '성수 · 7km', categories: ['카페'], exp: '카페 3년', slots: ['12/25 08-20'],
+      minHours: 4, wantHourly: 13500, mode: '일반', arrival: '30분', rating: 4.7, offers: [] },
+    { id: 'w9', name: '강태오', area: '강남 · 10km', categories: ['음식점', '행사'], exp: '서빙 2년', slots: ['12/24 17-24', '12/25 17-24'],
+      minHours: 4, wantHourly: 16000, mode: '대기', arrival: '15분', rating: 4.4, offers: [] },
+    { id: 'w10', name: '윤소희', area: '잠실 · 5km', categories: ['행사', '판매'], exp: '행사 스태프 1년', slots: ['12/25 10-18'],
+      minHours: 6, wantHourly: 12500, mode: '모두 가능', arrival: '1시간', rating: 4.8, offers: [] },
+  ],
+  urgent: [
+    { id: 'e1', store: '강남 크리스마스 마켓', area: '강남', task: '부스 판매', start: '오늘 15:00', hours: 5, basePay: 60000, urgentBonus: 30000, arrival: '30분 내', respondBy: '10분' },
+    { id: 'e2', store: '홍대 펍 노엘', area: '홍대', task: '홀 서빙', start: '오늘 19:00', hours: 6, basePay: 72000, urgentBonus: 40000, arrival: '1시간 내', respondBy: '20분' },
+  ],
+  myApplications: [],
+  notifications: [
+    { id: 'n0', to: 'minji', text: '새로운 대타 지원자가 있어요. (정하늘)', at: '2026-12-19T10:40', read: false },
+  ],
+  priceHistory: [88, 91, 90, 94, 97, 96, 101, 103, 102, 106, 109, 112],
+});

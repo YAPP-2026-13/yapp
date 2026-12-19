@@ -49,6 +49,7 @@ app.use('/api', require('./server/routes/owner'));
 app.use('/api', require('./server/routes/deals'));
 app.use('/api', require('./server/routes/market-side'));
 app.use('/api', require('./server/routes/state').router);
+app.use('/api', require('./server/routes/yapp')); // 팀원 프런트 임시 연결 (integrations/yapp/README.md)
 app.use('/api', (req, res) => res.status(404).json({ error: 'unknown_endpoint', path: req.originalUrl }));
 app.use('/api', errorHandler);
 

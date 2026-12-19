@@ -1,0 +1,61 @@
+--- a/app.js
++++ b/app.js
+@@ -22,7 +22,57 @@
+     } catch (e) { /* ignore */ }
+     return SEED();
+   }
+-  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
++  function save() { localStorage.setItem(KEY, JSON.stringify(state)); sync.push(); }
++  // 서버 동기화 (선택): /api/yapp/state 가 답하면 SQLite 와 맞추고, 없거나 꺼져 있으면 localStorage 만 쓴다.
++  // personaId(역할)는 브라우저마다 따로 두고 서버로 보내지 않는다. 시트·입력 중에는 서버 값으로 바꾸지 않는다.
++  const sync = (() => {
++    const API = '/api/yapp/state', REV = KEY + ':rev';
++    let rev = Number(localStorage.getItem(REV)) || 0, seenAs = null, gen = 0, off = false, busy = false, again = false;
++    const ok = (b) => b && typeof b.rev === 'number' && b.state && b.state.version === SEED().version && Array.isArray(b.state.shifts);
++    const uiBusy = () => !!(document.querySelector('#sheet-root .sheet, #view form') || document.activeElement?.matches?.('input, textarea, select'));
++    async function call(method, body) {
++      const r = await fetch(`${API}?as=${encodeURIComponent(state.personaId)}`, { method, cache: 'no-store',
++        headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
++      return { status: r.status, b: await r.json().catch(() => null) };
++    }
++    function adopt(b, as) {
++      rev = b.rev; seenAs = as; localStorage.setItem(REV, String(rev));
++      state = { ...b.state, personaId: state.personaId };
++      localStorage.setItem(KEY, JSON.stringify(state));
++      render();
++    }
++    async function pull() {
++      if (off || busy || uiBusy()) return;
++      const g = gen, as = state.personaId;
++      try {
++        const { status, b } = await call('GET');
++        if (status !== 200 || !ok(b)) { off = true; return; }
++        if (g === gen && !busy && !uiBusy() && as === state.personaId && (b.rev !== rev || seenAs !== as)) adopt(b, as);
++      } catch (e) { off = true; }
++    }
++    async function push() {
++      if (off) return;
++      if (busy) { again = true; return; }
++      busy = true; again = false; gen++;
++      const as = state.personaId;
++      try {
++        const { personaId, ...body } = state;
++        const { status, b } = await call('PUT', { rev, state: body });
++        if (status === 200 && ok(b)) {
++          rev = b.rev; localStorage.setItem(REV, String(rev));
++          if (!again && !uiBusy() && as === state.personaId) adopt(b, as); // 역할을 바꿨으면 그 역할 기준 값으로
++        } else if (status === 409 && ok(b)) { again = false; adopt(b, as); toast('다른 화면에서 먼저 바뀌어 최신 상태로 맞췄어요'); }
++        else off = true;
++      } catch (e) { off = true; }
++      busy = false;
++      if (again) push();
++    }
++    setTimeout(pull, 0);
++    setInterval(pull, 5000);
++    window.addEventListener('focus', pull);
++    window.addEventListener('hashchange', () => setTimeout(pull, 0));
++    return { push, pull };
++  })();
+   const me = () => state.users[state.personaId];
+   const ui = { tab: 'shifts', area: null, cat: null, urgentOnly: false, negoOnly: false, sort: 'total' };
+ 

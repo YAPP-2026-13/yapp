@@ -1,0 +1,23 @@
+--- a/index.html
++++ b/index.html
+@@ -21,10 +21,11 @@
+         <span class="brand-text">SOLO<b>EXCHANGE</b></span>
+       </a>
+       <div class="topbar-right">
+-        <a id="persona" class="persona" href="/" title="역할 선택으로"></a>
++        <select id="persona" class="persona" aria-label="역할 바꾸기"></select>
+         <button id="bell" class="bell" aria-label="알림">🔔<span id="bell-dot" class="bell-dot" hidden></span></button>
+       </div>
+     </header>
++    <div class="ticker" id="ticker"></div>
+     <main id="view"></main>
+     <nav class="tabbar" id="tabbar">
+       <a href="#/" data-tab="home"><span>⌂</span>홈</a>
+@@ -35,6 +36,6 @@
+   <div id="sheet-root"></div>
+   <div id="toast" class="toast" hidden></div>
+   <script src="/data.js?v=1797650059618"></script>
+-  <script src="/app.js?v=1797650950739"></script>
++  <script src="/app.js?v=yapp-sync-1"></script>
+ </body>
+ </html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SOLO EXCHANGE — 크리스마스 노동거래소</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+  <link rel="stylesheet" href="/styles.css?v=1797650991099" />
+</head>
+<body>
+  <div class="bg-snow" id="bg-snow" aria-hidden="true"></div>
+  <aside class="side side-l" id="side-l"></aside>
+  <aside class="side side-r" id="side-r"></aside>
+  <div id="app">
+    <header class="topbar">
+      <a href="#/" class="brand">
+        <span class="brand-mark">🎄</span>
+        <span class="brand-text">SOLO<b>EXCHANGE</b></span>
+      </a>
+      <div class="topbar-right">
+        <select id="persona" class="persona" aria-label="역할 바꾸기"></select>
+        <button id="bell" class="bell" aria-label="알림">🔔<span id="bell-dot" class="bell-dot" hidden></span></button>
+      </div>
+    </header>
+    <div class="ticker" id="ticker"></div>
+    <main id="view"></main>
+    <nav class="tabbar" id="tabbar">
+      <a href="#/" data-tab="home"><span>⌂</span>홈</a>
+      <a href="#/register" data-tab="register"><span>＋</span>등록</a>
+      <a href="#/me" data-tab="me"><span>⇄</span>내 거래</a>
+    </nav>
+  </div>
+  <div id="sheet-root"></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/data.js?v=1797650059618"></script>
+  <script src="/app.js?v=yapp-sync-1"></script>
+</body>
+</html>
