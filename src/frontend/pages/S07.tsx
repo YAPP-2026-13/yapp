@@ -5,7 +5,7 @@ import { AppBar, Badge, Body, Button, ChipGroup, CtaBar, Icon, Meta, Screen } fr
 import soloGroupIcon from "../assets/icons/solo-group.svg";
 import waitingPersonIcon from "../assets/icons/waiting-person.svg";
 import confirmIcon from "../assets/icons/confirm.svg";
-import infoIcon from "../assets/icons/info.svg";
+import infoIcon from "../assets/icons/info-filled.svg";
 import avatarSheet from "../assets/img/avatar-characters.png";
 import "./S07.css";
 
