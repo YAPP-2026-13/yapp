@@ -28,7 +28,7 @@ export default function S01B() {
 
   return (
     <Screen bg="home">
-      <AppBar title="대타 클로스" brand action={<AlarmLink />} />
+      <AppBar title="대타클로스" brand action={<AlarmLink />} />
       <main className="ds-body">
         {isRequester && (
           <section className="ds-stack" style={{ gap: 8 }}>

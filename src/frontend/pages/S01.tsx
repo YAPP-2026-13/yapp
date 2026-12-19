@@ -20,14 +20,16 @@ export default function S01() {
 
   return (
     <Screen bg="home">
-      <AppBar title="대타 클로스" brand action={<AlarmLink />} />
+      <AppBar title="대타클로스" brand action={<AlarmLink />} />
       <main className="ds-body s01-body">
         <MarketCard />
 
         <Card tone="red" className="s01-emergency">
           <div className="ds-row" style={{ gap: 10 }}>
-            <Icon name="lightning" size={20} />
-            <Badge tone="red">긴급</Badge>
+            <Badge tone="red">
+              <Icon name="lightning" size={20} tint />
+              긴급
+            </Badge>
             <p className="t-body-xs c-normal" style={{ flex: 1 }}>
               지금 2시간 근무할 분을 찾아요
             </p>
