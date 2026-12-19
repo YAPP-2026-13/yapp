@@ -1,0 +1,2 @@
+# 패치가 팀원 사이트의 LF app.js 에 그대로 맞도록 이 폴더는 줄 끝을 바꾸지 않는다 (Windows core.autocrlf 대비)
+* -text
