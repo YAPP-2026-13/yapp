@@ -8,6 +8,8 @@ import { useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
 import type { MarketView } from "../mocks/data.ts";
 import { AlarmLink } from "./_alarm.tsx";
+import { Carousel } from "./_carousel.tsx";
+import { MoneyTree } from "./_moneyTree.tsx";
 import { Tutorial } from "./_tutorial.tsx";
 import "./S01.css";
 
@@ -22,7 +24,7 @@ export default function S01() {
     <Screen bg="home">
       <AppBar title="대타클로스" brand action={<AlarmLink />} />
       <main className="ds-body s01-body">
-        <MarketCard />
+        <MarketCarousel />
 
         <Card tone="red" className="s01-emergency">
           <div className="ds-row" style={{ gap: 10 }}>
@@ -67,12 +69,60 @@ export default function S01() {
 
 const NO_MARKET: MarketView = { average: "-", change: "–", avgOffer: "-", avgDeal: "-", open: "-", candles: [], now: { value: "-", h: 4, low: 0 } };
 
-/** 시세 카드 (S01·M01) — 홈에서는 카드 전체가 시세 상세(M01)로 가는 링크, 시세 상세에서는 hideMore로 링크를 뺀다.
- *  GET /market/stats, market 토픽 stats.updated 가 오면 다시 부른다. */
-export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
+/** GET /market/stats, market 토픽 stats.updated 가 오면 다시 부른다. */
+function useMarket() {
   const q = useQuery(() => api.market(), []);
   useTopic("market", (e) => e.event === "stats.updated" && q.reload());
-  const MARKET = q.data ?? NO_MARKET;
+  return q.data ?? NO_MARKET;
+}
+
+/** 홈 맨 위 — 옆으로 넘기면 시세 카드 다음에 보상 트리 카드가 나온다 */
+function MarketCarousel() {
+  const market = useMarket();
+  return (
+    <Carousel label="크리스마스 대타 소식" slides={[
+      { label: "크리스마스 대타 시세", render: () => <MarketCardView market={market} /> },
+      { label: "내 크리스마스 보상 트리", render: (active) => <TreeCard market={market} active={active} /> },
+    ]} />
+  );
+}
+
+/** 보상 트리 카드 (Figma 270:15415) — 카드를 누르면 시세 상세로, 트리를 누르면 트리가 찬다 */
+function TreeCard({ market, active }: { market: MarketView; active: boolean }) {
+  return (
+    <Card gap={16} className="s01-market s01-tree">
+      <Link to="/market" className="cover" aria-label="크리스마스 대타 시세 보기" draggable={false} />
+      <div className="head">
+        <div className="s01-icon-tile">
+          <Icon name="wallet" size={28} />
+        </div>
+        <div className="ds-stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <div className="ds-row" style={{ gap: 6 }}>
+            <p className="t-heading-s c-strong">내 크리스마스 보상 트리</p>
+            <Badge tone="green">실시간</Badge>
+          </div>
+          <Meta items={[`진행 중 협상 ${market.open}`]} />
+        </div>
+      </div>
+      <div className="s01-market-box">
+        <MoneyTree active={active} />
+        <div className="copy c-white">
+          <p className="t-heading-m">크리스마스엔</p>
+          <p className="slogan">
+            사랑보다 <em>시급.</em>
+          </p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** 시세 카드 (S01·M01) — 홈에서는 카드 전체가 시세 상세(M01)로 가는 링크, 시세 상세에서는 hideMore로 링크를 뺀다. */
+export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
+  return <MarketCardView market={useMarket()} hideMore={hideMore} />;
+}
+
+function MarketCardView({ market: MARKET, hideMore = false }: { market: MarketView; hideMore?: boolean }) {
   const card = (
     <Card gap={16} className="s01-market">
       <div className="head">
@@ -134,7 +184,7 @@ export function MarketCard({ hideMore = false }: { hideMore?: boolean }) {
   return hideMore ? (
     card
   ) : (
-    <Link to="/market" className="s01-market-link">
+    <Link to="/market" className="s01-market-link" draggable={false}>
       {card}
     </Link>
   );
