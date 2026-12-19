@@ -33,8 +33,8 @@ export default function My() {
             <p className="t-heading-s c-normal">{ME.resume.title}</p>
             <p className="t-body-s c-alt">{ME.resume.detail}</p>
           </div>
-          {/* Figma 링크는 S01B로 되어 있음 → 이력서가 보이는 근무자 상세(S14)로 연결 */}
-          <Link to="/workers/$workerId" params={{ workerId: "w1" }} className="my-outline-btn t-heading-s">
+          {/* Figma 링크는 S01B로 되어 있음 → 내 이력서 상세(80:1764)로 연결 */}
+          <Link to="/my/resume" className="my-outline-btn t-heading-s">
             내 이력서 보기
           </Link>
         </section>

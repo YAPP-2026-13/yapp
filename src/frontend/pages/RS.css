@@ -1,0 +1,3 @@
+.rs-body { gap: 24px; }
+.rs-hint { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-alternative); }
+.rs-card { display: flex; flex-direction: column; gap: 20px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-normal); }

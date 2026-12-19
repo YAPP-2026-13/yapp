@@ -5,6 +5,8 @@ import { SCREENS } from "./screens.ts";
 import Screens from "./pages/Screens.tsx";
 import Confirm from "./pages/Confirm.tsx";
 import My from "./pages/My.tsx";
+import RS1 from "./pages/RS1.tsx";
+import RS2 from "./pages/RS2.tsx";
 import { ScreenStub } from "./pages/_stub.tsx";
 import { DemoPanel } from "./DemoPanel.tsx";
 
@@ -39,7 +41,7 @@ import C02 from "./pages/C02.tsx";
 
 const PAGES: Record<string, FC> = {
   L01, L02, L03, S01, S01B, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16,
-  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My,
+  A05, A06, A07a, A07b, A07c, A07d, C01, C02, MY: My, RS1, RS2,
 };
 
 const rootRoute = createRootRoute({
