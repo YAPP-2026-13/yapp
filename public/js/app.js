@@ -13,6 +13,7 @@ import { h, nav, toast, groupList } from './ui.js';
 // a05w(근무자 보상 협상)·a06(최종 낙찰 확인)·a07(경매 결과 ?v=a|b|c|d) = 경매 워커 소유, c01~c02 = 채팅.
 // 파일이 아직 없으면 '준비 중' 스텁을 보여 준다(열 때만 불러오므로 시작은 깨지지 않는다).
 const STUB_IDS = ['a05w', 'a06', 'a07', 'c01', 'c02'];
+const CHAT_IDS = ['c01', 'c02'];
 const SCREEN_IDS = [...Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`), 'start', ...STUB_IDS];
 const modules = {}; // id → { mod } | { error }
 
@@ -81,7 +82,8 @@ function render() {
     title = '없는 화면';
     root.append(errorCard(`'${name}' 화면은 없어요.`, null));
   } else {
-    const entry = modules[name];
+    // 채팅(c01·c02)은 아직 맡은 사람이 없어 파일을 찾지 않고 바로 스텁 (404 콘솔 오류 없음)
+    const entry = CHAT_IDS.includes(name) ? { error: 'chat stub' } : modules[name];
     if (!entry) {
       title = '불러오는 중';
       root.append(h('div', { class: 'empty' }, '화면을 불러오는 중…'));

@@ -122,3 +122,35 @@ export function loadAi() {
   }
   return aiPromise;
 }
+
+// 마감까지 남은 시간: '2026-12-24T22:00' → '5일' / '3시간 12분' / '마감' (지금 시각 기준)
+export function fmtLeft(deadline, now = new Date()) {
+  const t = new Date(String(deadline || ''));
+  if (Number.isNaN(t.getTime())) return '';
+  const min = Math.floor((t - now) / 60000);
+  if (min <= 0) return '마감';
+  if (min >= 48 * 60) return `${Math.floor(min / 1440)}일`;
+  const hh = Math.floor(min / 60);
+  const mm = min % 60;
+  return hh ? `${hh}시간${mm ? ` ${mm}분` : ''}` : `${mm}분`;
+}
+
+// 경력 연수: 0.5 → '6개월', 2 → '2년', 2.5 → '2년 6개월'
+export function fmtExp(y) {
+  const months = Math.round((Number(y) || 0) * 12);
+  if (!months) return '신규';
+  const yy = Math.floor(months / 12);
+  const mm = months % 12;
+  return yy ? `${yy}년${mm ? ` ${mm}개월` : ''}` : `${mm}개월`;
+}
+
+// 이름 가리기: '박하늘' → '박○○' (피그마 '김OO' 표기)
+export function maskName(name) {
+  const s = String(name || '');
+  return s ? `${s[0]}○○` : '○○○';
+}
+
+// 피그마 WF/Person Row의 동그라미 자리
+export function avatar(size = '') {
+  return h('span', { class: `avatar${size ? ` ${size}` : ''}`, 'aria-hidden': 'true' });
+}

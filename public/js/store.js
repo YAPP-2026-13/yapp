@@ -84,6 +84,37 @@ export function dealStage(req, state = store.get()) {
   return order[Math.max(a, b)] || 'recruiting';
 }
 
+// ── 추가 보상 금액 출처 하나 (QA #4) ──
+// 지금 유효한 추가 보상 = 양쪽이 합의한 금액(agreedExtra)이 있으면 그것, 없으면 근무자의 마지막 제안(proposedExtra).
+// 요청자 역제안(counterExtra)은 근무자가 받아들이기 전까지 '응답 대기'일 뿐 금액에 쓰지 않는다.
+// 근무자가 역제안을 받아들이면(경매 A05 근무자 화면) acceptCounter(a)로 agreedExtra·proposedExtra를 함께 바꾼다.
+export function extraOf(app) {
+  if (!app) return 0;
+  const v = app.agreedExtra ?? app.proposedExtra;
+  return Math.max(0, Number(v) || 0);
+}
+export function acceptCounter(app, at = nowIso()) {
+  if (app?.counterExtra == null) return;
+  const amt = Math.max(0, Number(app.counterExtra) || 0);
+  app.history = negotiationOf(app);
+  app.history.push({ by: 'worker', kind: 'accept', amount: amt, at });
+  app.proposedExtra = amt;
+  app.agreedExtra = amt;
+  app.counterExtra = null;
+}
+// 협상 내역 (피그마 S08 · A05). 저장된 history가 없으면 최초 조건·지원 제안·역제안으로 만든다.
+// 항목: { by: 'requester'|'worker', kind: 'initial'|'offer'|'counter'|'accept', amount, reason, at }
+export function negotiationOf(app, state = store.get()) {
+  if (!app) return [];
+  if (Array.isArray(app.history) && app.history.length) return app.history.map((x) => ({ ...x }));
+  const r = (state.requests || []).find((x) => x.id === app.requestId);
+  const list = [];
+  if (r) list.push({ by: 'requester', kind: 'initial', amount: Number(r.extraPay) || 0, at: r.createdAt || '' });
+  list.push({ by: 'worker', kind: 'offer', amount: Number(app.proposedExtra) || 0, reason: app.message || '', at: app.createdAt || '' });
+  if (app.counterExtra != null) list.push({ by: 'requester', kind: 'counter', amount: Number(app.counterExtra) || 0, reason: app.counterMessage || '', at: app.counterAt || '' });
+  return list;
+}
+
 // 내 근무자 id들 (Codex S06은 me.workerId 또는 me.id로 지원을 만든다)
 export function myWorkerIds(state = store.get()) {
   return [state.me.id, state.me.workerId].filter(Boolean);
@@ -107,7 +138,7 @@ export function myEarnings(state = store.get()) {
     const r = (state.requests || []).find((x) => x.id === a.requestId);
     if (!r) continue;
     const base = Number(r.basePay) || 0;
-    const total = totalOf(r, a.counterExtra ?? a.proposedExtra);
+    const total = totalOf(r, extraOf(a));
     items.push({ id: a.id, kind: 'app', date: r.date, shop: r.shop, base, extra: total - base, total, stage: dealStage(r, state) });
   }
   for (const o of (state.offers || []).filter((x) => mine.includes(x.workerId) && x.status === 'accepted')) {
@@ -146,7 +177,7 @@ function seed() {
         id: 'r1', shop: '크리스마스 로스터리 카페', address: '서울 마포구 합정동 123-4', region: '마포구', distanceKm: 1.2,
         category: '카페', date: '2026-12-25', start: '18:00', end: '22:00', breakMin: 30,
         tasks: '음료 제조, 포스 결제, 마감 청소', needExp: '카페 경력 3개월 이상',
-        basePay: 75000, extraPay: 20000, negotiable: true, deadline: '2026-12-24T18:00',
+        basePay: 75000, extraPay: 20000, maxExtra: 35000, negotiable: true, deadline: '2026-12-24T18:00', confirmBy: '2026-12-25T08:00', instantConfirm: false,
         notes: '검정 상의 착용, 앞치마 제공', status: 'recruiting', ownerToken: 'own-r1',
         requesterId: 'u1', requesterName: '김솔로', createdAt: '2026-12-18T10:00',
       },

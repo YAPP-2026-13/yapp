@@ -1,4 +1,5 @@
 // 시작 화면: 역할 고르기 (Claude). #/start
+// 피그마에 프레임이 없어 공용 변수로 단정하게 그린다. 상단 바의 역할 전환·초기화를 이 화면으로 옮겼다(로고 길게 누르기로 돌아옴).
 import { store, totalOf } from '../store.js';
 import { h, won, nav, toast } from '../ui.js';
 
@@ -33,7 +34,7 @@ export default function render(root) {
     h('div', { class: 'start-head' },
       h('div', { class: 'start-brand' }, 'SOLO EXCHANGE · 크리스마스 노동거래소'),
       h('h1', { class: 'start-title' }, '누군가의 휴일을,', h('br'), '누군가의 수익으로'),
-      h('div', { class: 'small muted' }, `지금 모집 중 ${open.length}건 · 최고 총보상 `, h('span', { class: 'pill pill-up' }, won(best))),
+      h('div', { class: 'small muted' }, `지금 모집 중 ${open.length}건 · 최고 총보상 ${won(best)}`),
     ),
     h('div', { class: 'start-roles' }, ROLES.map((r) =>
       h('button', { class: `start-row${saved === r.key ? ' is-saved' : ''}`, onclick: () => pick(r) },
@@ -41,12 +42,23 @@ export default function render(root) {
         h('span', { class: 'start-chev', 'aria-hidden': 'true' }, '›'),
       ),
     )),
-    h('div', { class: 'tiny faint', style: 'text-align:center;margin-top:20px' }, '로고를 길게 누르면 이 화면으로 돌아와요.'),
+    h('div', { class: 'small muted', style: 'text-align:center;margin-top:20px' }, '홈 화면 로고(SOLO EXCHANGE)를 길게 누르면 이 화면으로 돌아와요.'),
+    h('div', { class: 'start-foot' },
+      h('button', { class: 'btn btn-ghost btn-sm', onclick: () => { store.reset(); toast('목업 데이터를 처음 상태로 되돌렸어요'); } }, '목업 데이터 초기화'),
+    ),
   );
 }
 
 function pick(r) {
   store.setRole(r.key);
-  toast(`${r.title}(으)로 시작해요`, 'success');
+  toast(`${withRo(r.title)} 시작해요`, 'success');
   goRoleHome(r.key);
+}
+
+// 받침이 있으면 '으로', 없거나 ㄹ 받침이면 '로' (QA #20)
+function withRo(word) {
+  const c = String(word).trim().slice(-1).charCodeAt(0) - 0xac00;
+  if (c < 0 || c > 11171) return `${word}(으)로`;
+  const jong = c % 28;
+  return `${word}${jong === 0 || jong === 8 ? '로' : '으로'}`;
 }
