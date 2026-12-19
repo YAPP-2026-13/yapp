@@ -265,7 +265,7 @@ function seed() {
     // 화면 상태(홈 탭·정렬·필터). 다른 화면은 쓰지 않아도 된다.
     ui: {
       homeTab: 'requests',
-      sort: 'total',
+      sort: 'deadline',
       filters: { region: '', category: '', time: '', minBase: 0, minExtra: 0, minTotal: 0, minExp: 0, urgentOnly: false, negotiableOnly: false },
     },
   };
