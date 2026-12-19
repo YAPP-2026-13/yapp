@@ -29,27 +29,25 @@
   .ds-sheet-backdrop, .ds-sheet-dim { top: 28px; bottom: 28px; max-width: 420px; border-radius: 36px; }
 }
 
-/* ── 화면 전환: 이전 화면은 살짝 물러나며 흐려지고, 새 화면은 조금 옆에서 겹쳐 들어온다 ── */
-::view-transition-group(root) { animation-duration: .5s; animation-timing-function: var(--rs-ease); }
-::view-transition-old(root) { animation: rs-out .38s var(--rs-ease) both; }
-::view-transition-new(root) { animation: rs-new .52s var(--rs-ease) .04s both; }
-@keyframes rs-out { to { opacity: 0; transform: translateX(-10px) scale(.992); } }
-@keyframes rs-new { from { opacity: 0; transform: translateX(14px); } }
-/* 하단 탭은 제자리에 두고 내용만 바뀌게 */
+/* ── 화면 전환: 앱 틀(베젤)과 위 막대는 그대로, 본문만 살짝 흐려지며 옆에서 들어온다 ── */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+.ds-body { view-transition-name: rs-body; }
+::view-transition-group(rs-body) { animation-duration: .3s; animation-timing-function: var(--rs-ease); }
+::view-transition-old(rs-body) { animation: rs-out .2s ease-in both; }
+::view-transition-new(rs-body) { animation: rs-new .3s var(--rs-ease) both; }
+@keyframes rs-out { to { opacity: 0; transform: translateX(-8px); } }
+@keyframes rs-new { from { opacity: 0; transform: translateX(12px); } }
+/* 하단 탭: 탭 있는 화면끼리는 제자리, 탭이 생기거나 사라지면 부드럽게 */
 .ds-bottomnav { view-transition-name: rs-tabs; }
 ::view-transition-old(rs-tabs), ::view-transition-new(rs-tabs) { animation: none; }
+::view-transition-old(rs-tabs):only-child { animation: rs-fade-out .2s ease both; }
+::view-transition-new(rs-tabs):only-child { animation: rs-fade-in .25s ease both; }
+@keyframes rs-fade-out { to { opacity: 0; } }
+@keyframes rs-fade-in { from { opacity: 0; } }
 
-/* 처음 그릴 때 내용이 차례로 떠오른다 */
-.ds-body > * { animation: rs-in .6s var(--rs-ease) both; }
-.ds-body > :nth-child(2) { animation-delay: .05s; }
-.ds-body > :nth-child(3) { animation-delay: .1s; }
-.ds-body > :nth-child(4) { animation-delay: .15s; }
-.ds-body > :nth-child(n+5) { animation-delay: .2s; }
-@keyframes rs-in { from { opacity: 0; transform: translateY(8px); } }
-.ds-cta { animation: rs-up .55s var(--rs-ease) .12s both; }
-@keyframes rs-up { from { transform: translateY(100%); } }
-.ds-fab { animation: rs-pop .6s var(--rs-ease) .3s both; }
-@keyframes rs-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+/* 떠 있는 등록 버튼만 살짝 튀어나온다 (본문·하단 버튼은 전환으로 충분해서 따로 움직이지 않는다) */
+.ds-fab { animation: rs-pop .4s var(--rs-ease) .1s both; }
+@keyframes rs-pop { from { opacity: 0; transform: translateY(10px) scale(.95); } }
 
 /* ── 누르고 고르는 반응 ──────────────────────────── */
 .ds-chip, .ds-card, .ds-btn, .ds-role-card { transition: transform .25s var(--rs-ease), box-shadow .3s var(--rs-ease), background .3s, border-color .3s, color .3s, filter .3s; }

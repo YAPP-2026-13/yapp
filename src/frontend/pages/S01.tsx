@@ -7,6 +7,7 @@ import { useQuery } from "../lib/query.ts";
 import { useTopic } from "../lib/realtime.ts";
 import type { MarketView } from "../mocks/data.ts";
 import { AlarmLink } from "./_alarm.tsx";
+import { Tutorial } from "./_tutorial.tsx";
 import "./S01.css";
 
 export default function S01() {
@@ -55,6 +56,7 @@ export default function S01() {
       </main>
       <Fab to="/shifts/new" label="대타 구하기" />
       <BottomNav active="home" />
+      <Tutorial />
     </Screen>
   );
 }

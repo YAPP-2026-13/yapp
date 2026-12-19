@@ -100,6 +100,40 @@ export default function S04() {
   };
   const moveSpot = (lat: number, lng: number) => setSpot({ lat, lng });
 
+  // 처음 쓰는 사람·시연용: 한 번에 예시 값으로 채운다 (성수동 카페, 12/25 10~18시)
+  const fillExample = () => {
+    setF((p) => ({
+      ...p,
+      storeName: "카페 소복 성수점",
+      address: "서울 성동구 성수이로 88",
+      start: "10:00",
+      end: "18:00",
+      breakTime: "1시간",
+      tasks: "음료 제조, 포스 계산, 마감 청소",
+      requiredExperience: "카페 6개월 이상",
+      basePay: won(75_000),
+      extraPay: won(20_000),
+      maxExtra: won(35_000),
+      notes: "검정 상의, 보건증 지참",
+    }));
+    setCategory(["카페"]);
+    setSpot({ lat: 37.5446, lng: 127.0557 });
+    setPickedRegion("성수동");
+  };
+
+  // 기본 급여 안내: 최저시급 × 휴게 뺀 근무 시간 (서버도 이 기준으로 막는다)
+  const MIN_WAGE = 10_320;
+  const workMinutes = (() => {
+    const s = parseTime(f.start), e = parseTime(f.end);
+    if (!s || !e) return 0;
+    const [sh, sm] = s.split(":").map(Number), [eh, em] = e.split(":").map(Number);
+    let m = eh * 60 + em - (sh * 60 + sm);
+    if (m <= 0) m += 24 * 60;
+    return Math.max(0, m - parseBreak(f.breakTime));
+  })();
+  const minBase = Math.ceil((MIN_WAGE * workMinutes) / 60);
+  const baseLow = workMinutes > 0 && !!f.basePay && digits(f.basePay) < minBase;
+
   const submit = useAction(async () => {
     if (isMock()) return navigate({ to: "/shifts/r1/applicants" });
     const startTime = parseTime(f.start);
@@ -147,6 +181,14 @@ export default function S04() {
             <p className="t-body-s c-alt">근무 조건을 올리면 지원을 받을 수 있어요.</p>
           </div>
         </div>
+        <button type="button" className="s04-example" onClick={fillExample}>
+          <Icon name="lightning" size={18} />
+          <span className="ds-stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+            <span className="t-label-m c-strong">처음이라면 예시로 채워 보세요</span>
+            <span className="t-body-xs c-alt">성수동 카페 12/25 10~18시 조건이 한 번에 들어가요. 고쳐서 올려도 돼요.</span>
+          </span>
+          <span className="t-label-s s04-example-go">채우기</span>
+        </button>
 
         <Input label="사업장명" placeholder="예) 카페 소복 성수점" value={f.storeName} onChange={set("storeName")} />
         <div className="s04-location">
@@ -212,8 +254,13 @@ export default function S04() {
             <p className="t-body-xs c-alt">추가 보상은 내가 내요. 지원자가 금액을 다시 제안할 수 있어요.</p>
           </div>
           <Input label="기본 급여 (사장님 지급)" placeholder="75,000" suffix="원" inputMode="numeric" value={f.basePay} onChange={money(setVal("basePay"))} />
-          <p className="t-body-xs c-alt">사장님과 정한 급여만 확정 정보로 보여요.</p>
+          <p className={`t-body-xs ${baseLow ? "c-primary" : "c-alt"}`}>
+            {workMinutes > 0
+              ? `최저시급 ${won(MIN_WAGE)}원 × ${+(workMinutes / 60).toFixed(1)}시간(휴게 제외) = ${won(minBase)}원 이상으로 정해 주세요.`
+              : "사장님과 정한 급여만 확정 정보로 보여요."}
+          </p>
           <Input label="추가 보상 (내가 지급, 필수)" placeholder="20,000" suffix="원" inputMode="numeric" value={f.extraPay} onChange={money(setVal("extraPay"))} />
+          <p className="t-body-xs c-alt">크리스마스 당일·급한 근무일수록 높이면 지원자가 빨리 와요.</p>
           <Input label="최대 추가 보상 (선택)" placeholder="35,000" suffix="원" inputMode="numeric" value={f.maxExtra} onChange={money(setVal("maxExtra"))} />
           <div className="s04-hint">
             <Icon name="lock" size={18} />
