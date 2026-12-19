@@ -1,6 +1,6 @@
 // S13 내 거래 — Figma 38:675
-// 역할에 맞게 모은다: 요청자 = 내 공고(/shifts?mine) · 받은/보낸 제안 · 확정 거래, 근무자 = 내 지원(/bids/me) · 받은 제안 · 확정 거래.
-// 받은 직접 제안은 여기서 수락·거절한다. user:<id> 알림이 오면 다시 부른다.
+// 역할에 맞게 모은다: 요청자 = 내 공고(/shifts?mine) · 보낸 제안(취소) · 확정 거래, 근무자 = 내 지원(/bids/me) · 받은 제안(수락·거절) · 확정 거래.
+// user:<id> 알림(제안 도착·수락·거절·취소 등)이 오면 다시 부른다. 목 모드는 Figma 탭 4개 그대로.
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppBar, Badge, BottomNav, Body, Button, ChipGroup, Dot, Empty, ErrorBox, InfoRow, Loading, Screen, SectionTitle } from "../ds/index.ts";
@@ -21,13 +21,27 @@ import crossCircle from "../assets/icons/cross-circle.svg";
 import { StatusBadge, StripeBar } from "./_A07Result.tsx";
 import "./S13.css";
 
+const ROLE_TABS: Record<"requester" | "worker", TabName[]> = {
+  requester: ["내 대타 요청", "보낸 제안", "확정 근무"],
+  worker: ["내 지원 내역", "받은 제안", "확정 근무"],
+};
+const EMPTY: Record<TabName, string> = {
+  "내 대타 요청": "대타를 등록하면 진행 상황이 여기에 보여요.",
+  "내 지원 내역": "대타에 지원하면 여기에 보여요.",
+  "받은 제안": "받은 근무 제안이 없어요.",
+  "보낸 제안": "근무자에게 보낸 제안이 없어요. 근무 가능 인력에서 제안해 보세요.",
+  "확정 근무": "확정된 근무가 없어요.",
+};
+
 const ICONS: Record<StatusIcon, string> = { group: groupIcon, coin: coinIcon, moneySafe, clockAlarm, calendar: calendarIcon, crossCircle };
 
 export default function S13() {
   const navigate = useNavigate();
   const { me } = useMe();
   const role = me?.role ?? "worker";
-  const [tab, setTab] = useState<TabName>(isMock() || role === "requester" ? "내 대타 요청" : "내 지원 내역");
+  const tabs: TabName[] = isMock() ? [...TABS] : ROLE_TABS[role];
+  const [picked, setTab] = useState<TabName>(tabs[0]!);
+  const tab = tabs.includes(picked) ? picked : tabs[0]!; // 역할이 바뀌면 그 역할의 첫 탭
   const q = useQuery(() => api.myDeals(role), [role, me?.id], { enabled: !!me });
   const notis = useQuery(() => api.recentNotis(), [me?.id], { enabled: !!me });
   useTopic(me ? `user:${me.id}` : null, (e) => {
@@ -35,9 +49,10 @@ export default function S13() {
     q.reload();
     notis.reload();
   });
-  const offerAct = useAction(async (offerId: string, accept: boolean) => {
-    if (accept) await api.acceptDirectOffer(offerId);
-    else await api.rejectDirectOffer(offerId);
+  const offerAct = useAction(async (offerId: string, act: "accept" | "reject" | "cancel") => {
+    if (act === "accept") await api.acceptDirectOffer(offerId);
+    else if (act === "reject") await api.rejectDirectOffer(offerId);
+    else await api.cancelDirectOffer(offerId);
     q.reload();
   });
   const DEALS = q.data ?? [];
@@ -48,7 +63,7 @@ export default function S13() {
     <Screen>
       <AppBar title="내 거래" action={<AlarmLink />} />
       <Body gap={16} className="s13 a07-info96">
-        <ChipGroup scroll options={[...TABS]} value={[tab]} onChange={(v) => setTab(v[0] as TabName)} />
+        <ChipGroup scroll options={tabs} value={[tab]} onChange={(v) => setTab(v[0] as TabName)} />
 
         {offerAct.error && <ErrorBox message={offerAct.error} />}
         {q.error ? (
@@ -56,14 +71,14 @@ export default function S13() {
         ) : !q.data ? (
           <Loading />
         ) : deals.length === 0 ? (
-          <Empty title="아직 거래가 없어요" description={tab === "내 대타 요청" ? "대타를 등록하면 진행 상황이 여기에 보여요." : tab === "내 지원 내역" ? "대타에 지원하면 여기에 보여요." : tab === "받은 제안" ? "받은 근무 제안이 없어요." : "확정된 근무가 없어요."} />
+          <Empty title="아직 거래가 없어요" description={EMPTY[tab]} />
         ) : (
           deals.map((d) => (
             <DealCard
               key={d.id}
               deal={d}
               onAction={(to) => navigate({ to })}
-              onOffer={d.offerId && !isMock() ? (accept) => offerAct.run(d.offerId!, accept) : undefined}
+              onOffer={d.offerId && d.offerAction && !isMock() ? (act) => offerAct.run(d.offerId!, act) : undefined}
               busy={offerAct.pending}
             />
           ))
@@ -87,7 +102,7 @@ export default function S13() {
   );
 }
 
-function DealCard({ deal, onAction, onOffer, busy }: { deal: Deal; onAction: (to: string) => void; onOffer?: (accept: boolean) => void; busy?: boolean }) {
+function DealCard({ deal, onAction, onOffer, busy }: { deal: Deal; onAction: (to: string) => void; onOffer?: (act: "accept" | "reject" | "cancel") => void; busy?: boolean }) {
   const tone = deal.step >= 4 ? "green" : "red";
   return (
     <article className={`ds-card s13-deal${deal.cancelled ? " cancelled" : ""}`}>
@@ -132,12 +147,16 @@ function DealCard({ deal, onAction, onOffer, busy }: { deal: Deal; onAction: (to
         </div>
       </div>
 
-      {onOffer ? (
+      {onOffer && deal.offerAction === "cancel" ? (
+        <Button variant="secondary" disabled={busy} onClick={() => onOffer("cancel")}>
+          제안 취소
+        </Button>
+      ) : onOffer ? (
         <div className="ds-row" style={{ gap: 8 }}>
-          <Button variant="secondary" disabled={busy} onClick={() => onOffer(false)}>
+          <Button variant="secondary" disabled={busy} onClick={() => onOffer("reject")}>
             거절
           </Button>
-          <Button disabled={busy} onClick={() => onOffer(true)}>
+          <Button disabled={busy} onClick={() => onOffer("accept")}>
             수락하기
           </Button>
         </div>

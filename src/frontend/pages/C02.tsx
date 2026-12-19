@@ -1,5 +1,6 @@
 // C02 채팅방 — Figma 69:1210 (거래 확정 후 1:1 채팅)
-// GET /chat/rooms/:id(+/messages: 기록·읽음 처리) · POST 보내기 · chat:<roomId> message.created 실시간 수신
+// GET /chat/rooms/:id(+/messages: 최신 50개·읽음 처리, 위에서 "이전 메시지 보기" = ?before) · POST 보내기 · chat:<roomId> message.created 실시간 수신
+// 빠른 답장 칩은 칩 글자를 그대로 보낸다. "거래 상세"는 내 역할에 맞는 거래 화면으로 (lib/api.chat.ts dealDetailPath).
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppBar, Button, Chip, Icon, Meta, Screen } from "../ds/index.ts";
@@ -23,9 +24,11 @@ export default function C02() {
   const [sendError, setSendError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
+  // 새 메시지(맨 뒤)가 바뀔 때만 아래로. 이전 기록을 앞에 붙일 때는 그대로 둔다.
+  const lastId = messages.at(-1)?.id;
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+  }, [lastId]);
 
   const send = (text: string) => {
     if (!text.trim()) return;
@@ -57,7 +60,7 @@ export default function C02() {
               {H.breakdown && <p className="t-body-xs c-alt">{H.breakdown}</p>}
             </div>
           </div>
-          <Button variant="secondary" block={false} onClick={() => navigate({ to: "/deals" })}>
+          <Button variant="secondary" block={false} onClick={() => navigate({ to: H.detailTo ?? "/deals" })}>
             거래 상세
           </Button>
         </div>
@@ -70,6 +73,11 @@ export default function C02() {
       </div>
 
       <div className="c02-messages">
+        {room.data.hasMore && (
+          <button type="button" className="c02-older t-label-xs-md c-alt" onClick={() => void room.loadOlder()}>
+            이전 메시지 보기
+          </button>
+        )}
         <div className="c02-system">
           <Meta items={[H.openedAt, "거래가 확정돼 채팅이 열렸어요"]} className="t-label-xs-md c-alt" />
         </div>
@@ -99,7 +107,7 @@ export default function C02() {
       >
         <div className="c02-quick">
           {QUICK.map((q) => (
-            <Chip key={q} label={q} />
+            <Chip key={q} label={q} onClick={() => send(q)} />
           ))}
         </div>
         {sendError && <p className="t-body-xs" style={{ color: "var(--status-negative, #e5484d)" }}>{sendError}</p>}

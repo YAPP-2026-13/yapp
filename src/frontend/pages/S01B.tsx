@@ -1,9 +1,10 @@
 // S01-B 홈 · 근무 가능 인력 — Figma 38:587
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-// GET /workers?region&date&startHour&endHour&field (로그인 필요). 요청자 역할의 홈. 칩을 누르면 다시 불러온다.
+// GET /workers?region&date&startHour&endHour&field&urgent&sort (로그인 필요). 요청자 역할의 홈. 칩·정렬을 누르면 다시 불러온다.
+// 역할을 요청자로 바꾼 근무자도 가능 시간을 공개했으면 보인다 (나 자신은 빠짐).
 import { AppBar, BottomNav, Button, Chip, Empty, ErrorBox, Icon, Loading, Meta, Screen, SectionTitle, Segmented } from "../ds/index.ts";
-import { filterFromChips, workersApi } from "../lib/api.workers.ts";
+import { filterFromChips, workersApi, type WorkerSort } from "../lib/api.workers.ts";
 import { useQuery } from "../lib/query.ts";
 import { useMe } from "../lib/session.ts";
 import { CharAvatar } from "./_charAvatar.tsx";
@@ -11,12 +12,15 @@ import { AlarmLink } from "./_alarm.tsx";
 import "./S01B.css";
 
 const FILTERS = ["성수동 3km", "12/25 오후", "카페", "긴급 가능"];
+const SORTS = ["희망 시급순", "평점·완료 거래순", "최근 업데이트순"] as const;
+const SORT_KEY: Record<(typeof SORTS)[number], WorkerSort> = { "희망 시급순": "pay", "평점·완료 거래순": "rating", "최근 업데이트순": "recent" };
 
 export default function S01B() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"대타 찾기" | "근무자 찾기">("근무자 찾기");
   const [filters, setFilters] = useState<string[]>(["성수동 3km"]);
-  const q = useQuery(() => workersApi.list(filterFromChips(filters)), [filters.join("|")]);
+  const [sort, setSort] = useState<(typeof SORTS)[number]>("희망 시급순");
+  const q = useQuery(() => workersApi.list({ ...filterFromChips(filters), sort: SORT_KEY[sort] }), [filters.join("|"), sort]);
   const { me } = useMe();
 
   return (
@@ -46,7 +50,11 @@ export default function S01B() {
           ))}
         </div>
 
-        <SectionTitle title={`크리스마스에 일할 수 있는 ${q.data?.total ?? "-"}명`} action="희망 시급순" />
+        <SectionTitle
+          title={`크리스마스에 일할 수 있는 ${q.data?.total ?? "-"}명`}
+          action={sort}
+          onAction={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]!)}
+        />
         <div className="ds-stack">
           {q.error && <ErrorBox message={q.error.message} onRetry={q.reload} />}
           {!q.data && !q.error && <Loading />}

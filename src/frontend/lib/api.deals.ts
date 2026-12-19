@@ -34,7 +34,7 @@ const toExpiredView = (d: DealView): ExpiredView => ({
   dealId: d.id,
   store: d.storeName,
   steps: [
-    { label: "사장님 승인", meta: d.source === "auction" ? ["승인 완료"] : ["직접 제안"], state: "done" },
+    { label: "사장님 승인", meta: d.source === "auction" ? [d.approvedAt ? mdhm(d.approvedAt) : "승인 완료"] : ["직접 제안"], state: "done" },
     { label: "대타 선택", meta: [mdhm(d.createdAt)], state: "done" },
     { label: "지원자 동의", meta: [d.workerAgreedAt ? mdhm(d.workerAgreedAt) : "응답 없음"], state: d.workerAgreedAt ? "done" : "pending" },
     {

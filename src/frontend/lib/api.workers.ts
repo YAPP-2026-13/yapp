@@ -1,6 +1,6 @@
 // 근무자 API — S01B 근무 가능 인력 · S14 근무자 상세 · S05 근무 가능 시간 · RS1/RS2 이력서.
 // 화면은 fetch를 직접 쓰지 않고 이 파일을 쓴다. 목 모드(?mock=1)면 mocks/ 값을 바로(동기로) 돌려준다.
-import type { WorkerDetailView, WorkerSummaryView } from "../../backend/app/worker/worker.app-service.ts";
+import type { WorkerDetailView, WorkerListItem, WorkerSummaryView } from "../../backend/app/worker/worker.app-service.ts";
 import type { Availability, Resume as ResumeRecord } from "../../backend/domain/member/member.schema.ts";
 import { MY_RESUME, type Resume } from "../mocks/resume.ts";
 import {
@@ -116,7 +116,8 @@ const resumeBrief = (r: ResumeRecord | null): string[] | null =>
 const orNull = <T,>(p: Promise<T>) => p.catch((e) => (notFound(e) ? null : Promise.reject(e)));
 
 // ───────── S01B 필터 칩 → 쿼리 ─────────
-export type WorkerFilter = { region?: string; date?: string; startHour?: number; endHour?: number; field?: string; urgentOnly?: boolean };
+export type WorkerSort = "pay" | "rating" | "recent";
+export type WorkerFilter = { region?: string; date?: string; startHour?: number; endHour?: number; field?: string; urgentOnly?: boolean; sort?: WorkerSort; page?: number; limit?: number };
 
 /** S01B 칩 글자를 GET /workers 쿼리로 */
 export const filterFromChips = (chips: string[]): WorkerFilter => {
@@ -134,13 +135,12 @@ export const filterFromChips = (chips: string[]): WorkerFilter => {
 };
 
 export const workersApi = {
-  /** S01B: GET /workers?date&region&field&startHour&endHour ("긴급 가능"은 받은 뒤 거른다) */
+  /** S01B: GET /workers?date&region&field&startHour&endHour&urgent&sort&page&limit → 목록 + 전체 수 */
   list: (f: WorkerFilter = {}) =>
     mo({ list: WORKERS, total: WORKERS_TOTAL }, async () => {
       const { urgentOnly, ...q } = f;
-      let rows = (await get<{ workers: WorkerSummaryView[] }>(`/workers${qs(q)}`)).workers;
-      if (urgentOnly) rows = rows.filter((w) => w.availability.arrivalMinutes !== null);
-      return { list: rows.map(toWorkerRow), total: rows.length };
+      const r = await get<{ workers: WorkerListItem[]; total: number }>(`/workers${qs({ ...q, urgent: urgentOnly ? 1 : undefined, limit: q.limit ?? 50 })}`);
+      return { list: r.workers.map(toWorkerRow), total: r.total };
     }),
 
   /** S14: GET /workers/:id — 프로필·이력서(경력 여러 건)·가능 시간·거래 통계 */

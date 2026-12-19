@@ -69,7 +69,8 @@ export const DEAL_SUMMARY: DealSummary = {
 
 /** S13 카드 */
 export const DEAL_TABS = ["내 대타 요청", "내 지원 내역", "받은 제안", "확정 근무"] as const;
-export type DealTab = (typeof DEAL_TABS)[number];
+/** 목 모드는 Figma 그대로 DEAL_TABS 4개. 실제 모드 요청자는 "보낸 제안", 근무자는 "받은 제안"을 본다 (S13 ROLE_TABS) */
+export type DealTab = (typeof DEAL_TABS)[number] | "보낸 제안";
 export type StatusIcon = "group" | "coin" | "moneySafe" | "clockAlarm" | "calendar" | "crossCircle";
 
 export type DealCardData = {
@@ -84,8 +85,9 @@ export type DealCardData = {
   progressLabel: string;
   status: { icon: StatusIcon; strong: string; text?: string };
   action?: { label: string; to?: string };
-  /** 받은 제안: 수락·거절 */
+  /** 직접 제안 카드: respond = 받은 제안 수락·거절, cancel = 보낸 제안 취소 */
   offerId?: string;
+  offerAction?: "respond" | "cancel";
 };
 
 export const DEAL_CARDS: DealCardData[] = [

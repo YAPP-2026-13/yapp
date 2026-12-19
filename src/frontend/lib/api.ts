@@ -352,26 +352,26 @@ const toBidForWorker = (d: BidDetailView): BidForWorker => ({
 const rawDeal = (id: string) => get<{ deal: DealView }>(`/deals/${id}`).then((r) => r.deal);
 const rawDeals = (status?: string) => get<{ deals: DealView[] }>(`/deals${qs({ status })}`).then((r) => r.deals);
 
-const toDealSummary = (d: DealView, extra: { shift?: ShiftView | null; bid?: BidDetailView | null } = {}): DealSummary => {
+/** 거래 요약. 지역·업무·휴게·승인 시각은 DealView 에 같이 온다 (확정 기한만 공고에서) */
+const toDealSummary = (d: DealView, extra: { shift?: ShiftView | null } = {}): DealSummary => {
   const s = extra.shift;
-  const brk = s?.breakMinutes ?? extra.bid?.shift.breakMinutes ?? 0;
   return {
     dealId: d.id,
     shiftId: d.shiftId,
     status: d.status,
     store: d.storeName,
-    region: s?.region ?? "",
+    region: d.region ?? "",
     time: timeRange(d.date, d.startTime, d.endTime, " – "),
-    breakTime: breakText(brk),
-    tasks: s?.tasks ?? "",
+    breakTime: breakText(d.breakMinutes),
+    tasks: d.tasks ?? "",
     worker: d.worker.name,
     requester: d.requester.name,
     partner: d.myRole === "worker" ? d.requester.name : d.worker.name,
     base: d.basePay,
     extra: d.extraPay,
     total: d.totalPay,
-    workHours: workHours(d.startTime, d.endTime, brk),
-    approvedAt: extra.bid ? mdhm(extra.bid.updatedAt) : "",
+    workHours: workHours(d.startTime, d.endTime, d.breakMinutes),
+    approvedAt: d.approvedAt ? mdhm(d.approvedAt) : "",
     selectedAt: mdhm(d.createdAt),
     workerAgreedAt: d.workerAgreedAt ? mdhm(d.workerAgreedAt) : null,
     requesterAgreedAt: d.requesterAgreedAt ? mdhm(d.requesterAgreedAt) : null,
@@ -478,11 +478,13 @@ const dealCardFromBid = (b: BidDetailView): DealCardData => {
 const dealCardFromOffer = (o: OfferView, role: "requester" | "worker"): DealCardData => {
   const time = timeRange(o.date, o.startTime, o.endTime, " – ");
   const who = role === "worker" ? o.requester.name : o.worker.name;
-  const base = { id: `o-${o.id}`, tab: "받은 제안" as const, store: o.storeName, time, info: { icon: "coin" as const, items: [`총 보상 ${won(o.totalPay)}원`, `${who}님`] } };
+  // 요청자 = 보낸 제안(취소), 근무자 = 받은 제안(수락·거절)
+  const tab = role === "requester" ? ("보낸 제안" as const) : ("받은 제안" as const);
+  const base = { id: `o-${o.id}`, tab, store: o.storeName, time, info: { icon: "coin" as const, items: [`총 보상 ${won(o.totalPay)}원`, `${who}님`] } };
   if (o.status === "pending") {
     return role === "worker"
-      ? { ...base, badge: "제안 도착", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who}님이 근무를 제안했어요`, text: o.message ?? undefined }, offerId: o.id, action: { label: "수락하기" } }
-      : { ...base, badge: "응답 대기", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who}님의 응답을 기다려요` } };
+      ? { ...base, badge: "제안 도착", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who}님이 근무를 제안했어요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "respond", action: { label: "수락하기" } }
+      : { ...base, badge: "응답 대기", step: 1, progressLabel: "응답 대기", status: { icon: "clockAlarm", strong: `${who}님의 응답을 기다려요`, text: o.message ?? undefined }, offerId: o.id, offerAction: "cancel" };
   }
   if (o.status === "accepted") {
     return { ...base, badge: "확정", step: 4, progressLabel: "4/4 단계", status: { icon: "calendar", strong: "제안이 수락돼 확정됐어요" }, action: o.dealId ? { label: "근무 정보 보기", to: `/result/won?deal=${o.dealId}` } : undefined };
@@ -744,8 +746,7 @@ export const api = {
       const deals = (await rawDeals()).filter((d) => d.shiftId === shiftId && (d.status === "pending" || d.status === "confirmed"));
       const d = deals.find((x) => x.status === "pending") ?? deals[0];
       if (!d) return null;
-      const [s, bid] = await Promise.all([rawShift(shiftId), d.bidId ? get<{ bid: BidDetailView }>(`/bids/${d.bidId}`).then((r) => r.bid).catch(() => null) : null]);
-      return toDealSummary(d, { shift: s, bid });
+      return toDealSummary(d, { shift: await rawShift(shiftId) });
     }),
   /** A06: 지원 ID로 거래 */
   dealForBid: (bidId: string) =>
@@ -753,15 +754,14 @@ export const api = {
       const bid = (await get<{ bid: BidDetailView }>(`/bids/${bidId}`)).bid;
       if (!bid.deal) return null;
       const [d, s] = await Promise.all([rawDeal(bid.deal.id), rawShift(bid.shiftId)]);
-      return toDealSummary(d, { shift: s, bid });
+      return toDealSummary(d, { shift: s });
     }),
   /** A07-a: 거래 ID(없으면 가장 최근 확정 거래) */
   wonDeal: (dealId: string | undefined) =>
     mo<DealSummary | null>(DEAL_SUMMARY, async () => {
       const d = dealId ? await rawDeal(dealId) : (await rawDeals("confirmed"))[0];
       if (!d) return null;
-      const s = d.shiftId ? await rawShift(d.shiftId).catch(() => null) : null;
-      return toDealSummary(d, { shift: s });
+      return toDealSummary(d);
     }),
   confirmDeal: (dealId: string) => act({ status: "confirmed" as DealView["status"], chatRoomId: "c1" as string | null, id: dealId }, () => post<{ deal: DealView }>(`/deals/${dealId}/confirm`).then((r) => r.deal)),
   cancelDeal: (dealId: string) => act(null, () => post(`/deals/${dealId}/cancel`)),
@@ -788,6 +788,8 @@ export const api = {
     ),
   acceptDirectOffer: (offerId: string) => act(null, () => post(`/offers/${offerId}/accept`)),
   rejectDirectOffer: (offerId: string) => act(null, () => post(`/offers/${offerId}/reject`)),
+  /** S13 보낸 제안 취소 (요청자) */
+  cancelDirectOffer: (offerId: string) => act(null, () => post(`/offers/${offerId}/cancel`)),
   result: (kind: "unsold" | "expired" | "lost") =>
     mo<ResultView | null>(RESULT_VIEW, async () => {
       if (kind === "lost") {
