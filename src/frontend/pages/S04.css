@@ -1,0 +1,7 @@
+.s04-intro { display: flex; align-items: flex-end; gap: 12px; }
+.s04-candle { flex: none; }
+.s04-row { display: flex; gap: 8px; }
+.s04-row > * { flex: 1; min-width: 0; }
+.s04-auction { display: flex; flex-direction: column; gap: 12px; }
+.s04-hint { display: flex; align-items: flex-start; gap: 6px; }
+.s04-hint p { flex: 1; }

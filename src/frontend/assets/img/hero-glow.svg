@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="260" height="200" viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse id="Hero Glow" cx="130" cy="100" rx="130" ry="100" fill="url(#paint0_radial_0_144)"/>
+<defs>
+<radialGradient id="paint0_radial_0_144" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(130 100) scale(130 100)">
+<stop stop-color="#DFFF73" stop-opacity="0.9"/>
+<stop offset="1" stop-color="#DFFF73" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

@@ -1,0 +1,8 @@
+.s01b-filters { display: flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+.s01b-filters .icon-btn { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex: none; }
+.s01b-worker { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-normal-neutral); }
+.s01b-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s01b-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; white-space: nowrap; }
+.s01b-mine { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); }
+.s01b-mine .ds-btn.secondary { background: transparent; }
+.s01b-candle { width: 28px !important; height: 49px !important; }

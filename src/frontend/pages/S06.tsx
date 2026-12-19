@@ -1,6 +1,182 @@
-// S06 대타 지원 · 입찰 등록 — TODO: Figma 보고 구현
-import { ScreenStub } from "./_stub.tsx";
+// S06 대타 지원 · A03 입찰 등록 — Figma 35:493
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { AppBar, Button, Chip, CtaBar, Dot, Input, Screen } from "../ds/index.ts";
+import heroMoney from "../assets/icons/s06-hero-money.svg";
+import radioOn from "../assets/icons/s06-radio-on.svg";
+import "./S06.css";
+
+// 가짜 데이터 (Figma 예시 값)
+const SHIFT = {
+  store: "카페 소복 성수점",
+  category: "카페",
+  time: "12/25 10:00 – 18:00",
+  breakTime: "휴게 1시간",
+  place: "성수동 1.2km",
+  base: 75_000,
+  firstExtra: 20_000,
+  workHours: 7, // 휴게 제외
+};
+const MAX = 100_000;
+const STEP = 1_000;
+const QUICK = [25_000, 30_000, 35_000];
+
+const won = (n: number) => n.toLocaleString("ko-KR");
+const clamp = (n: number) => Math.max(0, Math.min(MAX, Math.round(n / STEP) * STEP));
+
+type Mode = "asis" | "propose";
 
 export default function S06() {
-  return <ScreenStub id="S06" />;
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<Mode>("propose");
+  const [amount, setAmount] = useState(30_000);
+  const [reason, setReason] = useState("");
+
+  const extra = mode === "asis" ? SHIFT.firstExtra : amount;
+  const total = SHIFT.base + extra;
+  const hourly = Math.round(total / SHIFT.workHours / 100) * 100;
+  const pct = (amount / MAX) * 100;
+
+  return (
+    <Screen>
+      <AppBar title="보상 제안하기" back />
+      <main className="ds-body s06-body">
+        <section className="ds-stack" style={{ gap: 4 }}>
+          <img src={heroMoney} width={44} height={44} alt="" />
+          <h2 className="t-heading-l c-strong">
+            크리스마스의 내 시간,
+            <br />
+            얼마면 좋을까요?
+          </h2>
+          <p className="t-body-s c-alt">기본 급여는 그대로, 크리스마스 추가 보상만 제안해요.</p>
+        </section>
+
+        <section className="s06-summary">
+          <div className="ds-meta t-heading-s c-strong">
+            <span>{SHIFT.store}</span>
+            <Dot />
+            <span>{SHIFT.category}</span>
+          </div>
+          <div className="ds-meta t-body-xs c-alt">
+            <span>{SHIFT.time}</span>
+            <Dot />
+            <span>{SHIFT.breakTime}</span>
+            <Dot />
+            <span>{SHIFT.place}</span>
+          </div>
+        </section>
+
+        <div className="s06-stats">
+          <div className="stat">
+            <div className="ds-meta t-label-xs-md c-assist">
+              <span>기본 급여</span>
+              <Dot />
+              <span>사장님 지급</span>
+            </div>
+            <p className="t-heading-m c-strong">{won(SHIFT.base)}원</p>
+          </div>
+          <div className="stat">
+            <p className="t-label-xs-md c-assist">첫 추가 보상</p>
+            <p className="t-heading-m c-strong">+{won(SHIFT.firstExtra)}원</p>
+          </div>
+        </div>
+
+        <section className="ds-stack" style={{ gap: 10 }} role="radiogroup">
+          <h3 className="t-heading-m c-strong">어떻게 지원할까요?</h3>
+          <button type="button" role="radio" aria-checked={mode === "asis"} className={`s06-option${mode === "asis" ? " on" : ""}`} onClick={() => setMode("asis")}>
+            <Radio on={mode === "asis"} />
+            <span className="txt">
+              <strong className="t-heading-s c-strong">제시된 보상으로 지원하기</strong>
+              <span className="ds-meta t-body-xs c-alt">
+                <span>추가 보상 +{won(SHIFT.firstExtra)}원</span>
+                <Dot />
+                <span>총 {won(SHIFT.base + SHIFT.firstExtra)}원</span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked={mode === "propose"} className={`s06-option${mode === "propose" ? " on" : ""}`} onClick={() => setMode("propose")}>
+            <Radio on={mode === "propose"} />
+            <span className="txt">
+              <strong className="t-heading-s c-strong">보상 제안하기</strong>
+              <span className="t-body-xs c-alt">경험, 이동 거리, 근무 시간을 고려해 금액을 정해요</span>
+            </span>
+          </button>
+        </section>
+
+        {mode === "propose" && (
+          <section className="ds-stack" style={{ gap: 10 }}>
+            <p className="t-heading-s c-normal">희망 추가 보상</p>
+            <div className="s06-stepper">
+              <button type="button" className="t-heading-l c-strong" aria-label="1,000원 내리기" onClick={() => setAmount((a) => clamp(a - STEP))}>
+                −
+              </button>
+              <span className="value t-heading-l c-strong">+{won(amount)}원</span>
+              <button type="button" className="t-heading-l c-strong" aria-label="1,000원 올리기" onClick={() => setAmount((a) => clamp(a + STEP))}>
+                +
+              </button>
+            </div>
+            <div className="ds-stack" style={{ gap: 6 }}>
+              <input
+                type="range"
+                className="s06-slider"
+                min={0}
+                max={MAX}
+                step={STEP}
+                value={amount}
+                onChange={(e) => setAmount(Number(e.target.value))}
+                style={{ ["--pct" as string]: `${pct}%` }}
+                aria-label="희망 추가 보상"
+              />
+              <div className="ds-row t-label-xs-md c-assist" style={{ justifyContent: "space-between" }}>
+                <span>0원</span>
+                <span>{won(MAX)}원</span>
+              </div>
+            </div>
+            <div className="ds-chips">
+              {QUICK.map((q) => (
+                <Chip key={q} label={`+${won(q)}`} selected={amount === q} onClick={() => setAmount(q)} />
+              ))}
+            </div>
+            <p className="t-body-xs c-alt">1,000원 단위로 제안해요. 다른 지원자의 제안 금액은 공개되지 않아요.</p>
+          </section>
+        )}
+
+        <section className="s06-breakdown">
+          <Row label="기본 급여" value={[`${won(SHIFT.base)}원`, "사장님 지급"]} />
+          <Row label="추가 보상" value={[`+${won(extra)}원`, "요청자 지급"]} />
+          <Row label="예상 총 보상" value={[`${won(total)}원`]} highlight />
+          <Row label="시간당 환산" value={[`약 ${won(hourly)}원 (휴게 제외 ${SHIFT.workHours}시간)`]} />
+        </section>
+
+        <Input label="제안 사유 (선택)" placeholder="예) 카페 마감 경력 2년이에요." value={reason} onChange={(e) => setReason(e.target.value)} />
+        <p className="t-body-xs c-alt">확정 전까지 다시 제안하거나 철회할 수 있어요. 최저가로 자동 선정되지 않고 요청자가 직접 골라요.</p>
+      </main>
+
+      <CtaBar>
+        <Button onClick={() => navigate({ to: "/bids/$bidId/negotiate", params: { bidId: "b1" } })}>
+          {mode === "asis" ? "이 조건으로 지원하기" : `추가 보상 ${won(amount)}원 제안하기`}
+        </Button>
+      </CtaBar>
+    </Screen>
+  );
+}
+
+function Radio({ on }: { on: boolean }) {
+  return on ? <img src={radioOn} width={22} height={22} alt="" /> : <span className="s06-radio" />;
+}
+
+function Row({ label, value, highlight = false }: { label: string; value: string[]; highlight?: boolean }) {
+  return (
+    <div className="s06-row">
+      <span className="k t-body-s">{label}</span>
+      <span className={`v t-body-s${highlight ? " hl" : ""}`}>
+        {value.map((v, i) => (
+          <span key={v} className="ds-row" style={{ gap: 6 }}>
+            {i > 0 && <Dot />}
+            {v}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
 }

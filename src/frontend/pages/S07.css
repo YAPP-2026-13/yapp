@@ -1,0 +1,26 @@
+/* 캐릭터 아바타 (시트 이미지 crop) */
+.s07-avatar { position: relative; display: block; flex: none; overflow: hidden; border-radius: var(--radius-rounded); }
+.s07-avatar img { position: absolute; width: 323.26%; height: 215.51%; max-width: none; }
+
+/* 통계 카드 */
+.s07-stats { gap: 14px; padding: 16px 16px 14px; }
+.s07-funnel { display: flex; align-items: center; justify-content: space-between; }
+.s07-stat { width: 80px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.s07-stat .tile { width: 40px; height: 40px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; background: var(--fill-normal-interaction-hover); }
+.s07-stat .tile.done { background: var(--accent-lime-default); }
+.s07-done { color: var(--accent-green-default); }
+.s07-caption { display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-normal-neutral); }
+.s07-caption p { flex: 1; }
+
+.s07-sort { margin-right: -16px; }
+.s07-sort .ds-chips { padding-right: 16px; }
+
+/* 지원자 카드 */
+.s07-card { gap: 12px; }
+.s07-head { display: flex; align-items: center; gap: 12px; }
+.s07-badge-wait { background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); }
+.s07-offer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--accent-green-default); color: var(--accent-green-neutral); }
+.s07-offer .amount { color: var(--accent-lime-default); }
+.s07-actions { display: flex; gap: 8px; }
+.s07-actions > * { flex: 1; min-width: 0; }
+.s07-disabled:disabled { opacity: 0.4; cursor: default; }

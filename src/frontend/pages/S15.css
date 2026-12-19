@@ -1,0 +1,11 @@
+.s15-to { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
+.s15-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: var(--radius-xl); border: 1px solid var(--line-normal-neutral); background: var(--background-normal-normal); text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+.s15-option.on { background: var(--accent-lime-lighten, #faffe8); border-color: transparent; }
+.s15-radio-off { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-normal-strong); }
+.s15-time { display: flex; gap: 8px; }
+.s15-time > * { flex: 1; min-width: 0; }
+.s15-pay { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); }
+.s15-pay .ds-info-row .k { width: 96px; }
+.s15-values { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; }
+.s15-warning { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: var(--radius-lg); background: var(--fill-normal-interaction-hover); }
+.s15-warning p { flex: 1; min-width: 0; }

@@ -1,0 +1,7 @@
+.s05-body { gap: 24px; }
+
+.s05-intro { display: flex; align-items: flex-end; gap: 12px; }
+.s05-candle { width: 32px !important; height: 56px !important; }
+
+.s05-resume { display: flex; align-items: stretch; gap: 8px; padding: 12px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); background: var(--background-normal-alternative); }
+.s05-resume .s05-resume-btn { height: auto; padding: 0 16px; }

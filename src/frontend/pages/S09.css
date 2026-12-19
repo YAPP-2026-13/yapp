@@ -1,0 +1,26 @@
+/* 공유 흐름: 대타 요청자 ··· 링크 전송 ··· 사장님 승인 */
+.s09-flow { display: flex; align-items: flex-start; justify-content: space-between; }
+.s09-step { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.s09-step .badge { width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; background: var(--tag-green-background); }
+.s09-step .badge.current { background: var(--accent-lime-default); }
+.s09-semibold { font-weight: 600; }
+.s09-connector { display: flex; gap: 4px; padding-top: 26px; }
+.s09-connector i { width: 5px; height: 5px; border-radius: var(--radius-rounded); background: var(--accent-green-default); }
+
+/* 링크 */
+.s09-link { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid var(--line-normal-neutral); border-radius: var(--radius-xl); }
+.s09-link p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s09-copy { height: 40px; width: 72px; flex: none; border-radius: var(--radius-lg); }
+
+/* 공유 버튼 */
+.s09-share { display: flex; gap: 8px; }
+.s09-share-btn { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 0; cursor: pointer; }
+.s09-share-btn .circle { width: 52px; height: 52px; border-radius: var(--radius-rounded); display: flex; align-items: center; justify-content: center; transition: transform .08s; }
+.s09-share-btn:active .circle { transform: scale(0.95); }
+.s09-share-btn .circle.kakao { background: #fee500; /* 카카오 브랜드 색 */ }
+.s09-share-btn .circle.sms { background: var(--accent-green-default); }
+.s09-share-btn .circle.link { background: var(--fill-normal-interaction-pressed); }
+
+.s09-info { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
+.s09-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.s09-badge { background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); }

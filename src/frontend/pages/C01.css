@@ -1,0 +1,7 @@
+.c01-body { padding-top: 16px; }
+.c01-info { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
+.c01-info p { flex: 1; min-width: 0; }
+.c01-room { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line-normal-neutral); }
+.c01-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.c01-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; align-self: flex-start; white-space: nowrap; }
+.c01-unread { padding: 1px 7px; border-radius: 999px; background: var(--fill-primary-normal-normal); color: var(--static-white); }

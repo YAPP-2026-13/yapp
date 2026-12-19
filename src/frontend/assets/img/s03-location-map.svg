@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="343" height="160" viewBox="0 0 343 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Map Art" clip-path="url(#clip0_0_175)">
+<path id="Vector" d="M232 0H343V78C308 86 270 70 246 50C236 41 232 22 232 0Z" fill="#13BD7F"/>
+<path id="Vector_2" d="M0 126C70 112 140 148 214 136C268 127 306 112 343 116V160H0V126Z" fill="#0F8FF4"/>
+<path id="Vector_3" d="M90 16H24C21.7909 16 20 17.7909 20 20V46C20 48.2091 21.7909 50 24 50H90C92.2091 50 94 48.2091 94 46V20C94 17.7909 92.2091 16 90 16Z" fill="white" fill-opacity="0.1"/>
+<path id="Vector_4" d="M206 12H154C151.791 12 150 13.7909 150 16V42C150 44.2091 151.791 46 154 46H206C208.209 46 210 44.2091 210 42V16C210 13.7909 208.209 12 206 12Z" fill="white" fill-opacity="0.1"/>
+<path id="Vector_5" d="M88 72H26C23.7909 72 22 73.7909 22 76V94C22 96.2091 23.7909 98 26 98H88C90.2091 98 92 96.2091 92 94V76C92 73.7909 90.2091 72 88 72Z" fill="white" fill-opacity="0.1"/>
+<path id="Vector_6" d="M202 74H156C153.791 74 152 75.7909 152 78V92C152 94.2091 153.791 96 156 96H202C204.209 96 206 94.2091 206 92V78C206 75.7909 204.209 74 202 74Z" fill="white" fill-opacity="0.1"/>
+<path id="Vector_7" d="M318 88H254C251.791 88 250 89.7909 250 92V98C250 100.209 251.791 102 254 102H318C320.209 102 322 100.209 322 98V92C322 89.7909 320.209 88 318 88Z" fill="white" fill-opacity="0.1"/>
+<path id="Vector_8" d="M-8 62L351 54" stroke-width="10" stroke="#FCF8ED"/>
+<path id="Vector_9" d="M118 -8L134 168" stroke-width="8" stroke="#FCF8ED"/>
+<path id="Vector_10" d="M228 -8L218 168" stroke-width="6" stroke="#FCF8ED"/>
+<path id="Vector_11" d="M-8 112L351 104" stroke-width="5" stroke="#FCF8ED"/>
+</g>
+<defs>
+<clipPath id="clip0_0_175">
+<rect width="343" height="160" fill="white"/>
+</clipPath>
+</defs>
+</svg>

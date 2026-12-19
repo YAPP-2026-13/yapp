@@ -1,0 +1,20 @@
+.s11-approved { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
+
+.s11-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line-normal-neutral); background: none; text-align: left; }
+button.s11-row { cursor: pointer; }
+.s11-row .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.s11-row .info .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s11-row .info .ds-meta { gap: 2px 6px; }
+.s11-row .right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.s11-radio { width: 22px; height: 22px; flex: none; border-radius: 11px; border: 1.5px solid var(--line-normal-strong); background: var(--background-normal-normal); }
+
+/* WF/Avatar Character — 캐릭터 시트(3:2)를 원 안에서 잘라 보여준다 */
+.s11-avatar { position: relative; width: 40px; height: 40px; flex: none; border-radius: var(--radius-rounded); overflow: hidden; }
+.s11-avatar img { position: absolute; width: 323.26%; height: 215.51%; max-width: none; }
+
+.s11-dim { opacity: 0.45; }
+
+.s11-summary { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
+.s11-summary .ds-info-row .k { width: 96px; color: var(--accent-green-neutral); }
+.s11-summary .ds-info-row .v { color: var(--static-white); }
+.s11-summary .lime { color: var(--accent-lime-default); }

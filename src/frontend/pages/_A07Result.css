@@ -1,0 +1,42 @@
+/* A07 경매 결과 공통 + CheckStep / StripeBar / StatusBadge (S12·S13도 사용) */
+.a07-screen { flex: 1; display: flex; flex-direction: column; }
+.a07-screen.celebrate {
+  /* Figma Gradient/Celebration — lime-200 → lime-50 → gold-5 → red-50 */
+  background: linear-gradient(180deg, #e9ffa1 0%, #faffe8 25%, var(--background-normal-alternative) 60%, var(--surface-red-subtle) 100%);
+}
+.a07-screen.celebrate .ds-appbar { background: transparent; }
+.a07-body { padding: 24px 16px; }
+.a07-screen .ds-cta .actions { flex-direction: column; }
+.a07-screen .ds-cta .actions > * { flex: none; }
+
+.a07-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.a07-hero > * { position: relative; }
+.a07-glow { position: absolute !important; top: -40px; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.a07-hero-icon { flex: none; }
+.a07-title { width: 100%; }
+.a07-sub { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; }
+.a07-card { gap: 8px; }
+
+/* 라벨 폭 96px (Figma WF/Info Row) */
+.a07-info96 .ds-info-row .k { width: 96px; }
+.a07-info96 .ds-info-row .v .ds-meta { gap: 2px 6px; }
+
+/* Badge — Strong(연두) / Outline(회색 채움) */
+.a07-badge-strong { background: var(--surface-green-strong, #b7efd9); color: var(--tag-green-text); }
+.a07-badge-muted { background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); }
+
+/* WF/Check Step */
+.a07-step { display: flex; align-items: center; gap: 12px; width: 100%; }
+.a07-step .dot { width: 22px; height: 22px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; }
+.a07-step .dot.done { background: var(--status-positive, #046e43); }
+.a07-step .dot.pending { background: var(--background-normal-normal); border: 1.5px solid var(--line-normal-strong); }
+.a07-step .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* WF/Stripe Bar — 28° 기운 줄무늬 (폭 4.65px, 가로 간격 10px) */
+.a07-stripe { display: block; height: 6px; border-radius: var(--radius-rounded); }
+.a07-stripe.green { background: repeating-linear-gradient(118deg, var(--accent-lime-default) 0 4.65px, var(--accent-green-default) 4.65px 8.83px); }
+.a07-stripe.red { background: repeating-linear-gradient(118deg, var(--static-white) 0 4.65px, var(--fill-primary-normal-normal) 4.65px 8.83px); }
+
+/* 회색 안내 박스 (A07b 조건 바꿔 다시 모집 · A07d 먼저 제안받아 보세요) */
+.a07-hint { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 16px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
+.a07-hint .ds-btn.secondary { background: transparent; }

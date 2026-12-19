@@ -1,0 +1,27 @@
+.s03-body { gap: 24px; }
+.s03-body .ds-info-row .k { width: 96px; }
+
+/* 지도 */
+.s03-map { position: relative; height: 160px; border-radius: var(--radius-xl); overflow: hidden; background: var(--accent-green-default); }
+.s03-map .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s03-map .pin { position: absolute; left: 50%; top: calc(50% - 16px); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.s03-map .bubble { display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 0 6px #6f717308); }
+.s03-map .bubble .label { margin-bottom: -1px; padding: 6px 12px; border-radius: var(--radius-lg); background: var(--static-black, #030303); color: var(--static-white); font-weight: 600; white-space: nowrap; }
+.s03-map .marker { width: 36px; height: 36px; border-radius: 18px; border: 3px solid var(--background-normal-normal); background: var(--fill-primary-normal-normal); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px #6f717308; }
+.s03-map .map-btn { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 5px 6px 5px 10px; border: 0; border-radius: var(--radius-lg); background: var(--background-normal-normal); color: var(--text-normal-strong); box-shadow: 0 0 12px #6f717308; cursor: pointer; }
+
+.s03-badge-muted { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--radius-md); background: var(--fill-normal-interaction-pressed); color: var(--text-normal-neutral); white-space: nowrap; }
+
+/* 보상 (초록 박스) */
+.s03-pay { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-xl); background: var(--accent-green-default); }
+.s03-pay .note { color: var(--accent-green-neutral); }
+.s03-pay-row { display: flex; gap: 12px; align-items: flex-start; }
+.s03-pay-row .k { width: 96px; flex: none; color: var(--accent-green-neutral); }
+.s03-pay-row .v { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--static-white); }
+.s03-pay-row .v.hl { color: var(--accent-lime-default); }
+
+/* 경매 현황 */
+.s03-stats { display: flex; gap: 8px; }
+.s03-stats .stat { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: var(--radius-xl); background: var(--fill-normal-interaction-hover); }
+.s03-stats .tile { width: 40px; height: 40px; border-radius: var(--radius-lg); background: var(--background-normal-normal); display: flex; align-items: center; justify-content: center; }
+.s03-candle { width: 20px !important; height: 35px !important; }

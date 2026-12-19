@@ -1,6 +1,70 @@
-// A07a 경매 종료 · 낙찰 — TODO: Figma 보고 구현
-import { ScreenStub } from "./_stub.tsx";
+// A07a 경매 종료 · 낙찰 — Figma 57:1023
+import { useNavigate } from "@tanstack/react-router";
+import { Button, InfoRow, Meta } from "../ds/index.ts";
+import heroGift from "../assets/img/hero-gift.svg";
+import { A07Result, CheckStep, ResultCard } from "./_A07Result.tsx";
+
+const CONDITIONS = ["사장님 승인", "대타 선택", "지원자 동의", "추가 보상 예치", "근무 시간 확인"];
 
 export default function A07a() {
-  return <ScreenStub id="A07a" />;
+  const navigate = useNavigate();
+  return (
+    <A07Result
+      celebrate
+      hero={heroGift}
+      badge="근무 확정"
+      badgeTone="strong"
+      title="크리스마스 휴일을 확보했어요!"
+      subtitle={
+        <p>
+          크리스마스 근무가 확정됐어요.
+          <br />
+          근무 1시간 전에 알려드릴게요.
+        </p>
+      }
+      actions={
+        <>
+          <Button onClick={() => navigate({ to: "/deals" })}>내 거래 보기</Button>
+          <Button variant="secondary" onClick={() => navigate({ to: "/chat/r1" })}>
+            김하린님과 채팅하기
+          </Button>
+        </>
+      }
+    >
+      <ResultCard title="확정된 거래">
+        <InfoRow
+          label="근무"
+          value={
+            <>
+              카페 소복 성수점
+              <br />
+              12/25 10:00 – 18:00
+            </>
+          }
+        />
+        <InfoRow label="근무자" value="김하린" />
+        <InfoRow label="요청자" value="이지민" />
+        <InfoRow label="기본 급여" value={<Meta items={["75,000원", "사장님 → 근무자"]} className="" />} />
+        <InfoRow
+          label="추가 보상"
+          value={
+            <>
+              28,000원
+              <br />
+              예치 완료, 근무 후 지급
+            </>
+          }
+        />
+        <InfoRow label="총 보상" value="103,000원" />
+      </ResultCard>
+
+      <ResultCard title={`최종 낙찰 조건 ${CONDITIONS.length}/${CONDITIONS.length}`} gap={10}>
+        {CONDITIONS.map((c) => (
+          <CheckStep key={c} label={c} />
+        ))}
+      </ResultCard>
+
+      <p className="t-body-xs c-alt">이 경매의 다른 지원과 겹치는 시간의 제안은 자동으로 종료됐어요.</p>
+    </A07Result>
+  );
 }

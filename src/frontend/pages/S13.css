@@ -1,0 +1,11 @@
+.s13 .ds-chips.scroll { margin-right: -16px; padding-right: 16px; }
+.s13-deal.cancelled { opacity: 0.5; }
+
+.s13-progress { display: flex; align-items: center; gap: 10px; width: 100%; }
+.s13-progress .track { flex: 1; min-width: 0; height: 6px; border-radius: 999px; overflow: hidden; background: var(--fill-normal-interaction-pressed); }
+
+.s13-status { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-lg); background: var(--background-normal-alternative); }
+.s13-status .texts { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+
+.s13-notis { gap: 12px; padding-top: 8px; }
+.s13-noti { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; width: 100%; }

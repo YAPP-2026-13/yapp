@@ -159,7 +159,7 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 
 /* ── Info Row (라벨 · 값) ──────────────────────────── */
 .ds-info-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; }
-.ds-info-row .k { width: 80px; flex: none; color: var(--text-normal-alternative); }
+.ds-info-row .k { width: 96px; flex: none; color: var(--text-normal-alternative); }
 .ds-info-row .v { flex: 1; color: var(--text-normal-strong); }
 
 /* ── Toggle Row ────────────────────────────────────── */
