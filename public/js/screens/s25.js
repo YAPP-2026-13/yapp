@@ -283,7 +283,7 @@ function renderChartSvg(candles, mode, selectedIdx) {
 
   // Dotted proposal (제안가) average line per PRD 14
   const askPts = candles.map((c, i) => `${xOf(i).toFixed(1)},${yOf(c.askAvg).toFixed(1)}`).join(' ');
-  const askLine = `<polyline points="${askPts}" fill="none" stroke="rgba(255,142,146,0.72)" stroke-width="1.4" stroke-dasharray="3,3" />`;
+  const askLine = `<polyline points="${askPts}" fill="none" stroke="rgba(232,176,75,0.82)" stroke-width="1.4" stroke-dasharray="3,3" />`;
 
   let bodySvg = '';
   if (mode === 'candle') {
@@ -357,12 +357,62 @@ function renderChartSvg(candles, mode, selectedIdx) {
   `;
 }
 
+function renderGaugeSvg(value, label, subColor = '#e8b04b') {
+  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  const r = 42;
+  const cx = 56;
+  const cy = 54;
+  // Angle from PI (left, 0) to 0 (right, 100)
+  const rad = Math.PI * (1 - v / 100);
+  const dx = (cx + r * Math.cos(rad)).toFixed(1);
+  const dy = (cy - r * Math.sin(rad)).toFixed(1);
+  return `
+    <svg viewBox="0 0 112 66" style="width:100%;max-width:128px;height:auto;display:block;" role="img" aria-label="${esc(label)} ${v}">
+      <path d="M 14 54 A 42 42 0 0 1 39 15.6" fill="none" stroke="#d7263d" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M 44 13.7 A 42 42 0 0 1 68 13.7" fill="none" stroke="#e8b04b" stroke-width="6.5" stroke-linecap="round" />
+      <path d="M 73 15.6 A 42 42 0 0 1 98 54" fill="none" stroke="#2fbf71" stroke-width="6.5" stroke-linecap="round" />
+      <circle cx="${dx}" cy="${dy}" r="5.2" fill="#f6f8f5" stroke="#0e1a14" stroke-width="2" />
+      <text x="${cx}" y="44" text-anchor="middle" fill="#f6f8f5" font-size="20" font-weight="800" font-variant-numeric="tabular-nums">${v}</text>
+      <text x="${cx}" y="58" text-anchor="middle" fill="${subColor}" font-size="9.5" font-weight="700">${esc(label)}</text>
+    </svg>
+  `;
+}
+
+function renderSparklineSvg(values, color = '#2ebd85', gradId = 'agSpark') {
+  const W = 132;
+  const H = 46;
+  const pad = 4;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = Math.max(1, max - min);
+  const pts = values.map((v, i) => {
+    const x = pad + (i / Math.max(1, values.length - 1)) * (W - pad * 2);
+    const y = pad + ((max - v) / range) * (H - pad * 2);
+    return [x.toFixed(1), y.toFixed(1)];
+  });
+  const line = pts.map(([x, y]) => `${x},${y}`).join(' ');
+  const area = `${pts[0][0]},${H} ${line} ${pts[pts.length - 1][0]},${H}`;
+  return `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:46px;display:block;" aria-hidden="true">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
+      <polygon points="${area}" fill="url(#${gradId})" />
+      <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    </svg>
+  `;
+}
+
 export default function render(root) {
   ensureCss();
   const state = store.get() || {};
   const markets = buildMarketData(state);
 
   let marketId = markets[0].id;
+  let listTab = 'hot'; // 'hot' | 'gainers' | 'all'
   let chartMode = 'candle'; // 'candle' | 'line'
   let bookUnit = 'extra'; // 'extra' | 'total'
   let selectedCandleIdx = markets[0].candles.length - 1;
@@ -381,21 +431,124 @@ export default function render(root) {
     const maxBidQty = Math.max(1, ...m.bids.map((b) => b.qty));
     const maxAskQty = Math.max(1, ...m.asks.map((a) => a.qty));
 
+    // Hero summary ("내 크리스마스 수익")
+    const myStandbyBonus = (state.standbyOffers || [])
+      .filter((o) => o.status === '대기 계약 확정' || o.status === 'accepted')
+      .reduce((acc, o) => acc + (Number(o.standbyPay) || 0), 0);
+    const heroEarnings = 186000 + myStandbyBonus + m.lastExtra;
+    const gaugeScore = Math.min(96, Math.max(24, Math.round(58 + m.changePct * 0.9)));
+    const gaugeLabel = gaugeScore >= 70 ? '수요 높음' : gaugeScore >= 45 ? '균형' : '여유';
+    const gaugeColor = gaugeScore >= 70 ? '#2fbf71' : gaugeScore >= 45 ? '#e8b04b' : '#d7263d';
+
+    const listMarkets = markets.slice().sort((a, b) => {
+      if (listTab === 'gainers') return b.changePct - a.changePct;
+      if (listTab === 'vol') return b.volume - a.volume;
+      return 0;
+    });
+
     root.innerHTML = `
       <div class="ag-wrap ag-ex-wrap">
-        <div class="ag-ex-pair-strip" role="tablist" aria-label="근무 슬롯 종목">
-          ${markets
-            .map((mk) => {
-              const up = mk.changePct >= 0;
-              return `
-                <button type="button" class="ag-ex-pair-btn ${mk.id === m.id ? 'active' : ''}" data-market="${esc(mk.id)}">
-                  <span>${esc(mk.short)}</span>
-                  <span style="color:${up ? '#63d49b' : '#ff8e92'};font-variant-numeric:tabular-nums;">${up ? '+' : ''}${mk.changePct.toFixed(1)}%</span>
-                </button>
-              `;
-            })
-            .join('')}
+        <div class="ag-w-hero">
+          <div style="min-width:0;">
+            <div class="ag-w-hero-label">🎄 내 크리스마스 예상 수익</div>
+            <div class="ag-w-hero-val" style="color:#f6f8f5;">${won(heroEarnings)}</div>
+            <div class="ag-w-hero-delta">
+              오늘 추가보상 <span class="up">+${won(m.lastExtra)} (+${Math.max(0, m.changePct).toFixed(1)}%)</span>
+              · <span class="gold">모의</span>
+            </div>
+          </div>
+          <button type="button" class="ag-w-hero-cta" data-nav="s04">대타 구하기</button>
         </div>
+
+        <div class="ag-w-icon-strip" aria-label="빠른 메뉴">
+          <button type="button" class="ag-w-icon-item" data-nav="s04">
+            <span class="ag-w-icon-circle red" style="font-size:18px;">🎁</span>
+            <span>대타 등록</span>
+          </button>
+          <button type="button" class="ag-w-icon-item" data-nav="s05">
+            <span class="ag-w-icon-circle green" style="font-size:18px;">🎄</span>
+            <span>시간 등록</span>
+          </button>
+          <button type="button" class="ag-w-icon-item" data-nav="s16">
+            <span class="ag-w-icon-circle gold" style="font-size:18px;">⭐</span>
+            <span>대기 등록</span>
+          </button>
+          <button type="button" class="ag-w-icon-item" data-nav="s20">
+            <span class="ag-w-icon-circle red" style="font-size:18px;">🔔</span>
+            <span>긴급 호출</span>
+          </button>
+          <button type="button" class="ag-w-icon-item" data-nav="s23">
+            <span class="ag-w-icon-circle gold" style="font-size:18px;">✨</span>
+            <span>대시보드</span>
+          </button>
+        </div>
+
+        <div class="ag-w-grid-2">
+          <div class="ag-w-tile">
+            <div class="ag-w-tile-head">
+              <span>⭐ 크리스마스 일손 지수</span>
+              <span class="chev">›</span>
+            </div>
+            <div class="ag-w-gauge-wrap">
+              ${renderGaugeSvg(gaugeScore, gaugeLabel, gaugeColor)}
+            </div>
+            <div class="ag-w-gauge-meta">
+              <span>어제 <strong style="color:#eaecef;">61</strong></span>
+              <span>지난주 <strong style="color:#eaecef;">48</strong></span>
+            </div>
+          </div>
+
+          <div class="ag-w-tile" style="cursor:pointer;" data-nav="s22">
+            <div class="ag-w-tile-head">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.short)}</span>
+              <span class="chev">›</span>
+            </div>
+            <div>
+              <div class="ag-w-tile-val">${won(lastTotal)}</div>
+              <div class="ag-w-tile-sub ${isUp ? 'up' : 'down'}">
+                ${isUp ? '▲' : '▼'} 추가 +${shortWon(m.lastExtra)} (${isUp ? '+' : ''}${m.changePct.toFixed(1)}%)
+              </div>
+            </div>
+            ${renderSparklineSvg(
+              m.candles.map((c) => c.c),
+              isUp ? '#2fbf71' : '#d7263d',
+              `agSpark-${m.id}`
+            )}
+          </div>
+        </div>
+
+        <section class="ag-w-list-card" aria-label="근무 슬롯 종목 리스트">
+          <div class="ag-w-tabs">
+            <button type="button" class="ag-w-tab ${listTab === 'hot' ? 'active' : ''}" data-list-tab="hot">인기 슬롯</button>
+            <button type="button" class="ag-w-tab ${listTab === 'gainers' ? 'active' : ''}" data-list-tab="gainers">급등 순</button>
+            <button type="button" class="ag-w-tab ${listTab === 'vol' ? 'active' : ''}" data-list-tab="vol">체결 많은 순</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#707a8a;padding:0 4px;">
+            <span>근무 슬롯</span>
+            <span>최근 거래가 / 등락률</span>
+          </div>
+          <div>
+            ${listMarkets
+              .map((mk) => {
+                const up = mk.changePct >= 0;
+                const tot = mk.basePay + mk.lastExtra;
+                return `
+                  <button type="button" class="ag-w-row ${mk.id === m.id ? 'active' : ''}" data-market="${esc(mk.id)}">
+                    <div style="min-width:0;">
+                      <div class="ag-w-row-name">${esc(mk.short)}</div>
+                      <div class="ag-w-row-sub">${esc(mk.pair.split(' · ')[0])} · 체결 ${mk.volume}건</div>
+                    </div>
+                    <div class="ag-w-row-price">
+                      ${won(tot)}
+                      <small>추가 +${shortWon(mk.lastExtra)}</small>
+                    </div>
+                    <span class="ag-w-pill ${up ? 'green' : 'red'}">${up ? '+' : ''}${mk.changePct.toFixed(2)}%</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </section>
 
         <section class="ag-ex-ticker-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -403,7 +556,7 @@ export default function render(root) {
               <div style="font-size:14px;font-weight:800;letter-spacing:-0.02em;">${esc(m.pair)}</div>
               <div style="font-size:11px;color:#8a93a2;margin-top:2px;">기본 급여 ${won(m.basePay)} 보장 · 변동 항목은 추가 보상</div>
             </div>
-            <span class="ag-chip sm ${isUp ? 'green' : 'red'}">${isUp ? '▲' : '▼'} ${isUp ? '+' : ''}${m.changePct.toFixed(1)}%</span>
+            <span class="ag-w-pill ${isUp ? 'green' : 'red'}" style="min-width:60px;padding:4px 8px;font-size:11px;">${isUp ? '+' : ''}${m.changePct.toFixed(1)}%</span>
           </div>
 
           <div class="ag-ex-price-main">
@@ -416,19 +569,19 @@ export default function render(root) {
             </div>
             <div style="text-align:right;">
               <div style="font-size:10px;color:#a1a7b3;">현재 제안가 평균</div>
-              <div class="ag-num" style="font-size:15px;font-weight:800;color:#ff8e92;">${won(m.basePay + midAskAvg)}</div>
-              <div style="font-size:10px;color:#6f7684;">거래가와 별도 집계</div>
+              <div class="ag-num" style="font-size:15px;font-weight:800;color:#e8b04b;">${won(m.basePay + midAskAvg)}</div>
+              <div style="font-size:10px;color:#707a8a;">거래가와 별도 집계</div>
             </div>
           </div>
 
           <div class="ag-ex-stats">
             <div class="ag-ex-stat">
               <span class="k">고가(추가)</span>
-              <span class="v" style="color:#63d49b;">+${shortWon(m.highExtra)}</span>
+              <span class="v" style="color:#2ebd85;">+${shortWon(m.highExtra)}</span>
             </div>
             <div class="ag-ex-stat">
               <span class="k">저가(추가)</span>
-              <span class="v" style="color:#ff8e92;">+${shortWon(m.lowExtra)}</span>
+              <span class="v" style="color:#e5484d;">+${shortWon(m.lowExtra)}</span>
             </div>
             <div class="ag-ex-stat">
               <span class="k">당일 체결</span>
@@ -448,18 +601,18 @@ export default function render(root) {
               <button type="button" class="ag-ex-mini-tab ${chartMode === 'line' ? 'active' : ''}" data-chart="line">선</button>
             </div>
             <div class="ag-legend" style="gap:8px;font-size:10px;">
-              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#30a46c;"></span>거래가 평균</span>
-              <span class="ag-legend-item"><span style="width:10px;border-top:2px dotted #ff8e92;display:inline-block;"></span>제안가 평균</span>
+              <span class="ag-legend-item"><span class="ag-legend-dot" style="background:#2ebd85;"></span>거래가 평균</span>
+              <span class="ag-legend-item"><span style="width:10px;border-top:2px dotted #e8b04b;display:inline-block;"></span>제안가 평균</span>
             </div>
           </div>
 
           <div class="ag-ex-chart-info">
             <span><strong>${esc(activeCandle.t)}</strong> · 시 ${shortWon(activeCandle.o)} / 고 ${shortWon(activeCandle.h)} / 저 ${shortWon(activeCandle.l)} / 종 ${shortWon(activeCandle.c)}</span>
-            <span style="color:#ff8e92;">제안 ${shortWon(activeCandle.askAvg)}</span>
+            <span style="color:#e8b04b;">제안 ${shortWon(activeCandle.askAvg)}</span>
           </div>
 
           ${renderChartSvg(m.candles, chartMode, cIdx)}
-          <div style="font-size:10px;color:#6f7684;display:flex;justify-content:space-between;">
+          <div style="font-size:10px;color:#707a8a;display:flex;justify-content:space-between;">
             <span>막대: 시간대별 체결 건수 (목업)</span>
             <span>캔들/점을 눌러 상세 확인</span>
           </div>
@@ -520,8 +673,8 @@ export default function render(root) {
           </div>
 
           <div class="ag-ex-spread">
-            <span style="color:#a1a7b3;">제안가 스프레드 <strong style="color:#f3f4f6;">${won(spread)}</strong></span>
-            <span style="color:#63d49b;">거래가 ${won(lastTotal)} 기준</span>
+            <span style="color:#a1a7b3;">제안가 스프레드 <strong style="color:#eaecef;">${won(spread)}</strong></span>
+            <span style="color:#2ebd85;">거래가 ${won(lastTotal)} 기준</span>
           </div>
         </section>
 
@@ -530,7 +683,7 @@ export default function render(root) {
             <strong style="font-size:13px;">최근 체결 목록 (거래가)</strong>
             <span class="ag-chip sm green">확정 거래만 집계</span>
           </div>
-          <div style="display:grid;grid-template-columns:52px 1fr 78px 46px;font-size:10px;color:#6f7684;padding:0 2px;">
+          <div style="display:grid;grid-template-columns:52px 1fr 78px 46px;font-size:10px;color:#707a8a;padding:0 2px;">
             <span>시각</span>
             <span>체결 총보상</span>
             <span style="text-align:right;">추가 보상</span>
@@ -542,7 +695,7 @@ export default function render(root) {
                 (t) => `
               <div class="ag-ex-trade-row">
                 <span style="color:#8a93a2;">${esc(t.time)}</span>
-                <span style="font-weight:700;color:${t.dir === 'up' ? '#63d49b' : '#ff8e92'};">${won(t.total)}</span>
+                <span style="font-weight:700;color:${t.dir === 'up' ? '#2ebd85' : '#ff8e92'};">${won(t.total)}</span>
                 <span style="text-align:right;color:#d1d5db;">+${won(t.extra)}</span>
                 <span style="text-align:right;"><span class="ag-chip sm ${t.tag === '긴급' ? 'red' : 'green'}" style="padding:1px 6px;font-size:10px;">${esc(t.tag)}</span></span>
               </div>
@@ -566,6 +719,13 @@ export default function render(root) {
         </button>
       </div>
     `;
+
+    root.querySelectorAll('[data-list-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        listTab = btn.dataset.listTab;
+        renderUI();
+      });
+    });
 
     root.querySelectorAll('[data-market]').forEach((btn) => {
       btn.addEventListener('click', () => {
