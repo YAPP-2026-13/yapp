@@ -1,23 +1,20 @@
 // SOLO EXCHANGE 서버(SQLite) 연결용 fetch 래퍼. 백엔드 워커 소유. 사용법: docs/API.md
 //
 // 불러오기만 해서는 아무 요청도 보내지 않는다. 정적 공개 링크(dist 한 파일)는 CSP 가 connect-src 'none' 이라
-// 서버 없이 지금처럼 localStorage 로 돈다. 서버 모드는 http(s) 로 열고 ?server=1 을 붙였을 때만 켜진다
-// (localStorage 'solo-exchange:server' = '1' 로 기억, ?server=0 으로 끔).
+// 서버 없이 지금처럼 localStorage 로 돈다. 서버 모드는 http(s) 로 열고 주소에 ?server=1 이 있을 때만 켜진다
+// (기억하지 않는다: 파라미터 없이 열면 언제나 목업. 해시 이동은 ?server=1 을 그대로 둔다).
+// api.as('w1').applications.agree(id) 처럼 한 번만 다른 사용자 이름표로 부를 수 있다 (1인 시연의 '데모:' 버튼).
 //
 //   import { api, pullState } from './api.js';
 //   if (api.enabled()) { api.setUser(store.get().me.id); await pullState(store); }
 //   await api.requests.apply('r1', { proposedExtra: 30000, message: '...' });
 
-const FLAG = 'solo-exchange:server';
 let userId = null;
 
 export function serverEnabled() {
   try {
     if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return false;
-    const q = new URLSearchParams(location.search).get('server');
-    if (q === '1') localStorage.setItem(FLAG, '1');
-    if (q === '0') localStorage.removeItem(FLAG);
-    return localStorage.getItem(FLAG) === '1';
+    return new URLSearchParams(location.search).get('server') === '1';
   } catch {
     return false;
   }
@@ -32,10 +29,10 @@ export class ApiError extends Error {
   }
 }
 
-async function call(method, path, body, headers = {}) {
+async function call(who, method, path, body, headers = {}) {
   const res = await fetch(`/api${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(userId ? { 'X-User-Id': userId } : {}), ...headers },
+    headers: { 'Content-Type': 'application/json', ...(who ? { 'X-User-Id': who } : {}), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   let data = null;
@@ -47,27 +44,31 @@ async function call(method, path, body, headers = {}) {
   if (!res.ok) throw new ApiError(res.status, data);
   return data;
 }
-const get = (p, h) => call('GET', p, undefined, h);
-const post = (p, b, h) => call('POST', p, b === undefined ? {} : b, h);
-const patch = (p, b) => call('PATCH', p, b);
 const qs = (o = {}) => {
   const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString();
   return s ? `?${s}` : '';
 };
 const enc = encodeURIComponent;
 
-export const api = {
+// whoFn: 이 묶음이 쓸 X-User-Id 를 돌려주는 함수
+function build(whoFn) {
+  const get = (p, h) => call(whoFn(), 'GET', p, undefined, h);
+  const post = (p, b, h) => call(whoFn(), 'POST', p, b === undefined ? {} : b, h);
+  const patch = (p, b) => call(whoFn(), 'PATCH', p, b);
+  return {
   enabled: serverEnabled,
   setUser(id) {
     userId = id || null;
   },
   get user() {
-    return userId;
+    return whoFn();
   },
+  // 한 번만 다른 사용자로 부르기
+  as: (id) => build(() => id),
 
   health: () => get('/health'),
   // store.js 상태 모양 그대로 (me, owner, requests, applications, workers, offers, standby, standbyOffers, emergencies, notifications, ui + deals, market, meta)
-  state: (me = userId) => get(`/state${qs({ me })}`),
+  state: (me = whoFn()) => get(`/state${qs({ me })}`),
   reset: () => post('/admin/reset'),
   market: () => get('/market'),
 
@@ -96,6 +97,7 @@ export const api = {
     rejectCounter: (id) => post(`/applications/${enc(id)}/reject-counter`), // 근무자: 역제안 거절
     accept: (id) => post(`/applications/${enc(id)}/accept`), // 요청자: 근무자 희망 금액에 합의 (상한 안)
     withdraw: (id) => post(`/applications/${enc(id)}/withdraw`), // 근무자: 지원 철회 (지원서 삭제)
+    requesterDecline: (id) => post(`/applications/${enc(id)}/requester-decline`), // 요청자: 이 지원자 거절
     agree: (id) => post(`/applications/${enc(id)}/agree`), // 선택된 근무자: 조건 동의 (예치까지 돼 있으면 확정)
     decline: (id) => post(`/applications/${enc(id)}/decline`), // 선택된 근무자: 최종 확정 거절
     negotiations: (id) => get(`/applications/${enc(id)}/negotiations`),
@@ -150,7 +152,10 @@ export const api = {
   },
 
   ai: (fn, payload) => post(`/ai/${enc(fn)}`, payload), // 키가 없으면 501 (ai.js 가 시뮬레이션으로 대신함)
-};
+  };
+}
+
+export const api = build(() => userId);
 
 // 시각만 다른 응답은 같은 것으로 본다 (startSync 가 입력 중인 화면을 다시 그리지 않게)
 let lastKey = '';

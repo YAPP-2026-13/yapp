@@ -7,8 +7,12 @@
 // 덧붙인 것(선택): store.uid('a'), store.notify(to, text), store.subscribe(fn)
 //
 // 다른 탭(예: 사업주 승인 링크)에서 바꾼 내용도 storage 이벤트로 다시 읽어 그린다.
+// 서버 모드(http + 주소에 ?server=1)일 때만 맨 아래 server 어댑터가 /api 를 쓴다. 기본은 지금 그대로 목업. (docs/API.md)
 
-const KEY = 'solo-exchange:v1';
+import { api, serverEnabled } from './api.js';
+
+// 서버 모드는 저장 칸을 따로 써서 목업 저장본을 덮지 않는다
+const KEY = serverEnabled() ? 'solo-exchange:server-cache' : 'solo-exchange:v1';
 const ROLE_KEY = 'solo-exchange:role';
 const ROLES = ['requester', 'worker', 'owner'];
 
@@ -331,6 +335,10 @@ export const store = {
     return state;
   },
   reset() {
+    if (SERVER) {
+      server.run((a) => a.reset());
+      return state;
+    }
     state = seed();
     save();
     emit();
@@ -375,5 +383,92 @@ window.addEventListener('storage', (e) => {
     emit();
   }
 });
+
+// ── 서버 모드 어댑터 (?server=1, http 일 때만) ─────────────────
+// 상태는 GET /api/state 로 받고(store.js 모양 그대로), 화면 동작은 server.run(a => a.requests.apply(...))로
+// API 를 부른 뒤 상태를 다시 받는다. 규칙 검사·상태 변경·알림은 서버가 한다.
+export const SERVER = serverEnabled();
+// 입력 화면에서는 주기적으로 다시 받지 않는다 (입력 중인 폼이 다시 그려지지 않게)
+const NO_SYNC = new Set(['s04', 's05', 's06', 's08', 's10', 's11', 's12', 's15', 's16', 's17', 's19', 'a05w', 'a06']);
+// 서버 영어 상태 → 화면이 쓰는 한국어 라벨 (대기·긴급 화면)
+const LABELS = {
+  standby: { available: '대기 가능', offered: '제안 접수', contracted: '대기 계약 확정' },
+  standbyOffers: { pending: '제안 접수', accepted: '대기 계약 확정', auto_rejected: '자동 거절', rejected: '거절' },
+};
+function normalize(s) {
+  for (const [k, map] of Object.entries(LABELS)) {
+    if (Array.isArray(s[k])) s[k] = s[k].map((x) => (map[x.status] ? { ...x, status: map[x.status], serverStatus: x.status } : x));
+  }
+  return s;
+}
+let lastKey = '';
+async function pull(force = false) {
+  const s = normalize(await api.state(state.me?.id || 'u1'));
+  const key = JSON.stringify({ ...s, meta: null, market: s.market ? { ...s.market, at: null } : null });
+  if (!force && key === lastKey) return state;
+  lastKey = key;
+  state = { ...state, ...s, ui: state.ui || s.ui };
+  save();
+  emit();
+  return state;
+}
+const routeName = () => (location.hash.match(/^#\/([^?]+)/) || [])[1] || '';
+
+export const server = {
+  on: SERVER,
+  api,
+  pull: () => pull(true),
+  // fn(api) 실행 → 상태 다시 받기. 실패하면 onError(서버의 한국어 메시지)를 부르고 null 을 돌려준다.
+  async run(fn, onError) {
+    try {
+      const out = await fn(api);
+      await pull(true);
+      return out ?? true;
+    } catch (e) {
+      console.warn('[server]', e);
+      if (onError) onError(e?.message || '서버에 연결하지 못했어요.');
+      return null;
+    }
+  },
+  // 1인 시연 '데모:' 버튼 — 요청자 대신 응답: 상한(요청자만 보는 maxExtra) 안이면 합의, 넘으면 중간값 역제안
+  demoRequesterReply(app, r, onError) {
+    return server.run(async (a) => {
+      const as = a.as(r.requesterId);
+      const full = await as.requests.get(r.id);
+      const ask = Number(app.proposedExtra) || 0;
+      const cap = Number(full.maxExtra ?? (Number(full.extraPay) || 0) + 10000);
+      if (ask <= cap) {
+        await as.applications.accept(app.id);
+        return 'accept';
+      }
+      const prev = Number(app.counterExtra ?? full.extraPay) || 0;
+      const counter = Math.min(cap, Math.round((prev + ask) / 2 / 1000) * 1000);
+      await as.applications.counter(app.id, counter, '마감 청소까지 부탁드려요.');
+      return 'counter';
+    }, onError);
+  },
+  // 사장님 승인 흉내: 요청자 이름표로 승인 링크 토큰을 받아 승인한다
+  demoOwnerApprove(r, appIds, onError) {
+    return server.run(async (a) => {
+      const full = await a.as(r.requesterId).requests.get(r.id);
+      return a.owner.decide(full.ownerToken, '1225', { approve: appIds, reviewed: appIds });
+    }, onError);
+  },
+};
+
+// 지원자 수: 서버 모드에서는 남의 요청에 들어온 지원서가 오지 않으므로(비공개 입찰) 서버가 센 값을 쓴다
+export function applicantCount(r, st = state) {
+  if (!r) return 0;
+  return r.applicantCount ?? (st.applications || []).filter((a) => a.requestId === r.id).length;
+}
+
+if (SERVER) {
+  api.setUser(state.me?.id || 'u1');
+  pull(true).catch((e) => console.warn('[server] 상태를 받지 못했어요', e));
+  setInterval(() => {
+    if (document.hidden || NO_SYNC.has(routeName())) return;
+    pull(false).catch(() => {});
+  }, 4000);
+}
 
 export default store;

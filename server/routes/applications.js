@@ -60,6 +60,11 @@ router.delete('/applications/:id', wrap((req, res) => {
   res.json(flow.withdraw(req.params.id, requireViewer(req)));
 }));
 
+// 요청자가 이 지원자 거절
+router.post('/applications/:id/requester-decline', wrap((req, res) => {
+  res.json(flow.requesterDecline(req.params.id, requireViewer(req)));
+}));
+
 // 선택된 근무자가 최종 확정 거절
 router.post('/applications/:id/decline', wrap((req, res) => {
   res.json(flow.decline(req.params.id, requireViewer(req)));

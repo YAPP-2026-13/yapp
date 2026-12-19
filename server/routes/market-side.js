@@ -144,7 +144,7 @@ router.post('/standby/:id/offers', wrap((req, res) => {
       ...b, id: uid('so'), standbyId: sb.id, ownerId: viewer, ownerShop: b.ownerShop || u?.shop || u?.name || viewer,
       standbyPay: int(b.standbyPay, 'standbyPay'), hourly, callRule: b.callRule || '', status: 'pending', createdAt: nowIso(),
     });
-    if (sb.status === 'available') update('standby', sb.id, { status: 'offered' });
+    if (['available', '대기 가능'].includes(sb.status)) update('standby', sb.id, { status: 'offered' });
     notify(sb.workerId, `대기 계약 제안이 도착했어요. 대기 보상 ${row.standbyPay.toLocaleString()}원 (${row.ownerShop})`, 'standby_offer', row.id);
     return row;
   });

@@ -312,6 +312,20 @@ function requesterAccept(appId, viewer) {
   });
 }
 
+// 요청자가 이 지원자를 거절 (S08 거절). 지원서는 남기고 declined 표시 + 근무자 알림
+function requesterDecline(appId, viewer) {
+  const a = findById('applications', appId);
+  if (!a) throw notFound('지원');
+  const r = getRequestRaw(a.requestId);
+  if (!isRequester(r, viewer)) throw forbidden('not_requester', '요청자만 거절할 수 있어요.');
+  if (a.selected) throw conflict('locked', '최종 선택한 지원자는 거절할 수 없어요.');
+  return tx(() => {
+    const next = update('applications', a.id, { declined: true, updatedAt: nowIso() });
+    notify(a.workerId, `요청자가 이번 지원을 거절했어요. (${r.shop})`, 'requester_declined', a.id);
+    return appView(next);
+  });
+}
+
 function deleteApplication(a) {
   getDb().prepare('DELETE FROM negotiations WHERE applicationId = $id').run({ id: a.id });
   getDb().prepare('DELETE FROM applications WHERE id = $id').run({ id: a.id });
@@ -655,6 +669,6 @@ function market() {
 
 module.exports = {
   CATEGORIES, extraOf, getRequestRaw, publicRequest, listRequests, applicationsFor, getApplication, appView, historyOf, workerCard, canSeeApp,
-  createRequest, updateRequest, apply, counter, acceptCounter, rejectCounter, requesterAccept, withdraw, decline, share, ownerView, ownerDecide, select, agree, deposit, confirm,
+  createRequest, updateRequest, apply, counter, acceptCounter, rejectCounter, requesterAccept, withdraw, decline, requesterDecline, share, ownerView, ownerDecide, select, agree, deposit, confirm,
   setDealStatus, cancelRequest, market, assertNoOverlap, busyDeals, dealFor, isRequester, isShopOwner, stageIndex,
 };
