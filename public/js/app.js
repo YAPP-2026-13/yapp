@@ -4,6 +4,12 @@ import { store } from './store.js';
 import { h, nav, toast, groupList } from './ui.js';
 
 // start = 역할 고르는 시작 화면 (#/start)
+// 테마: <html data-theme="...">이 기본값(없으면 v1 초록), 주소에 ?theme=noir 가 있으면 우선
+(function applyTheme() {
+  const q = new URLSearchParams(location.search).get('theme') || new URLSearchParams(location.hash.split('?')[1] || '').get('theme');
+  if (q) document.documentElement.dataset.theme = q;
+})();
+
 const SCREEN_IDS = [...Array.from({ length: 25 }, (_, i) => `s${String(i + 1).padStart(2, '0')}`), 'start'];
 const modules = {}; // id → { mod } | { error }
 
