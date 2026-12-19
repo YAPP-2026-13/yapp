@@ -39,11 +39,11 @@ export default function render(root, params) {
         <label class="cx-option"><input class="cx-radio" type="radio" name="offerMode" value="accept" ${proposing0 ? '' : 'checked'}><span class="cx-option-body"><span class="cx-option-title">제시된 보상으로 지원하기</span><span class="cx-option-sub">추가 보상 ${plus(initialExtra)} · 총 ${won(base + initialExtra)}</span></span></label>
         <label class="cx-option"><input class="cx-radio" type="radio" name="offerMode" value="propose" ${proposing0 ? 'checked' : ''} ${request.negotiable ? '' : 'disabled'}><span class="cx-option-body"><span class="cx-option-title">보상 제안하기</span><span class="cx-option-sub">${request.negotiable ? '경험·이동 거리·근무 시간을 고려해 금액을 정해요' : '이 요청은 추가 보상 협상을 받지 않아요'}</span></span></label>
       </div></section>
+      ${request.negotiable ? '<div class="cx-btn-col" id="cx-ai" hidden><button type="button" class="cx-btn cx-btn--line cx-btn--sm" id="cx-ai-suggest">✨ AI 제안 금액 추천</button><div class="cx-ai-result" id="cx-ai-result" aria-live="polite" hidden></div></div>' : ''}
       <section class="cx-section" id="cx-proposal"><h2 class="cx-label">희망 추가 보상</h2>
         <div class="cx-stepper"><button type="button" class="cx-step-btn" id="cx-minus" aria-label="1,000원 줄이기">−</button><label class="cx-step-value"><input name="proposedExtra" inputmode="numeric" autocomplete="off" aria-label="희망 추가 보상"></label><button type="button" class="cx-step-btn" id="cx-plus" aria-label="1,000원 늘리기">+</button></div>
         <div><input class="cx-range" type="range" name="extraRange" min="0" max="${sliderMax}" step="1000" aria-label="희망 추가 보상 조절"><div class="cx-range-axis"><span>0원</span><span>${won(sliderMax)}</span></div></div>
         <div class="cx-chips">${quick.map(value => `<button type="button" class="cx-chip" data-quick="${value}" aria-pressed="false">${plus(value).replace('원', '')}</button>`).join('')}</div>
-        ${request.negotiable ? '<div class="cx-btn-col" id="cx-ai" hidden><button type="button" class="cx-btn cx-btn--line cx-btn--sm" id="cx-ai-suggest">✨ AI 제안 금액 추천</button><div class="cx-ai-result" id="cx-ai-result" aria-live="polite" hidden></div></div>' : ''}
         <p class="cx-note">1,000원 단위로 제안해요. 다른 지원자의 제안 금액은 공개되지 않아요.</p>
       </section>
       <dl class="cx-kv cx-kv--box cx-num" aria-live="polite"><dt>기본 급여</dt><dd>${won(base)} · 사업주 지급</dd><dt>추가 보상</dt><dd id="cx-sum-extra"></dd><dt>예상 총 보상</dt><dd id="cx-sum-total"></dd><dt>시간당 환산</dt><dd id="cx-sum-hourly"></dd></dl>
