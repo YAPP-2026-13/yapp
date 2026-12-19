@@ -8,7 +8,7 @@ import {
   screen, badge, infoRow, sectionTitle, offerCard, ctaBar, button, live, leftChip, isPast, isMine, myAppOf,
   mdDay, mdDayTime, mdTime, plus, hourlyText, priceEntries, lastRequesterOffer, negoState, isConfirmed,
   workerPropose, workerAccept, workerReject, workerWithdraw, demoRequesterReply,
-  workerAmountError, overSealedCap, workerErrorText, OVER_CAP_MSG,
+  workerAmountError, workerErrorText,
 } from '../auction.js';
 
 export const title = '보상 협상';
@@ -132,13 +132,13 @@ export default function render(root, params) {
     if (!canEdit) return;
     const v = readAmount();
     if (v == null) { amountIn.focus(); toast('다시 제안할 금액을 입력해 주세요', 'error'); return; }
-    // 화면에서는 0원 이상 · 1,000원 단위 · 기본 급여 이하만 막는다 (요청자 상한은 비공개라 서버가 판단)
+    // 0원 이상 · 1,000원 단위 · 기본 급여 이하만 막는다. 요청자 상한(비공개)을 넘어도 저장하고, 요청자가 역제안한다.
     const err = workerAmountError(r, v);
     if (err) { amountIn.focus(); toast(err, 'error'); return; }
     if (v === extraOf(app) && state !== 'agreed') { toast('지금 제안과 같은 금액이에요', 'error'); return; }
     const reason = reasonIn.value.trim();
     if (server.on) {
-      // 서버 오류 코드로 문구를 고른다: over_max_extra는 상한 금액 없이 "요청자가 정한 범위를 넘었어요"
+      // 서버 오류 문구는 workerErrorText로 고른다 (over_max_extra가 와도 상한 금액은 보이지 않게)
       server.run(async (a) => {
         try {
           return await a.applications.rebid(app.id, { proposedExtra: v, message: reason });
@@ -149,7 +149,6 @@ export default function render(root, params) {
         .then((ok) => ok && toast(`${plus(v)}으로 다시 제안했어요`, 'success'));
       return;
     }
-    if (overSealedCap(r, v)) { toast(OVER_CAP_MSG, 'error'); return; }
     store.set((s) => workerPropose(s, app.id, v, reason));
     toast(`${plus(v)}으로 다시 제안했어요`, 'success');
   };
