@@ -37,10 +37,9 @@ export default function S01() {
           <button className="icon-btn" aria-label="필터" onClick={() => navigate({ to: "/filter" })}>
             <Icon name="tune" />
           </button>
-          <Chip label="성수동 외 2" selected />
-          <Chip label="12/25 오후" />
-          <Chip label="카페" />
-          <Chip label="총 보상순" />
+          {["성수동 외 2", "12/25 오후", "카페", "총 보상순"].map((label, i) => (
+            <Chip key={label} label={label} selected={i === 0} onClick={() => navigate({ to: "/filter" })} />
+          ))}
         </div>
 
         <SectionTitle title="곧 마감되는 대타" action="전체보기" onAction={() => navigate({ to: "/shifts" })} />

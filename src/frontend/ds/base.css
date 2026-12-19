@@ -289,3 +289,7 @@ a.ds-card:active, button.ds-card:active { transform: scale(0.99); }
 .ds-offer .text { color: var(--text-normal-normal); overflow-wrap: anywhere; }
 .ds-offer.other.pending .text { color: var(--text-normal-strong); }
 .ds-offer.expired .text { color: var(--text-normal-neutral); }
+
+/* 마우스·터치로 누를 때는 포커스 테두리를 숨기고, 키보드로 이동할 때만 보인다 */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid var(--accent-green-default); outline-offset: 2px; }
